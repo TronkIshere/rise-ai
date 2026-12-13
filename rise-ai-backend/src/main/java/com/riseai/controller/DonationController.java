@@ -2,6 +2,7 @@ package com.riseai.controller;
 
 import com.riseai.dto.request.ConfirmDonationRequest;
 import com.riseai.dto.request.CreateDonationRequest;
+import com.riseai.dto.request.OpenChainDisputeRequest;
 import com.riseai.dto.request.RequiredReasonRequest;
 import com.riseai.dto.response.DonationResponse;
 import com.riseai.dto.response.PageResponse;
@@ -73,6 +74,15 @@ public class DonationController {
     @PostMapping("/donations/{id}/cancel")
     public ResponseAPI<DonationResponse> cancel(@AuthenticationPrincipal AuthUser actor, @PathVariable UUID id) {
         return ResponseAPI.ok(donationService.cancel(actor, id));
+    }
+
+    @PostMapping("/donations/{id}/chain-disputes")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize("hasRole('DONOR')")
+    public ResponseAPI<Void> openChainDispute(@AuthenticationPrincipal AuthUser actor, @PathVariable UUID id,
+                                              @Valid @RequestBody OpenChainDisputeRequest request) {
+        donationService.openChainDispute(actor, id, request);
+        return ResponseAPI.ok(null);
     }
 
     @GetMapping("/admin/donations")

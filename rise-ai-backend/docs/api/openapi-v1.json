@@ -722,6 +722,10 @@
             "minLength" : 3,
             "type" : "string"
           },
+          "disputeRoot" : {
+            "pattern" : "0x[0-9a-fA-F]{64}",
+            "type" : "string"
+          },
           "donorMessage" : {
             "maxLength" : 1000,
             "minLength" : 0,
@@ -992,6 +996,9 @@
             "type" : "string"
           },
           "currency" : {
+            "type" : "string"
+          },
+          "disputeRoot" : {
             "type" : "string"
           },
           "donationCode" : {
@@ -1573,6 +1580,28 @@
             "type" : "string"
           }
         },
+        "type" : "object"
+      },
+      "OpenChainDisputeRequest" : {
+        "properties" : {
+          "leaves" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 64,
+            "minItems" : 0,
+            "type" : "array"
+          },
+          "milestoneId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "milestoneSecret" : {
+            "pattern" : "0x[0-9a-fA-F]{64}",
+            "type" : "string"
+          }
+        },
+        "required" : [ "leaves", "milestoneId", "milestoneSecret" ],
         "type" : "object"
       },
       "OpenDisputeRequest" : {
@@ -2529,6 +2558,9 @@
           "period" : {
             "format" : "int64",
             "type" : "integer"
+          },
+          "stale" : {
+            "type" : "boolean"
           },
           "statementHash" : {
             "type" : "string"
@@ -7050,6 +7082,43 @@
               }
             },
             "description" : "OK"
+          }
+        },
+        "tags" : [ "Donations (simulated)" ]
+      }
+    },
+    "/api/v1/donations/{id}/chain-disputes" : {
+      "post" : {
+        "operationId" : "openChainDispute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/OpenChainDisputeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "202" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResponseAPIVoid"
+                }
+              }
+            },
+            "description" : "Accepted"
           }
         },
         "tags" : [ "Donations (simulated)" ]

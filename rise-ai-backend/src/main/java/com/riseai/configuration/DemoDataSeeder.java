@@ -353,7 +353,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     private UUID donate(AuthUser donor, UUID campaignId, long amount, boolean anonymous, String message) {
-        return donationService.create(donor, campaignId, new CreateDonationRequest(vnd(amount), "VND", PaymentMethod.SIMULATED_BANK_TRANSFER, anonymous, message), null).id();
+        return donationService.create(donor, campaignId, new CreateDonationRequest(vnd(amount), "VND", PaymentMethod.SIMULATED_BANK_TRANSFER, anonymous, message, null), null).id();
     }
 
     private UUID confirmed(AuthUser admin, AuthUser donor, UUID campaignId, long amount, boolean anonymous, String message) {

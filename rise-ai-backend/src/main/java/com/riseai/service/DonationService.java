@@ -1,5 +1,7 @@
 package com.riseai.service;
 
+import com.riseai.dto.request.OpenChainDisputeRequest;
+
 import com.riseai.dto.request.CreateDonationRequest;
 import com.riseai.dto.response.DonationResponse;
 import com.riseai.enums.DonationStatus;
@@ -17,6 +19,9 @@ public interface DonationService {
     DonationResponse fail(AuthUser actor, UUID id, String reason);
 
     DonationResponse cancel(AuthUser actor, UUID id);
+
+    /** Relays the donor's own on-chain dispute on one milestone of the donated campaign. */
+    void openChainDispute(AuthUser actor, UUID id, OpenChainDisputeRequest request);
 
     int failPendingAfterFundraisingClose(UUID campaignId);
 

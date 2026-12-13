@@ -157,9 +157,12 @@ public class ChainCommandRelay {
         });
     }
 
-    /** An execute-release reverts while the window is open or a dispute is open, which is expected, so it tries again later. */
+    /**
+     * An execute-release reverts while the window is open or a dispute is open, and a queue-release while a guardian hold or a donor
+     * dispute blocks the milestone. Both are expected and temporary, so they try again later instead of failing.
+     */
     private void failOrRearm(ChainCommand command, Result result) {
-        if (ChainActions.EXECUTE_RELEASE.equals(command.getAction())) {
+        if (ChainActions.EXECUTE_RELEASE.equals(command.getAction()) || ChainActions.QUEUE_RELEASE.equals(command.getAction()) && blockedOnChain(command)) {
             update(command.getId(), c -> {
                 c.setStatus(ChainCommandStatus.PENDING);
                 c.setAttempt(c.getAttempt() + 1);
@@ -176,6 +179,16 @@ public class ChainCommandRelay {
             alertNotifier.alert("CHAIN_COMMAND_FAILED", Map.of("commandId", current.getId().toString(), "action", current.getAction(),
                     "campaignId", current.getCampaignId().toString(), "error", String.valueOf(current.getLastError())));
         });
+    }
+
+    private boolean blockedOnChain(ChainCommand command) {
+        try {
+            return disbursements.findById(command.getReferenceId())
+                    .map(r -> gateway.milestoneBlocks(ChainValues.bytes32(command.getCampaignId()), ChainValues.bytes32(r.getMilestoneId())).any())
+                    .orElse(false);
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     private void retryLater(UUID id, String error) {

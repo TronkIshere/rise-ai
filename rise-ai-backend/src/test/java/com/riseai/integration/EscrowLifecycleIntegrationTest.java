@@ -86,11 +86,11 @@ class EscrowLifecycleIntegrationTest extends AbstractMySqlIntegrationTest {
     @Test
     void idempotencyKeyReturnsTheSameDonation() {
         ActiveCampaign campaign = activeCampaign(creator, admin, 10_000_000);
-        CreateDonationRequest request = new CreateDonationRequest(vnd(100_000), "VND", null, false, null);
+        CreateDonationRequest request = new CreateDonationRequest(vnd(100_000), "VND", null, false, null, null);
         UUID first = donationService.create(donor, campaign.id(), request, "key-1").id();
         UUID second = donationService.create(donor, campaign.id(), request, "key-1").id();
         assertThat(second).isEqualTo(first);
-        assertError(() -> donationService.create(donor, campaign.id(), new CreateDonationRequest(vnd(200_000), "VND", null, false, null), "key-1"),
+        assertError(() -> donationService.create(donor, campaign.id(), new CreateDonationRequest(vnd(200_000), "VND", null, false, null, null), "key-1"),
                 ErrorCode.DUPLICATE_OPERATION);
     }
 

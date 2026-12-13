@@ -156,7 +156,7 @@ public abstract class AbstractMySqlIntegrationTest {
     }
 
     protected UUID pendingDonation(AuthUser donor, UUID campaignId, long amount) {
-        return donationService.create(donor, campaignId, new CreateDonationRequest(vnd(amount), "VND", null, false, null), null).id();
+        return donationService.create(donor, campaignId, new CreateDonationRequest(vnd(amount), "VND", null, false, null, null), null).id();
     }
 
     protected UUID confirmedDonation(AuthUser donor, AuthUser admin, UUID campaignId, long amount) {

@@ -13,7 +13,7 @@ import java.time.Duration;
 @ConfigurationProperties(prefix = "rise.avalanche")
 public record AvalancheEscrowProperties(URI gatewayUrl, String internalApiKey, String beneficiaryAddress, Duration releaseDelay,
                                         Duration connectTimeout, Duration readTimeout, Duration retryInterval, Integer batchSize,
-                                        Duration anchorLag, String explorerTxUrl, URI dataApiUrl, String dataApiKey) {
+                                        Duration anchorLag, String explorerTxUrl, URI dataApiUrl, String dataApiKey, Duration reservesMaxAge) {
     public AvalancheEscrowProperties {
         anchorLag = anchorLag == null ? Duration.ofMinutes(1) : anchorLag;
         explorerTxUrl = explorerTxUrl == null || explorerTxUrl.isBlank() ? "https://testnet.snowtrace.io/tx/" : explorerTxUrl;
@@ -24,5 +24,6 @@ public record AvalancheEscrowProperties(URI gatewayUrl, String internalApiKey, S
         retryInterval = retryInterval == null ? Duration.ofSeconds(15) : retryInterval;
         batchSize = batchSize == null || batchSize < 1 ? 200 : batchSize;
         dataApiUrl = dataApiUrl == null ? URI.create("https://data-api.avax.network/v1") : dataApiUrl;
+        reservesMaxAge = reservesMaxAge == null ? Duration.ofDays(7) : reservesMaxAge;
     }
 }

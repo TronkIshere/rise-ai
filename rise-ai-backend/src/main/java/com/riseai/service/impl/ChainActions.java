@@ -19,6 +19,7 @@ final class ChainActions {
     static final String OPEN_DISPUTE = "open-dispute";
     static final String CLOSE_DISPUTE = "close-dispute";
     static final String RECORD_PAYOUT = "record-payout";
+    static final String DONOR_DISPUTE = "donor-dispute";
 
     private ChainActions() {
     }

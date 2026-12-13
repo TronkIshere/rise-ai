@@ -48,6 +48,7 @@ public class Donation extends BaseEntity {
     private String donorMessage;
     private String simulatedReference;
     private String idempotencyKey;
+    private String disputeRoot;
     private Instant confirmedAt;
     @Version
     private Long version;

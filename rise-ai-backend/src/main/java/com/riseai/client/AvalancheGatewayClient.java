@@ -103,9 +103,17 @@ public class AvalancheGatewayClient {
                 json.path("operatorAddress").asText(null), json.path("approverAddress").asText(null));
     }
 
-    /** Open guardian holds on a milestone. Throws when the gateway cannot answer. */
-    public int openHolds(String campaignBytes32, String milestoneBytes32) {
-        return getJson(BASE + "/campaigns/" + campaignBytes32 + "/milestones/" + milestoneBytes32).path("openHolds").asInt(0);
+    /** What currently blocks a milestone's releases on-chain: open guardian holds and open donor disputes. */
+    public record MilestoneBlocks(int holds, int donorDisputes) {
+        public boolean any() {
+            return holds > 0 || donorDisputes > 0;
+        }
+    }
+
+    /** Throws when the gateway cannot answer. */
+    public MilestoneBlocks milestoneBlocks(String campaignBytes32, String milestoneBytes32) {
+        JsonNode json = getJson(BASE + "/campaigns/" + campaignBytes32 + "/milestones/" + milestoneBytes32);
+        return new MilestoneBlocks(json.path("openHolds").asInt(0), json.path("openDonorDisputes").asInt(0));
     }
 
     /** Times are epoch seconds; null until the payout is recorded or the beneficiary confirms it. */
