@@ -18,6 +18,7 @@ What the contract enforces, even against the platform's own keys:
 | Value leaves only to the campaign's fixed beneficiary (release) or the treasury (refund) | `executeRelease`, refunds |
 | A milestone never releases more than its planned budget | `reserve` |
 | An **independent guardian** can hold a milestone's releases directly on-chain. The platform cannot lift the hold early (only the guardian can, or anyone after 14 days) and cannot revoke or appoint the guardian | `placeHold`, `liftHold`, `GUARDIAN_ROLE` |
+| A **donor** can block a milestone's releases for 7 days with the dispute code on their receipt, without a wallet. Anyone may submit the proof, so the platform cannot suppress it, and the platform cannot close it: only the guardian can close it early (contract version 3) | `openDonorDispute`, `closeDonorDispute` |
 | The guardian attests the escrow bank balance; a balance below `totalHeld` is a public reserve gap | `attestReserves` |
 | After a release, the platform records the bank transfer reference, and only the beneficiary's own wallet can confirm receiving it | `recordPayout`, `confirmReceipt` |
 | The ledger, audit log and monitoring history are anchored as chained Merkle roots; editing, deleting or back-dating a row shows as MISMATCH | `RiseAnchor`, `GET /api/v1/transparency/anchors` |
@@ -26,10 +27,21 @@ What the chain does **not** guarantee:
 
 - **That evidence is true.** A hash proves a file was not changed after anchoring, not that its content is real.
 - **That the bank balance is real** beyond the guardian's word. Proof of reserves is as good as the guardian's independence and the bank statement it hashes.
-- **That a donor's dispute reaches the chain.** Donors hold no wallet, so the backend relays disputes. The guardian is the counterweight: it can hold a milestone without the platform.
+- **That a dispute filed on the website reaches the chain.** Disputes filed through the platform's dispute form are relayed by the backend (`openDispute`), and the platform can close those. The donor's own on-chain dispute (`openDonorDispute`) is the counterweight: it needs only the receipt's dispute code, and the backend's relay is a convenience, not a gate.
+- **That a donation was recorded at all, or with the right dispute root.** The platform records contributions. A donor can check `getDisputeRoot` against the root shown on their receipt.
 - **Key custody.** Fuji uses operator-held keystores (ADR-009). Production needs KMS/HSM and a multisig approver (ADR-005), plus an external contract review (`docs/decisions-pending.md`, P6).
 
-Independent checks anyone can run without trusting the platform: read the verified contract on Snowtrace, call its views (`getCampaign`, `openHoldCount`, `getReserveAttestation`, `getPayout`), and compare `GET /api/v1/transparency/activity`, which lists the escrow's transactions as the **Avalanche Data API** indexed them and flags any successful platform-signed transaction the backend never recorded.
+Independent checks anyone can run without trusting the platform: read the verified contract on Snowtrace, call its views (`getCampaign`, `openHoldCount`, `openDonorDisputeCount`, `getDisputeRoot`, `getReserveAttestation`, `getPayout`), and compare `GET /api/v1/transparency/activity`, which lists the escrow's transactions as the **Avalanche Data API** indexed them and flags any successful platform-signed transaction the backend never recorded.
+
+### Donor disputes (contract version 3)
+
+The donor's browser picks a 32-byte random root secret `s` when the donation is created, and the platform never sees it. For every milestone `m` of the campaign it derives `milestoneSecret = sha256(s ++ m)` and `leaf = sha256(m ++ sha256(milestoneSecret))`; the `disputeRoot` sent with the donation is `sha256(leaf_1 ++ ... ++ leaf_n)`. When the admin confirms the donation, `recordContribution` stores that root.
+
+To dispute milestone `m`, anyone submits `openDonorDispute(campaign, donation, m, milestoneSecret, leaves)`. Revealing one milestone's secret says nothing about the others, so nobody (the platform included) can use a revealed secret to spend the donor's right on another milestone. Each donation can dispute each milestone once. A dispute blocks `queueRelease` and `executeRelease` on that milestone for `DONOR_DISPUTE_MAX` (7 days); the guardian may close it earlier, anyone after expiry. A fully refunded donation can no longer dispute.
+
+The backend relays a dispute only after checking the proof itself (`DisputeProofs`), so a wrong code never costs gas: `POST /api/v1/donations/{id}/chain-disputes`. A queue-release that reverts while a hold or donor dispute is open waits and retries instead of failing.
+
+Owner decisions (2026-12-13): 7-day expiry, only the guardian closes early, one dispute per milestone per donation, reserve attestations flagged stale after 7 days (`rise.avalanche.reserves-max-age`).
 
 ## Layout
 
