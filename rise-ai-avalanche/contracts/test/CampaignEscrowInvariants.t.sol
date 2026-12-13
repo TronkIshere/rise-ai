@@ -26,6 +26,11 @@ contract CampaignEscrowHandler is Test {
     uint256 public refundReservationsMade;
     /// Releases that executed while their milestone had an open guardian hold. Must stay zero.
     uint256 public releasesDuringHold;
+    /// Releases that executed while their milestone had an open donor dispute. Must stay zero.
+    uint256 public releasesDuringDonorDispute;
+    /// Donor disputes closed before expiry by someone other than the guardian. Must stay zero.
+    uint256 public earlyClosesByNonGuardian;
+    mapping(bytes32 donationId => bytes32 campaignId) public donationCampaign;
 
     constructor(CampaignEscrow e, address operator_, address approver_, address beneficiary_, address guardian_) {
         escrow = e;
@@ -48,12 +53,48 @@ contract CampaignEscrowHandler is Test {
         return keccak256(abi.encode("id", nonce));
     }
 
+    function _secret(bytes32 donationId, bytes32 milestone) internal pure returns (bytes32) {
+        return sha256(abi.encodePacked(keccak256(abi.encode("secret", donationId)), milestone));
+    }
+
+    function _leaves(bytes32 donationId) internal pure returns (bytes32[] memory leaves) {
+        leaves = new bytes32[](COUNT);
+        for (uint256 m = 0; m < COUNT; m++) {
+            bytes32 milestone = milestoneId(m);
+            leaves[m] = sha256(abi.encodePacked(milestone, sha256(abi.encodePacked(_secret(donationId, milestone)))));
+        }
+    }
+
     function contribute(uint256 c, uint256 amount) external {
         amount = bound(amount, 1, PLANNED);
         bytes32 id = _next();
         donations.push(id);
+        donationCampaign[id] = campaignId(c);
+        bytes32 root = sha256(abi.encodePacked(_leaves(id)));
         vm.prank(operator);
-        escrow.recordContribution(campaignId(c), id, amount);
+        escrow.recordContribution(campaignId(c), id, amount, root);
+    }
+
+    function donorDispute(uint256 d, uint256 m) external {
+        if (donations.length == 0) return;
+        bytes32 donation = donations[d % donations.length];
+        bytes32 milestone = milestoneId(m);
+        bytes32 secret = _secret(donation, milestone);
+        bytes32[] memory leaves = _leaves(donation);
+        escrow.openDonorDispute(donationCampaign[donation], donation, milestone, secret, leaves);
+    }
+
+    function closeDonorDispute(uint256 d, uint256 m, uint256 who) external {
+        if (donations.length == 0) return;
+        bytes32 donation = donations[d % donations.length];
+        bytes32 c = donationCampaign[donation];
+        bytes32 id = escrow.donorDisputeId(donation, milestoneId(m));
+        uint64 expiresAt = escrow.getDonorDispute(c, id).openedAt + escrow.DONOR_DISPUTE_MAX();
+        address[4] memory actors = [operator, approver, guardian, address(this)];
+        address actor = actors[who % actors.length];
+        vm.prank(actor);
+        escrow.closeDonorDispute(c, id);
+        if (actor != guardian && block.timestamp < expiresAt) earlyClosesByNonGuardian++;
     }
 
     function reserve(uint256 c, uint256 m, uint256 amount) external {
@@ -81,8 +122,10 @@ contract CampaignEscrowHandler is Test {
         bytes32 request = requests[r % requests.length];
         bytes32 milestone = escrow.getReservation(campaignId(c), request).milestoneId;
         bool held = milestone != bytes32(0) && escrow.openHoldCount(campaignId(c), milestone) != 0;
+        bool disputed = milestone != bytes32(0) && escrow.openDonorDisputeCount(campaignId(c), milestone) != 0;
         escrow.executeRelease(campaignId(c), request);
         if (held) releasesDuringHold++;
+        if (disputed) releasesDuringDonorDispute++;
     }
 
     function placeHold(uint256 c, uint256 m) external {
@@ -233,6 +276,14 @@ contract CampaignEscrowInvariantTest is StdInvariant, Test {
 
     function invariant_noReleaseExecutesWhileAGuardianHoldIsOpen() public view {
         assertEq(handler.releasesDuringHold(), 0);
+    }
+
+    function invariant_noReleaseExecutesWhileADonorDisputeIsOpen() public view {
+        assertEq(handler.releasesDuringDonorDispute(), 0);
+    }
+
+    function invariant_onlyTheGuardianClosesADonorDisputeBeforeItExpires() public view {
+        assertEq(handler.earlyClosesByNonGuardian(), 0);
     }
 
     function invariant_theGuardianNeverHoldsFundsOrAPlatformRole() public view {
