@@ -121,21 +121,21 @@ try {
     const session = await uiSession('donor3@riseai.example');
     try {
       // Integrated PR #48 + #50: actual Donor U3 with locked illustration and readable records.
-      await spaGo(session.page, '/donor', '.rise-dashboard.donor-dashboard.u3-approved-v2');
-      await session.page.locator('.u3-recorditem').first().waitFor({ timeout: 20000 });
-      await session.page.locator('.donor-receipt-b2').first().waitFor({ timeout: 20000 });
-      const donorReadability = await session.page.locator('.u3-recordname').first().evaluate(
+      await spaGo(session.page, '/donor', '.rise-dashboard.donor-dashboard.donor-art-scope');
+      await session.page.locator('.donor-art-recorditem').first().waitFor({ timeout: 20000 });
+      await session.page.locator('.donor-receipt').first().waitFor({ timeout: 20000 });
+      const donorReadability = await session.page.locator('.donor-art-recordname').first().evaluate(
         el => parseFloat(window.getComputedStyle(el).fontSize));
       assert(donorReadability >= 14, 'PR #50 donor record typography not applied: ' + donorReadability);
       const donorGeom = await capture(session, '04-integrated-pr50-donor-dashboard');
       report.cases.push({ name: 'G2-04-integrated-donor-locked-design', status: 'PASS',
         recordFontPx: donorReadability, geometry: donorGeom, api: 'real seeded isolated backend' });
-      await spaGo(session.page, '/donor/disputes/' + item.id, '.deep-donor-dispute .b2-dossier');
-      await session.page.locator('.b2-message').first().waitFor({ timeout: 25000 });
-      const body = await session.page.locator('.b2-dossier').innerText();
+      await spaGo(session.page, '/donor/disputes/' + item.id, '.deep-donor-dispute .paper-dossier');
+      await session.page.locator('.paper-message').first().waitFor({ timeout: 25000 });
+      const body = await session.page.locator('.paper-dossier').innerText();
       assert(body.includes(detail.disputeCode), 'Live dispute code absent from React');
-      assert((await session.page.locator('.b2-case-timeline li').count()) >= 1, 'Missing timeline');
-      assert((await session.page.locator('.b2-message').count()) >= 1, 'Missing actual conversation');
+      assert((await session.page.locator('.paper-case-timeline li').count()) >= 1, 'Missing timeline');
+      assert((await session.page.locator('.paper-message').count()) >= 1, 'Missing actual conversation');
       const geometry = await capture(session, '01-donor-dispute');
       return { recordId: item.id, data: 'existing seeded simulated dispute', apiStatus: 200,
         messageCount: messages.data.length, crossDonorAccessStatus: wrongOwner.status, geometry };
@@ -153,17 +153,17 @@ try {
     assert(updated.length <= 500, 'Existing description cannot accept QA suffix');
     const session = await uiSession('creator1@riseai.example');
     try {
-      await spaGo(session.page, '/creator/campaigns/' + campaign.id + '/edit', '.deep-creator-editor .b2-editor-form');
+      await spaGo(session.page, '/creator/campaigns/' + campaign.id + '/edit', '.deep-creator-editor .paper-editor-form');
       const input = session.page.locator('#creator-shortDescription');
       await input.waitFor({ state: 'visible', timeout: 15000 });
       assert((await input.inputValue()) === original.shortDescription, 'Editor did not load existing Backend data');
       await input.fill(updated);
-      await session.page.locator('.b2-studio-chapters button').last().click();
+      await session.page.locator('.paper-studio-chapters button').last().click();
       await session.page.locator('#creator-review').waitFor({ state: 'visible' });
       const [savedResponse] = await Promise.all([
         session.page.waitForResponse(r =>
           r.request().method() === 'PUT' && r.url().includes('/api/v1/campaigns/' + campaign.id), { timeout: 12000 }),
-        session.page.locator('.b2-editor-form button[type="submit"]').click(),
+        session.page.locator('.paper-editor-form button[type="submit"]').click(),
       ]);
       assert(savedResponse.status() === 200, 'UI save API returned ' + savedResponse.status());
       await session.page.waitForURL(base + '/creator/campaigns/' + campaign.id, { timeout: 20000 });

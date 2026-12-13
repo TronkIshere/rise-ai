@@ -15,7 +15,7 @@
   color: var(--lost-cream);
 }
 .rise-deep-page.lost-page::before, .rise-deep-page.lost-page::after { content: none; }
-.lost-page > .b2-icon-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
+.lost-page > .paper-icon-defs { position: absolute; width: 0; height: 0; pointer-events: none; }
 .lost-top {
   position: absolute;
   z-index: 2;

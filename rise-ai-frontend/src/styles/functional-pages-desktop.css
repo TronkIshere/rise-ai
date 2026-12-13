@@ -13,9 +13,9 @@
  :root :is(.rise-entry-page,.rise-workspace-page,.deep-donor-dispute,.creator-dashboard,.deep-creator-editor,.deep-creator-campaign,.admin-dashboard,.deep-admin-review,.deep-admin-finding,.deep-admin-delivery,.deep-admin-audit,.rise-notfound-page) :is(th,td) {vertical-align:top;}
  :root :is(.rise-entry-page,.rise-workspace-page,.deep-donor-dispute,.creator-dashboard,.deep-creator-editor,.deep-creator-campaign,.admin-dashboard,.deep-admin-review,.deep-admin-finding,.deep-admin-delivery,.deep-admin-audit,.rise-notfound-page) :is(pre,dd,td) {overflow-wrap:anywhere;}
  :root .deep-creator-campaign .creator-next-step {margin-block:16px;border:var(--functional-outline);}
- :root .rise-entry-page .b2-login-sheet {border:var(--functional-outline);border-radius:var(--radius-card);box-shadow:var(--functional-shadow);padding:32px;}
+ :root .rise-entry-page .paper-login-sheet {border:var(--functional-outline);border-radius:var(--radius-card);box-shadow:var(--functional-shadow);padding:32px;}
  :root .rise-workspace-page .rise-workspace-card {border:var(--functional-outline);box-shadow:var(--functional-shadow);}
- :root .deep-donor-dispute .b2-case-file {border:var(--functional-outline);border-radius:var(--radius-card);box-shadow:var(--functional-shadow);}
- :root .deep-donor-dispute .b2-case-code {background:var(--functional-mint);border-bottom:2px solid var(--color-brand-ink);}
+ :root .deep-donor-dispute .paper-case-file {border:var(--functional-outline);border-radius:var(--radius-card);box-shadow:var(--functional-shadow);}
+ :root .deep-donor-dispute .paper-case-code {background:var(--functional-mint);border-bottom:2px solid var(--color-brand-ink);}
  :root :is(.creator-dashboard,.admin-dashboard) .dashboard-stat {border:var(--functional-outline);box-shadow:var(--functional-shadow);}
 }

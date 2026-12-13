@@ -69,7 +69,7 @@
 .admin-ops-mast h1 { overflow-wrap: anywhere; }
 
 @media (min-width: 1200px) {
-  .b2-sample-main .admin-ops {
+  .desktop-shell-main .admin-ops {
     --ops-ink: #142e42;
     --ops-muted: #43586a;
     --ops-navy: #18374e;
@@ -83,7 +83,7 @@
     min-height: calc(100vh - 134px);
   }
 
-  .b2-sample-main .admin-ops .deep-inner {
+  .desktop-shell-main .admin-ops .deep-inner {
     width: min(1240px, calc(100% - 100px));
     max-width: none;
     padding-block: 20px 40px;
@@ -115,7 +115,7 @@
   }
   .admin-ops .admin-ops-mast > div > p:not(.admin-ops-eyebrow) { max-width: 76ch; font-size: 15px; line-height: 1.5; }
   .admin-ops-eyebrow { color: var(--ops-amber); font-size: 13px; font-weight: 800; }
-  .admin-ops-mast .b2-workspace-illustration {
+  .admin-ops-mast .paper-workspace-illustration {
     width: 112px;
     height: 93px;
     filter: drop-shadow(0 3px 0 #08293d80);
@@ -239,7 +239,7 @@
     stroke-width: 2.5;
   }
 
-  .deep-admin-monitoring .admin-ops-mast .b2-workspace-illustration {
+  .deep-admin-monitoring .admin-ops-mast .paper-workspace-illustration {
     --workspace-art-1: var(--monitoring-outline);
     filter: drop-shadow(2px 3px 0 #08293d80);
   }
@@ -438,7 +438,7 @@
   }
   .deep-admin-review .review-document[data-state='ACCEPTED'] .review-document-art { background: #c6e5d4; }
   .deep-admin-review .review-document[data-state='REJECTED'] .review-document-art { background: #ffd9d3; }
-  .deep-admin-review .review-document-art .b2-workspace-illustration {
+  .deep-admin-review .review-document-art .paper-workspace-illustration {
     --workspace-art-1: #18374e;
     --workspace-art-47: #ffc765;
     --workspace-art-48: #fff4d4;
@@ -653,7 +653,7 @@
   }
   .deep-admin-finding .deep-inner .investigation-human-head { background: var(--ops-forest); color: white; }
   .deep-admin-finding .deep-inner .investigation-human-head h2 { color: inherit; font: 800 25px/1.14 Cambria, 'Times New Roman', serif; }
-  .deep-admin-finding .investigation-human-head .b2-workspace-illustration {
+  .deep-admin-finding .investigation-human-head .paper-workspace-illustration {
     width: 58px; height: 52px; flex: none; filter: drop-shadow(1px 2px 0 #081e29aa);
   }
   .deep-admin-finding .investigation-human [role='alert'] { background: #ffd9d3; padding: 8px; }
@@ -702,7 +702,7 @@
 }
 .deep-admin-delivery .admin-ops-mast h1 { color: inherit; font: 750 clamp(30px, 3vw, 43px)/1.1 Cambria, 'Times New Roman', serif; }
 .deep-admin-delivery .admin-ops-eyebrow { color: var(--ops-amber, #ffd580); font-size: 14px; font-weight: 800; }
-.deep-admin-delivery .admin-ops-mast .b2-workspace-illustration { width: clamp(56px, 11vw, 112px); height: auto; }
+.deep-admin-delivery .admin-ops-mast .paper-workspace-illustration { width: clamp(56px, 11vw, 112px); height: auto; }
 .deep-admin-delivery :is(.admin-ops-mast, .delivery-overview, .delivery-lane, .admin-delivery-record) {
   min-width: 0;
   border: 2px solid var(--delivery-frame);
@@ -919,7 +919,7 @@
 .deep-admin-delivery .delivery-retry-submit:disabled { background: #c6d3db; color: var(--delivery-ink); opacity: 1; box-shadow: none; cursor: not-allowed; }
 
 /* Audit journal */
-.b2-sample-main .deep-admin-audit.admin-ops { background: #f3f4eb; }
+.desktop-shell-main .deep-admin-audit.admin-ops { background: #f3f4eb; }
 .deep-admin-audit {
   --journal-navy: var(--ops-navy, #18374e);
   --journal-ink: var(--ops-ink, #142e42);

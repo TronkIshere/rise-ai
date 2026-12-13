@@ -116,9 +116,9 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   }
   const cover = form.coverImageUrl?.trim();
   const previewUrl = cover?.startsWith('https://') ? safeImageUrl(cover) : undefined;
-  return <div className="b2-studio">
-    <nav className="b2-studio-chapters" aria-labelledby="creator-chapters-title">
-      <div className="b2-studio-panel-heading">
+  return <div className="paper-studio">
+    <nav className="paper-studio-chapters" aria-labelledby="creator-chapters-title">
+      <div className="paper-studio-panel-heading">
         <ListOrdered aria-hidden="true" />
         <h2 id="creator-chapters-title">Các chương</h2>
       </div>
@@ -126,16 +126,16 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
         <button type="button" aria-current={chapter === index ? 'step' : undefined} aria-controls={target} disabled={save.isPending} onClick={() => openChapter(index)}><span aria-hidden="true">{index + 1}</span><span><strong>{label}</strong><small>{detail}</small></span></button>
       </li>)}</ol>
     </nav>
-    <form ref={formElement} noValidate onSubmit={e=>void submit(e)} className="b2-editor-form grid gap-6">
-    <div className="b2-studio-progress">
+    <form ref={formElement} noValidate onSubmit={e=>void submit(e)} className="paper-editor-form grid gap-6">
+    <div className="paper-studio-progress">
       <span>Chương {chapter + 1} / {chapters.length}</span>
       <progress className="sr-only" aria-label="Vị trí trong hồ sơ" value={chapter + 1} max={chapters.length} />
-      <div className="b2-studio-progress-track" aria-hidden="true">
+      <div className="paper-studio-progress-track" aria-hidden="true">
         {chapters.map(([target], index) => <span key={target} data-reached={index <= chapter} data-current={index === chapter} />)}
       </div>
     </div>
     <section hidden={chapter !== 0} id="creator-basics" className="grid gap-5 sm:grid-cols-2">
-      <div className="b2-studio-form-heading sm:col-span-2">
+      <div className="paper-studio-form-heading sm:col-span-2">
         <h2 tabIndex={-1}>1. Thông tin cơ bản</h2>
         <p>Đặt nền móng cho chiến dịch với thông tin cốt lõi.</p>
       </div>
@@ -186,10 +186,10 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
     </section>
     <section hidden={chapter !== 4} id="creator-review">
     <h2 tabIndex={-1}>5. Rà soát và lưu bản nháp</h2>
-    <dl className="b2-studio-review"><dt>Tên chiến dịch</dt><dd>{form.title.trim() || "Chưa nhập"}</dd><dt>Khu vực triển khai</dt><dd>{form.location.trim() || "Chưa nhập"}</dd><dt>Mục tiêu mô phỏng</dt><dd>{form.targetAmount > 0 ? amountLabel(form.targetAmount, "VND") : "Chưa nhập"}</dd></dl>
+    <dl className="paper-studio-review"><dt>Tên chiến dịch</dt><dd>{form.title.trim() || "Chưa nhập"}</dd><dt>Khu vực triển khai</dt><dd>{form.location.trim() || "Chưa nhập"}</dd><dt>Mục tiêu mô phỏng</dt><dd>{form.targetAmount > 0 ? amountLabel(form.targetAmount, "VND") : "Chưa nhập"}</dd></dl>
     <p>Lưu chỉ tạo bản nháp, chưa công bố chiến dịch. Sau khi hoàn tất các cột mốc và thông tin tổ chức, bạn gửi xét duyệt từ trang Quản lý. Khi được Admin phê duyệt, hãy công bố chiến dịch để bắt đầu cột mốc.</p>
     </section>
-    <div className="b2-studio-actions">
+    <div className="paper-studio-actions">
       {error && <p role="alert" className="text-danger">{error}</p>}
       {save.isError && <p role="alert" className="text-danger">{save.error.message}</p>}
       <div>
@@ -200,22 +200,22 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
       </div>
     </div>
     </form>
-    <aside className="b2-studio-preview" aria-labelledby="creator-preview-title">
-      <div className="b2-studio-panel-heading b2-studio-preview-heading">
+    <aside className="paper-studio-preview" aria-labelledby="creator-preview-title">
+      <div className="paper-studio-panel-heading paper-studio-preview-heading">
         <Eye aria-hidden="true" />
         <div>
           <h2 id="creator-preview-title">Xem trước chiến dịch</h2>
           <p>Cập nhật theo nội dung bạn đang nhập.</p>
         </div>
       </div>
-      <div className="b2-preview-entry">
-        <div className="b2-preview-cover">
+      <div className="paper-preview-entry">
+        <div className="paper-preview-cover">
           <CampaignMedia key={previewUrl} src={previewUrl} alt="Ảnh bìa chiến dịch" />
-          <span className="b2-preview-category">{categoryLabel(form.category)}</span>
+          <span className="paper-preview-category">{categoryLabel(form.category)}</span>
         </div>
-        <div className="b2-preview-copy">
+        <div className="paper-preview-copy">
           <h3>{form.title.trim() || 'Tên chiến dịch'}</h3>
-          {form.location.trim() && <p className="b2-preview-location"><MapPin size={17} aria-hidden="true" /> {form.location}</p>}
+          {form.location.trim() && <p className="paper-preview-location"><MapPin size={17} aria-hidden="true" /> {form.location}</p>}
           <p>{form.shortDescription.trim() || 'Tóm tắt sẽ xuất hiện khi bạn nhập nội dung.'}</p>
           <dl><div><dt>Mục tiêu mô phỏng</dt><dd>{form.targetAmount > 0 ? amountLabel(form.targetAmount, 'VND') : 'Chưa nhập'}</dd></div></dl>
         </div>
@@ -229,13 +229,13 @@ export function CreatorCampaignEditorPage() {
   const campaign=useQuery({queryKey:['creator',user?.id,'campaign',id],queryFn:()=>getCreatorCampaign(id!),enabled:Boolean(id)});
   const owned=!!id && campaign.data?.creatorId===user?.id;
   return <div className="rise-deep-page deep-creator-editor">
-    <header className="b2-concept-banner b2-studio-banner">
+    <header className="paper-concept-banner paper-studio-banner">
       <div>
         <Link to={id ? '/creator/campaigns/' + encodeURIComponent(id) : '/creator'}><ArrowLeft size={17} aria-hidden="true" /> Quay lại</Link>
         <h1>{id ? 'Chỉnh sửa' : 'Khởi tạo'} <em>chiến dịch</em></h1>
         <p>{id ? 'Chỉnh sửa bản nháp chiến dịch.' : 'Tạo chiến dịch mới và kết nối nguồn lực từ cộng đồng.'}</p>
       </div>
-      <svg className="b2-studio-paper-edge" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <svg className="paper-studio-paper-edge" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 21C155 5 206 38 331 25c110-11 198-24 310-9 119 16 179 19 298 6 119-13 173-15 271 0 87 13 154 7 230-6v28H0Z" />
       </svg>
     </header>

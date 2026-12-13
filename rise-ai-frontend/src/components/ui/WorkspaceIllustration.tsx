@@ -16,7 +16,7 @@ export function WorkspaceIllustration({ kind }: { kind: Illustration }) {
     alert: <g {...outline}><path d="m47 17-32 53q-5 9 6 9h59q10 0 5-9L54 17q-3-6-7 0z" fill="var(--workspace-art-45)"/><path d="m50 24-25 43h50z" fill="var(--workspace-art-46)"/><path d="M50 43v11" strokeWidth="5"/><circle cx="50" cy="62" r="2" fill="var(--workspace-art-1)"/></g>,
     history: <g {...outline}><rect x="23" y="20" width="55" height="61" rx="8" fill="var(--workspace-art-47)"/><rect x="29" y="25" width="42" height="49" rx="4" fill="var(--workspace-art-48)"/><path d="M45 38h17m-17 11h17m-17 11h17M36 38h1m-1 11h1m-1 11h1" fill="none" strokeWidth="4"/></g>,
   };
-  return <svg className="b2-workspace-illustration" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
+  return <svg className="paper-workspace-illustration" viewBox="0 0 100 90" aria-hidden="true" focusable="false">
     <ellipse cx="52" cy="82" rx="35" ry="5" fill="var(--workspace-art-49)" opacity=".16" />
     {designs[kind]}
   </svg>;
@@ -24,7 +24,7 @@ export function WorkspaceIllustration({ kind }: { kind: Illustration }) {
 
 
 export function WorkspaceHeroIllustration() {
-  return <svg className="b2-admin-hero-illustration" viewBox="0 0 410 180" aria-hidden="true" focusable="false">
+  return <svg className="paper-admin-hero-illustration" viewBox="0 0 410 180" aria-hidden="true" focusable="false">
     <ellipse cx="216" cy="157" rx="165" ry="12" className="art-ground" />
     <g className="art-outline">
       <path className="art-leaf" d="M109 131C59 125 47 99 48 77c35 1 55 18 61 54Zm4-22C86 88 82 63 95 44c25 15 33 40 18 65Zm199 44c14-26 37-36 66-33-7 25-31 35-66 33Z" />
@@ -78,7 +78,7 @@ export function WorkspaceHeroIllustration() {
 }
 
 export function WorkspaceAdminPortrait() {
-  return <svg className="b2-admin-portrait" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
+  return <svg className="paper-admin-portrait" viewBox="0 0 60 60" aria-hidden="true" focusable="false">
     <circle cx="30" cy="30" r="28" className="art-coin-light art-outline" />
     <g className="art-outline">
       <path className="art-screen" d="M11 50c2-10 8-15 19-15 12 0 19 6 20 15a28 28 0 0 1-39 0Z" />

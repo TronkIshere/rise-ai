@@ -39,9 +39,9 @@ test('FE-04 dispute reviewer must load submitted references and message history'
 });
 
 test('FE-04 narrow viewport: reconciliation scroll is contained inside a shrinkable card',()=>{
-  assert.match(escrow,/u5-tablewrap w-full min-w-0 max-w-full overflow-x-auto/,'Every reconciliation table keeps local scrolling and can shrink');
-  assert.match(escrow,/u5-reconciliation-table w-full min-w-\[370px\] border-collapse/,'Legacy narrow table minimum is preserved below desktop styling');
+  assert.match(escrow,/escrow-art-tablewrap w-full min-w-0 max-w-full overflow-x-auto/,'Every reconciliation table keeps local scrolling and can shrink');
+  assert.match(escrow,/escrow-art-reconciliation-table w-full min-w-\[370px\] border-collapse/,'Legacy narrow table minimum is preserved below desktop styling');
   assert.match(escrow,/key=\{f\.escrowAccountId\?\?index\} className="mt-5 min-w-0 max-w-full/);
-  const css=readFileSync(new URL('../src/styles/admin-escrow-approved-v12.css',import.meta.url),'utf8');
-  assert.match(css,/\.u5-page > \*,[^}]+min-width:0/,'Approved desktop tracks keep shrinkable children');
+  const css=readFileSync(new URL('../src/styles/admin-escrow.css',import.meta.url),'utf8');
+  assert.match(css,/\.escrow-art-page > \*,[^}]+min-width:0/,'Approved desktop tracks keep shrinkable children');
 });

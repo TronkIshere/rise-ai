@@ -84,6 +84,8 @@ export function remaining(releaseAt:string|undefined|null,now:number):string|nul
   if (!Number.isFinite(time)) return null;
   const seconds=Math.max(0,Math.ceil((time-now)/1000));
   if(!seconds)return 'Đã hết thời gian chờ; chờ Backend xác nhận thực thi';
-  const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.ceil((seconds%3600)/60);
+  // Round up once on the total, so 59m01s reads "1 giờ 0 phút" and never "60 phút".
+  const totalMinutes=Math.ceil(seconds/60);
+  const days=Math.floor(totalMinutes/1440),hours=Math.floor((totalMinutes%1440)/60),minutes=totalMinutes%60;
   return 'Còn '+(days?days+' ngày ':'')+(hours?hours+' giờ ':'')+minutes+' phút đến thời điểm có thể giải ngân';
 }

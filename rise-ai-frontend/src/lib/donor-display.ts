@@ -28,9 +28,9 @@ export const paymentMethods = [
   { value: 'SIMULATED_CARD', label: 'Thẻ (mô phỏng)' },
   { value: 'SIMULATED_E_WALLET', label: 'Ví điện tử (mô phỏng)' },
 ] as const;
-export function donationLabel(value?: string) { return value ? donations[value] : 'Chưa xác định'; }
-export function refundLabel(value?: string) { return value ? refunds[value] : 'Chưa xác định'; }
-export function disputeLabel(value?: string) { return value ? disputes[value] : 'Chưa xác định'; }
+export function donationLabel(value?: string) { return value ? (donations[value] ?? 'Trạng thái: ' + value) : 'Chưa xác định'; }
+export function refundLabel(value?: string) { return value ? (refunds[value] ?? 'Trạng thái: ' + value) : 'Chưa xác định'; }
+export function disputeLabel(value?: string) { return value ? (disputes[value] ?? 'Trạng thái: ' + value) : 'Chưa xác định'; }
 export function disputeTypeLabel(value?: string) { return disputeTypes.find(x=>x.value === value)?.label ?? 'Khác'; }
 export function refundableAmount(amount?: number, refunded?: number): number {
   if (typeof amount !== 'number' || !Number.isFinite(amount)) return 0;

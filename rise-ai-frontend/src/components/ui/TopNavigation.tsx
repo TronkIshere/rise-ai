@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { B2SectionLink } from './B2SectionLink';
+import { SectionLink } from './SectionLink';
 
 const sections = [
   ['categories', 'Khám phá'],
@@ -9,7 +9,7 @@ const sections = [
   ['transparency', 'Minh bạch'],
 ] as const;
 
-export function B2TopNavigation({ site = false, showLogin = false }: { site?: boolean; showLogin?: boolean }) {
+export function TopNavigation({ site = false, showLogin = false }: { site?: boolean; showLogin?: boolean }) {
   const brand = <><span className="mark"><svg aria-hidden="true"><use href="#i-leaf" /></svg></span>{' '}<b>Riser <span>AI</span></b></>;
   const searchIcon = <svg aria-hidden="true"><use href="#i-search" /></svg>;
   const explore = <>Khám phá chiến dịch <span>↗</span></>;
@@ -23,14 +23,14 @@ export function B2TopNavigation({ site = false, showLogin = false }: { site?: bo
         if (target === 'campaigns') return <Link key={target} to="/campaigns">{label}</Link>;
         if (target === 'transparency') return <Link key={target} to="/transparency">{label}</Link>;
         return site
-          ? <B2SectionLink key={target} path="/" target={target}>{label}</B2SectionLink>
+          ? <SectionLink key={target} path="/" target={target}>{label}</SectionLink>
           : <a key={target} href={'#' + target}>{label}</a>;
       })}
     </div>
     <div className="nav-actions">
-      <B2SectionLink path="/campaigns" target="search" className="nav-search" label="Tìm chiến dịch">{searchIcon}</B2SectionLink>
+      <SectionLink path="/campaigns" target="search" className="nav-search" label="Tìm chiến dịch">{searchIcon}</SectionLink>
       <Link className="nav-cta" to="/campaigns">{explore}</Link>
-      {showLogin ? <Link className="b2-sample-login-link" to="/login">Đăng nhập</Link> : null}
+      {showLogin ? <Link className="desktop-shell-login-link" to="/login">Đăng nhập</Link> : null}
     </div>
   </nav>;
 }

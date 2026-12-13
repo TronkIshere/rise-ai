@@ -1,7 +1,7 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
-interface B2SectionLinkProps {
+interface SectionLinkProps {
   path: '/' | '/campaigns';
   target: string;
   className?: string;
@@ -9,7 +9,7 @@ interface B2SectionLinkProps {
   label?: string;
 }
 
-export function B2SectionLink({ path, target, className, children, label }: B2SectionLinkProps) {
+export function SectionLink({ path, target, className, children, label }: SectionLinkProps) {
   const navigate = useNavigate();
   const to = path + '#' + target;
 

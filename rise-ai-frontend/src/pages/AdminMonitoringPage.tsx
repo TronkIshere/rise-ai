@@ -38,7 +38,7 @@ export function AdminMonitoringPage(){
       <p>Theo dõi mức độ và trạng thái đánh giá. Cảnh báo chỉ là tín hiệu tham khảo cho người kiểm tra.</p>
     </AdminMasthead>
     <AdminMonitoringNav/>
-    <div className="admin-risk-board u6-findings-board">
+    <div className="admin-risk-board rule-card-findings-board">
     <section className="admin-risk-list" aria-labelledby="finding-list">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="finding-list" className="flex items-center gap-2 text-xl font-bold text-brand-ink"><ScanSearch aria-hidden="true" size={22} className="text-brand"/> Các phát hiện cần xem xét</h2>
@@ -93,15 +93,15 @@ export function AdminMonitoringPage(){
       {findings.isSuccess?<><p className="mt-3 text-xs text-muted">Tổng số phù hợp: {countText(findings.data.totalElements)}</p><RecordPagination page={page} pages={findings.data.totalPages??0} onChange={setPage}/></>:null}
     </section>
     </div>
-    <section className="u6-rule-card" aria-labelledby="rule-precision">
-      <header className="u6-cardhead"><h2 id="rule-precision">Hiệu quả quy tắc</h2><span className="u6-pill">{precision.isSuccess?`${precision.data.length} quy tắc`:precision.isPending?'Đang tải':'Không khả dụng'}</span></header>
-      <div className="u6-rule-body">
-        <p className="u6-intro">Tỷ lệ xác nhận được tính trên các phát hiện đã có kết luận của Admin; không phải xác suất AI đúng trên mọi cảnh báo.</p>
+    <section className="rule-card" aria-labelledby="rule-precision">
+      <header className="rule-card-cardhead"><h2 id="rule-precision">Hiệu quả quy tắc</h2><span className="rule-card-pill">{precision.isSuccess?`${precision.data.length} quy tắc`:precision.isPending?'Đang tải':'Không khả dụng'}</span></header>
+      <div className="rule-card-rule-body">
+        <p className="rule-card-intro">Tỷ lệ xác nhận được tính trên các phát hiện đã có kết luận của Admin; không phải xác suất AI đúng trên mọi cảnh báo.</p>
         {precision.isPending?<StatusMessage title="Đang tải thống kê quy tắc…"/>:null}
         {precision.isError?<StatusMessage error title="Không tải được thống kê quy tắc" detail={precision.error.message}/>:null}
         {precision.isSuccess&&!precision.data.length?<StatusMessage title="Chưa có quy tắc được thống kê"/>:null}
-        {precision.isSuccess?<div className="u6-rows">{precision.data.map((rule,index)=><RulePrecisionRow key={rule.ruleId??index} rule={rule}/>)}</div>:null}
-        <p className="u6-note">Tỷ lệ = ca xác nhận quan ngại ÷ (ca xác nhận quan ngại + ca không đủ căn cứ). Các ca “Chưa đánh giá” không thuộc mẫu số. Trạng thái “Đã ghi nhận” được theo dõi riêng.</p>
+        {precision.isSuccess?<div className="rule-card-rows">{precision.data.map((rule,index)=><RulePrecisionRow key={rule.ruleId??index} rule={rule}/>)}</div>:null}
+        <p className="rule-card-note">Tỷ lệ = ca xác nhận quan ngại ÷ (ca xác nhận quan ngại + ca không đủ căn cứ). Các ca “Chưa đánh giá” không thuộc mẫu số. Trạng thái “Đã ghi nhận” được theo dõi riêng.</p>
       </div>
     </section>
     </Container>
@@ -110,10 +110,10 @@ export function AdminMonitoringPage(){
 
 function RulePrecisionRow({rule}:{rule:RulePrecision}){
   const result=assessRulePrecision(rule);
-  return <article className="u6-rule-row" data-precision-state={result.state}>
-    <div className="u6-module"><span className="u6-label">Quy tắc</span><strong className="u6-rule-name">{rule.ruleId||'Quy tắc chưa xác định'}</strong><span className="u6-detail">Tổng {ruleCount(rule.total)} phát hiện</span></div>
-    <div className="u6-module u6-rate-module"><span className="u6-label">Tỷ lệ xác nhận</span><strong className="u6-rate-value">{result.precisionText}</strong><span className="u6-detail">{result.state==='valid'?`${ruleCount(rule.concernConfirmed)} / ${ruleCount(result.concluded)} ca kết luận`:result.state==='no-conclusion'?'Chưa có ca kết luận':'Cần xác minh dữ liệu'}</span>{result.issue?<span className="u6-no-data" role="alert">{result.issue}</span>:null}</div>
-    <div className="u6-module u6-outcomes"><span className="u6-label">Kết quả đã kết luận</span><div className="u6-outcome"><span className="u6-num">{ruleCount(rule.concernConfirmed)}</span><span className="u6-text">Xác nhận quan ngại</span></div><div className="u6-outcome"><span className="u6-num">{ruleCount(rule.dismissed)}</span><span className="u6-text">Không đủ căn cứ</span></div></div>
-    <div className="u6-module u6-pending"><span className="u6-label">Chưa đánh giá</span><strong className="u6-count">{ruleCount(rule.open)}</strong><span className="u6-desc">Phát hiện đang mở</span><span className="u6-desc">Đã ghi nhận: {ruleCount(rule.acknowledged)}</span></div>
+  return <article className="rule-card-rule-row" data-precision-state={result.state}>
+    <div className="rule-card-module"><span className="rule-card-label">Quy tắc</span><strong className="rule-card-rule-name">{rule.ruleId||'Quy tắc chưa xác định'}</strong><span className="rule-card-detail">Tổng {ruleCount(rule.total)} phát hiện</span></div>
+    <div className="rule-card-module rule-card-rate-module"><span className="rule-card-label">Tỷ lệ xác nhận</span><strong className="rule-card-rate-value">{result.precisionText}</strong><span className="rule-card-detail">{result.state==='valid'?`${ruleCount(rule.concernConfirmed)} / ${ruleCount(result.concluded)} ca kết luận`:result.state==='no-conclusion'?'Chưa có ca kết luận':'Cần xác minh dữ liệu'}</span>{result.issue?<span className="rule-card-no-data" role="alert">{result.issue}</span>:null}</div>
+    <div className="rule-card-module rule-card-outcomes"><span className="rule-card-label">Kết quả đã kết luận</span><div className="rule-card-outcome"><span className="rule-card-num">{ruleCount(rule.concernConfirmed)}</span><span className="rule-card-text">Xác nhận quan ngại</span></div><div className="rule-card-outcome"><span className="rule-card-num">{ruleCount(rule.dismissed)}</span><span className="rule-card-text">Không đủ căn cứ</span></div></div>
+    <div className="rule-card-module rule-card-pending"><span className="rule-card-label">Chưa đánh giá</span><strong className="rule-card-count">{ruleCount(rule.open)}</strong><span className="rule-card-desc">Phát hiện đang mở</span><span className="rule-card-desc">Đã ghi nhận: {ruleCount(rule.acknowledged)}</span></div>
   </article>;
 }

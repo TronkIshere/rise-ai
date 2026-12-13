@@ -1,0 +1,5 @@
+export function SiteIconSprite() {
+  return (
+    <svg aria-hidden="true" className="paper-icon-defs" focusable="false"> <defs> <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M21 3c-9 0-16 4-16 12a5 5 0 0 0 5 5c8 0 11-9 11-17Z"></path><path d="M4 21c2-7 7-12 14-15"></path></symbol> <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 21v-2a6 6 0 0 1 12 0v2M17 5a3 3 0 0 1 0 6m0 4c3 0 5 2 5 5v1"></path></symbol> <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 4.8a5.5 5.5 0 0 0-7.8 0L12 5.5l-.7-.7a5.5 5.5 0 1 0-7.8 7.8L12 21l8.5-8.4a5.5 5.5 0 0 0 0-7.8Z"></path><path d="M3.5 13H8l2-4 3.1 7 2-3h5"></path></symbol> <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></symbol> <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"></path></symbol> <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 22V11m0 5c-7 0-9-4-9-9 6 0 9 3 9 9Zm0-5c0-5 3-8 9-8 0 5-2 9-9 9Z"></path></symbol> </defs> </svg>
+  );
+}

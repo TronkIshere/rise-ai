@@ -47,7 +47,7 @@ function DetailMilestones({ campaign }: { campaign: CampaignResponse }) {
   });
   const entries = [...(milestones.data ?? [])].sort((a, b) => (a.sequenceNumber ?? 0) - (b.sequenceNumber ?? 0));
   const isFood = campaign.category === 'FOOD_SECURITY';
-  const genericArt = campaign.category === 'EDUCATION' ? '/b2-home/campaign-learning.jpg' : '/b2-home/story-scene-community.jpg';
+  const genericArt = campaign.category === 'EDUCATION' ? '/home-art/campaign-learning.jpg' : '/home-art/story-scene-community.jpg';
   return <section className="campaign-flow-milestones" data-illustration={isFood ? 'kitchen' : 'community'} aria-labelledby="detail-milestones-heading">
     <div className="campaign-flow-heading-row">
       <span className="campaign-flow-heading-icon" aria-hidden="true"><CheckCircle2 size={22}/></span>
@@ -126,7 +126,7 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
               {campaign.fullDescription ? <p className="detail-story-copy">{campaign.fullDescription}</p> : null}
             </div>
             <figure className="detail-story-art hidden xl:block">
-              <img src={isFood ? '/campaign-detail/story.webp' : '/b2-home/story-scene-community.jpg'} alt="" loading="lazy"/>
+              <img src={isFood ? '/campaign-detail/story.webp' : '/home-art/story-scene-community.jpg'} alt="" loading="lazy"/>
               <figcaption>Ảnh minh họa</figcaption>
             </figure>
           </div>

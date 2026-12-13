@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, BookOpenCheck, Building2, HandHeart, ShieldCh
 import { adminStatistics } from '@/api/admin';
 import { WorkspaceAdminPortrait, WorkspaceHeroIllustration, WorkspaceIllustration } from '@/components/ui/WorkspaceIllustration';
 import { Button } from '@/components/ui/Button';
-import { useB2Desktop } from '@/lib/useB2Desktop';
+import { useDesktopViewport } from '@/lib/useDesktopViewport';
 import { amountLabel } from '@/lib/campaign-display';
 import { useAuth } from '@/auth/auth-context';
 import { Container } from '@/components/layout/Container';
@@ -12,7 +12,7 @@ import { StatusMessage } from '@/components/ui/StatusMessage';
 
 export function WorkspacePage() {
   const { user } = useAuth();
-  const desktop = useB2Desktop();
+  const desktop = useDesktopViewport();
   return desktop && user?.roles?.includes('ADMIN') ? <AdminWorkspace /> : <RoleWorkspace />;
 }
 
@@ -97,51 +97,51 @@ function AdminWorkspace() {
   const hasStats = finance.some(item => hasValue(item.value)) || tasks.some(([, value]) => hasValue(value))
     || campaignStates.some(([state]) => hasValue(summary?.campaignsByStatus?.[state]));
 
-  return <div className="rise-deep-page rise-workspace-page b2-admin-workspace">
+  return <div className="rise-deep-page rise-workspace-page paper-admin-workspace">
     <Container className="deep-inner">
-      <header className="b2-admin-intro">
+      <header className="paper-admin-intro">
         <div>
           <p><ShieldCheck size={17} aria-hidden="true" /> Không gian quản trị</p>
           <h1>Quản trị <em>nguồn lực</em></h1>
           <p>Giữ vững niềm tin và sự minh bạch cho cộng đồng cùng Rise AI.</p>
         </div>
         <WorkspaceHeroIllustration />
-        <div className="b2-admin-profile"><WorkspaceAdminPortrait /><div><strong>{user?.fullName ?? user?.email ?? 'Quản trị viên'}</strong><Link to="/admin">Trung tâm quản trị <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div>
+        <div className="paper-admin-profile"><WorkspaceAdminPortrait /><div><strong>{user?.fullName ?? user?.email ?? 'Quản trị viên'}</strong><Link to="/admin">Trung tâm quản trị <ArrowUpRight size={16} aria-hidden="true" /></Link></div></div>
       </header>
-      <section className="b2-admin-finance" aria-labelledby="workspace-finance">
-        <div className="b2-admin-panel-head"><WorkspaceIllustration kind="ledger" /><div><h2 id="workspace-finance">Tổng quan tài chính</h2><p>Số liệu mô phỏng · Không chuyển tiền thật</p></div></div>
+      <section className="paper-admin-finance" aria-labelledby="workspace-finance">
+        <div className="paper-admin-panel-head"><WorkspaceIllustration kind="ledger" /><div><h2 id="workspace-finance">Tổng quan tài chính</h2><p>Số liệu mô phỏng · Không chuyển tiền thật</p></div></div>
         {stats.isPending && <StatusMessage title="Đang tải số liệu quản trị…" />}
-        {stats.isError && <div className="b2-admin-feedback"><StatusMessage error title="Không tải được số liệu quản trị" detail={stats.error.message} /><Button variant="outline" loading={stats.isFetching} onClick={() => void stats.refetch()}>Tải lại số liệu</Button></div>}
+        {stats.isError && <div className="paper-admin-feedback"><StatusMessage error title="Không tải được số liệu quản trị" detail={stats.error.message} /><Button variant="outline" loading={stats.isFetching} onClick={() => void stats.refetch()}>Tải lại số liệu</Button></div>}
         {stats.isSuccess && !hasStats && <StatusMessage title="Chưa có số liệu quản trị" />}
-        {stats.isSuccess && <dl className="b2-admin-balances">
+        {stats.isSuccess && <dl className="paper-admin-balances">
           {finance.map(({ label, value, kind }) => <div key={label}>
             <WorkspaceIllustration kind={kind} />
             <div><dt>{label}</dt><dd>{hasValue(value) ? amountLabel(value, summary?.currency) : '—'}</dd></div>
           </div>)}
         </dl>}
-        {stats.isSuccess && finance.some(item => !hasValue(item.value)) && <p className="b2-unknown-note">— Chưa có số liệu cho chỉ mục này.</p>}
+        {stats.isSuccess && finance.some(item => !hasValue(item.value)) && <p className="paper-unknown-note">— Chưa có số liệu cho chỉ mục này.</p>}
       </section>
-      <div className="b2-admin-overview">
+      <div className="paper-admin-overview">
         <section aria-labelledby="workspace-tasks">
           <h2 id="workspace-tasks">Công việc cần xử lý</h2>
-          <div className="b2-admin-list"><WorkspaceIllustration kind="checklist" />
+          <div className="paper-admin-list"><WorkspaceIllustration kind="checklist" />
           {stats.isSuccess ? <dl>{tasks.map(([label, total]) => <div key={label}><dt>{label}</dt><dd>{number(total)}</dd></div>)}</dl> : <p>Số liệu sẽ hiển thị khi tổng quan được tải.</p>}</div>
         </section>
         <section aria-labelledby="workspace-campaigns">
           <h2 id="workspace-campaigns">Tình hình chiến dịch</h2>
-          <div className="b2-admin-list"><WorkspaceIllustration kind="megaphone" />
+          <div className="paper-admin-list"><WorkspaceIllustration kind="megaphone" />
           {stats.isSuccess && campaignStates.some(([state]) => hasValue(summary?.campaignsByStatus?.[state]))
             ? <dl>{campaignStates.filter(([state]) => hasValue(summary?.campaignsByStatus?.[state])).map(([state, label]) => <div key={state}><dt>{label}</dt><dd>{number(summary?.campaignsByStatus?.[state])}</dd></div>)}</dl>
             : <p>{stats.isSuccess ? 'Chưa có số liệu trạng thái chiến dịch.' : 'Số liệu sẽ hiển thị khi tổng quan được tải.'}</p>}</div>
         </section>
       </div>
-      <section className="b2-admin-transparency" aria-labelledby="workspace-transparency">
+      <section className="paper-admin-transparency" aria-labelledby="workspace-transparency">
         <h2 id="workspace-transparency"><ShieldCheck size={23} aria-hidden="true" /> Minh bạch &amp; Kiểm soát</h2>
         <div>{shortcuts.map(([to, title, description, kind]) => <Link key={to} to={to}>
           <WorkspaceIllustration kind={kind} /><span><strong>{title}</strong><small>{description}</small></span><ArrowRight size={20} aria-hidden="true" />
         </Link>)}</div>
       </section>
-      {(user?.roles?.includes('DONOR') || user?.roles?.includes('CAMPAIGN_CREATOR')) && <nav className="b2-admin-roles" aria-label="Không gian theo vai trò">
+      {(user?.roles?.includes('DONOR') || user?.roles?.includes('CAMPAIGN_CREATOR')) && <nav className="paper-admin-roles" aria-label="Không gian theo vai trò">
         {user.roles.includes('DONOR') && <Link to="/donor">Quản lý đóng góp của tôi <ArrowUpRight size={16} aria-hidden="true" /></Link>}
         {user.roles.includes('CAMPAIGN_CREATOR') && <Link to="/creator">Quản lý chiến dịch Creator <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </nav>}

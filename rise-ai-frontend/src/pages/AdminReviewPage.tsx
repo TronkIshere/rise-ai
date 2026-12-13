@@ -44,7 +44,6 @@ function readValue(record:Record<string,unknown>,key:string):string{
 function AdminEvidenceRow({item,onChanged}:{item:EvidenceResponse;onChanged:()=>void}) {
   const mut=useMutation({
     mutationFn:({approve,note}:{approve:boolean;note:string})=>reviewAdminEvidence(item.id!,approve,note),
-    onSuccess:onChanged,
   });
   const typeLabel=evidenceTypes.find(type=>type.value===item.evidenceType)?.label;
   const hasProvenance=item.submittedBy||item.externalReference||item.fileUrl||item.fileHash;

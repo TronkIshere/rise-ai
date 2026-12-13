@@ -1,7 +1,7 @@
 import { ArrowRight, MoveUpRight, Radio, SkipForward } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { B2IconSymbols } from '@/components/ui/B2IconSymbols';
+import { SiteIconSprite } from '@/components/ui/SiteIconSprite';
 import './NotFoundPage.css';
 
 const reducedMotion = '(prefers-reduced-motion: reduce)';
@@ -214,7 +214,7 @@ export function NotFoundPage() {
 
   return <main ref={root} className="rise-deep-page rise-notfound-page lost-page" data-intro={intro} data-exiting={exiting}
     onPointerMove={move} onPointerLeave={resetPointer}>
-    <B2IconSymbols/>
+    <SiteIconSprite/>
     <div className="lost-scene"><PortalLandscape/></div>
     <div className="lost-top">
       <Link to="/" className="lost-brand" aria-label="Rise AI — Trang chủ">

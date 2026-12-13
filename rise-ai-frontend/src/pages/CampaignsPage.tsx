@@ -5,7 +5,7 @@ import { RotateCcw, Search } from 'lucide-react';
 import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
 import { listActiveCampaigns } from '@/api/campaigns';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
-import { B2SectionLink } from '@/components/ui/B2SectionLink';
+import { SectionLink } from '@/components/ui/SectionLink';
 import { amountLabel, categoryLabel, categoryOptions, usableCampaignImageUrl } from '@/lib/campaign-display';
 import {
   campaignHeroArt, campaignLeadArt, campaignMeadowArt,
@@ -48,8 +48,8 @@ function CampaignHeader() {
     <nav className="site-links" aria-label="Điều hướng chính">
       <a href="#search">Khám phá</a>
       <Link to="/campaigns" aria-current="page">Chiến dịch</Link>
-      <B2SectionLink path="/" target="story">Câu chuyện</B2SectionLink>
-      <B2SectionLink path="/" target="milestones">Tiến độ</B2SectionLink>
+      <SectionLink path="/" target="story">Câu chuyện</SectionLink>
+      <SectionLink path="/" target="milestones">Tiến độ</SectionLink>
       <Link to="/transparency">Minh bạch</Link>
     </nav>
     <div className="site-actions">
@@ -151,7 +151,7 @@ function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
 function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
   const slug = campaign.slug;
   const title = campaign.title?.trim() || 'Chiến dịch chưa có tiêu đề';
-  return <article className="dossier dossier-v11" data-vibe={categoryVibes[campaign.category ?? 'OTHER']}
+  return <article className="dossier" data-vibe={categoryVibes[campaign.category ?? 'OTHER']}
     aria-label={'Hồ sơ chiến dịch ' + title}>
     <div className="dossier-paper">
       <div className="paper-fibers" aria-hidden="true" /><div className="holes" aria-hidden="true" />
@@ -272,7 +272,7 @@ export function CampaignsPage() {
   }
   function clearFilters() { setSearchParams(new URLSearchParams()); }
 
-  return <div className="campaign-discovery" data-design="campaign-discovery-b2-desktop-1440">
+  return <div className="campaign-discovery">
     <a className="sr-only focus:not-sr-only" href="#campaign-main">Bỏ qua điều hướng</a>
     <div className="preview-ribbon" role="note">
       Riser AI · CAMPAIGN DISCOVERY · DỮ LIỆU TỪ BACKEND · GIAO DỊCH MÔ PHỎNG

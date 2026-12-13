@@ -17,7 +17,7 @@ function FundingMeter({ campaign, compact = false }: { campaign: CampaignRespons
       <span>{hasNumbers ? '/ ' + amountLabel(target, campaign.currency) : 'Tiến độ chưa cập nhật'}</span>
       {compact && hasNumbers ? <strong>{progressLabel(raised, target)}</strong> : null}
     </div>
-    {hasNumbers ? <progress className="b2-api-progress" max={100} value={progressValue(raised, target)} aria-label="Tiến độ huy động mô phỏng" /> : null}
+    {hasNumbers ? <progress className="paper-api-progress" max={100} value={progressValue(raised, target)} aria-label="Tiến độ huy động mô phỏng" /> : null}
     {!compact && hasNumbers ? <div className="progress-label"><b>{progressLabel(raised, target)} mục tiêu</b><span>Không phải tiến độ triển khai</span></div> : null}
   </>;
 }
@@ -30,8 +30,8 @@ function ApprovedMedia({ campaign, fallback, compact = false }: {
   return <CampaignMedia
     src={usableCampaignImageUrl(campaign.coverImageUrl)}
     alt={campaign.title || 'Ảnh chiến dịch từ hệ thống'}
-    className="b2-campaign-media"
-    fallback={<img src={'/b2-home/' + fallback} alt="Hình ảnh concept minh họa, không phải bằng chứng hoặc ảnh chiến dịch" loading="lazy" />}
+    className="paper-campaign-media"
+    fallback={<img src={'/home-art/' + fallback} alt="Hình ảnh concept minh họa, không phải bằng chứng hoặc ảnh chiến dịch" loading="lazy" />}
     renderCaption={(hasImage) => (
       <span className={compact ? undefined : 'media-mark'}>
         {hasImage ? (compact ? 'ẢNH TỪ HỒ SƠ' : 'ẢNH DO CHIẾN DỊCH CUNG CẤP') : <>CONCEPT<br />KHÔNG PHẢI MINH CHỨNG</>}
@@ -76,14 +76,14 @@ function CompactCampaign({ campaign, index }: { campaign: CampaignResponse; inde
   </article>;
 }
 
-export function B2CampaignCards({ campaigns }: { campaigns: CampaignResponse[] }) {
+export function HomeCampaignCards({ campaigns }: { campaigns: CampaignResponse[] }) {
   const [first, ...others] = campaigns;
   if (!first) return null;
   return <>
     <MainCampaign campaign={first} />
     <div className="campaign-compacts">
       {others.slice(0, 2).map((campaign, i) => <CompactCampaign key={campaign.id || campaign.slug || i} campaign={campaign} index={i} />)}
-      {others.length < 2 ? <div className="b2-no-more-campaigns">Chưa có thêm chiến dịch công khai trong danh mục này.</div> : null}
+      {others.length < 2 ? <div className="paper-no-more-campaigns">Chưa có thêm chiến dịch công khai trong danh mục này.</div> : null}
     </div>
   </>;
 }

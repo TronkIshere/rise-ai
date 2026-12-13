@@ -406,7 +406,7 @@
   .campaign-detail-flow .campaign-flow-cover-image { border-radius: 0; width: 100%; height: 100%; }
   .campaign-detail-flow .campaign-flow-cover-image img { object-position: center 45%; }
   .campaign-detail-flow .campaign-flow-cover-image [role="img"] {
-    background: #173f31 url('/b2-home/hero-community.jpg') center 42% / cover no-repeat;
+    background: #173f31 url('/home-art/hero-community.jpg') center 42% / cover no-repeat;
   }
   .campaign-detail-flow [data-illustration="kitchen"] .campaign-flow-cover-image [role="img"] {
     background-image: url('/campaign-detail/hero.webp');
@@ -476,7 +476,7 @@
     width: 94px;
     height: 220px;
     opacity: .7;
-    background: url('/b2-home/botanical-edge.svg') left center / contain no-repeat;
+    background: url('/home-art/botanical-edge.svg') left center / contain no-repeat;
   }
   .campaign-detail-flow .campaign-flow-story > .campaign-flow-eyebrow {
     margin: 0 0 12px;
@@ -570,7 +570,7 @@
     inset: -16px auto -11px calc((100vw - 1360px) / -2 - 40px);
     z-index: -1;
     width: 100vw;
-    background: #163d31 url('/b2-home/forest-deep.svg') center / cover no-repeat;
+    background: #163d31 url('/home-art/forest-deep.svg') center / cover no-repeat;
     clip-path: polygon(0 4%,5% 2%,11% 4%,18% 1%,25% 4%,32% 2%,39% 5%,47% 2%,53% 4%,64% 1%,75% 4%,87% 1%,100% 3%,100% 98%,89% 100%,80% 97%,70% 99%,60% 97%,53% 100%,42% 97%,31% 100%,22% 97%,11% 99%,0 97%);
   }
   .campaign-detail-flow .campaign-flow-milestones[data-illustration="kitchen"]::before {
