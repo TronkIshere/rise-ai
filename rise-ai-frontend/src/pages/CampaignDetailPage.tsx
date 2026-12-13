@@ -107,7 +107,7 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
     </div>
     </div>
     <div className="campaign-flow-columns">
-      <div className="campaign-flow-primary">
+      <div className="min-w-0">
         <div className="campaign-flow-cover" data-illustration={isFood ? 'kitchen' : 'community'}>
           <CampaignMedia
             src={usableCampaignImageUrl(campaign.coverImageUrl)}

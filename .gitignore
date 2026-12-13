@@ -1,4 +1,4 @@
-# Claude Code local/personal files (shared .claude/settings.json and CLAUDE.md stay tracked)
+# Claude Code local/personal files (shared .claude/settings.json stays tracked)
 .claude/settings.local.json
 CLAUDE.local.md
 
@@ -12,3 +12,10 @@ __pycache__/
 # Docker E2E harness: Playwright is installed locally, never committed
 qa/docker-e2e/node_modules/
 qa/docker-e2e/package-lock.json
+
+# Local outputs of visual QA scripts and scripts/backup-mysql.sh (CI uploads them as artifacts)
+rise-ai-frontend/qa-evidence/
+rise-ai-frontend/visual-qa/
+docs/design/art-direction/reviews/campaign-discovery-1440-20261112/evidence/
+docs/design/art-direction/reviews/campaign-discovery-1440-20261112/evidence-fullpage/
+backups/

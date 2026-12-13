@@ -61,7 +61,6 @@ public final class CoreContract {
     public static final String SRC_DUPLICATE_REPLAY = "Deduplication: same source+eventId and content replays the stored result with duplicate=true (docs/EVENT_LIFECYCLE.md)";
     public static final String SRC_DUPLICATE_CONFLICT = "Deduplication: same source+eventId with different content returns HTTP 409 with code 2001";
     public static final String SRC_DUPLICATE_SCOPE = "Deduplication scope is source+eventId, so a different source is a new event";
-    public static final String SRC_CORRELATION = "API contract: correlationId from the event body is echoed in the result";
     public static final String SRC_SEQUENCE = "Core evaluates each event independently; no cross-event correlation exists (docs/ARCHITECTURE.md)";
     public static final String SRC_RESILIENCE = "AI failure contract: rule findings and rule-derived risk are preserved; a non-completed AI analysis yields INCONCLUSIVE (or COMPLETED_WITHOUT_AI) with reviewRequired=true (docs/AI_AND_OLLAMA.md)";
     public static final String SRC_AI_RUBRIC = "Simulator rubric: an unambiguous multi-signal failure must be assessed NEEDS_REVIEW or LIKELY_ANOMALOUS";

@@ -55,14 +55,8 @@
    The secondary action should read as an action, not a disabled-looking label. */
 .campaign-detail-flow .campaign-flow-cta-secondary {
   border: 1.5px solid #2B6A5A;
-  background: #BFDCCF;
-  color: #123C34;
   font-size: 14px;
   font-weight: 900;
-}
-.campaign-detail-flow .campaign-flow-cta-secondary:hover {
-  background: #B2D4C4;
-  color: #123C34;
 }
 
 .campaign-detail-flow .campaign-flow-summary .campaign-flow-disclaimer {
@@ -77,11 +71,9 @@
 /* Both small sidebar notices: stronger paper/sage surfaces, legible labels,
    preserve original wording, icons, component dimensions and order. */
 .campaign-detail-flow .campaign-flow-organization {
-  background: #CFE4DB;
   border: 1px solid #2E6A5B;
 }
 .campaign-detail-flow .campaign-flow-organization .campaign-flow-eyebrow {
-  color: #143D36;
   font-size: 12px;
   font-weight: 900;
   letter-spacing: .09em;
@@ -93,7 +85,6 @@
   line-height: 1.44;
 }
 .campaign-detail-flow .campaign-flow-organization p:not(.campaign-flow-eyebrow) {
-  color: #36574F;
   font-size: 14px;
   font-weight: 600;
   line-height: 1.7;
@@ -106,26 +97,21 @@
   color: #143D36;
 }
 .campaign-detail-flow .campaign-flow-organization .campaign-flow-verified svg {
-  color: #2E6A5B;
   flex-shrink: 0;
 }
 .campaign-detail-flow .campaign-flow-ai-note {
-  background: #D7ECE4;
   border: 1px solid #8EB9AA;
-  color: #173F37;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.75;
 }
 .campaign-detail-flow .campaign-flow-ai-note p {
   margin: 0;
-  color: #356257;
   font-size: 14px;
   font-weight: 650;
   line-height: 1.75;
 }
 .campaign-detail-flow .campaign-flow-ai-note svg {
-  color: #173F37;
   flex-shrink: 0;
 }
 
@@ -191,8 +177,6 @@
 /* Step 02 — RECORD: clear simulation notice in a warm outlined card. */
 .campaign-detail-flow .campaign-flow-disclaimer {
   background: #fff6e8;
-  border-color: #ffb96c;
-  color: #673410;
   box-shadow: inset 0 3px 0 #ffb96c;
 }
 .campaign-detail-flow .campaign-flow-disclaimer strong,

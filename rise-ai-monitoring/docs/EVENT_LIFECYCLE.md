@@ -51,7 +51,7 @@ flowchart TD
 Step 5 outcomes are handled in `EventMonitoringServiceImpl.handleDeduplicationOutcome`. Steps 6–8 (including 6b) run inside `EventMonitoringServiceImpl.evaluate`. A stored result replayed for a duplicate includes its `findings`. If that method throws, the deduplication entry is released **before** the exception propagates:
 
 - `ApplicationException` and `java.lang.Error` are rethrown unchanged;
-- any other `RuntimeException` is logged and becomes 500 / 9000 (`MONITORING_FAILED`).
+- any other `RuntimeException` is rethrown, logged by `GlobalExceptionHandler` and becomes 500 / 9999 (`INTERNAL_ERROR`).
 
 MDC `eventId` is set during steps 5–10, so log lines carry `[correlationId,eventId]`.
 

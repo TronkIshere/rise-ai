@@ -95,8 +95,7 @@ public class UserServiceImpl implements UserService {
         return UserResponse.from(user);
     }
 
-    @Override
-    public User load(UUID id) {
+    private User load(UUID id) {
         return userRepository.findById(id).orElseThrow(() -> ApplicationException.notFound("User"));
     }
 }

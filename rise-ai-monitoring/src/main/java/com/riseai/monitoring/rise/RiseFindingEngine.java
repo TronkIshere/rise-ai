@@ -1,6 +1,7 @@
 package com.riseai.monitoring.rise;
 
 import com.riseai.monitoring.configuration.MonitoringProperties;
+import com.riseai.monitoring.constants.PlatformConstants;
 import com.riseai.monitoring.core.event.MonitoringEvent;
 import com.riseai.monitoring.core.finding.Finding;
 import com.riseai.monitoring.exception.ApplicationException;
@@ -29,7 +30,7 @@ import java.util.regex.Pattern;
 public class RiseFindingEngine {
     private static final int ROW_ID_LENGTH = 36;
     private static final int DISPUTE_ID_LENGTH = 80;
-    private static final Pattern STORABLE_ID = Pattern.compile("^[A-Za-z0-9._:-]+$");
+    private static final Pattern STORABLE_ID = Pattern.compile(PlatformConstants.IDENTIFIER_REGEX);
 
     RiseEnvelopeReader reader;
     RiseProjectionRepository projection;

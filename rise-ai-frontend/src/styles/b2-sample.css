@@ -48,9 +48,6 @@
 .b2-sample-main { flex: 1; }
 .b2-sample-shell > .b2-shared-chrome:last-child { background: var(--sample-paper); }
 
-.b2-editor-index,
-.b2-workspace-title,
-.b2-workspace-admin-description { display: none; }
 
 .b2-sample-main .rise-deep-page {
   background: var(--sample-paper);
@@ -113,7 +110,6 @@
 
 .b2-sample-main .rise-entry-art h1 em { color: var(--sample-amber); font-style: normal; font-weight: inherit; }
 .b2-sample-main .rise-entry-art > p { font-size: 16px; line-height: 1.65; color: var(--sample-paper); }
-.b2-sample-main .rise-entry-seal { padding: 0; border: 0; background: none; color: var(--sample-amber); }
 .b2-sample-main .rise-entry-journey,
 .b2-sample-main .rise-entry-landscape,
 .b2-sample-main .rise-entry-paper-header,
@@ -132,7 +128,6 @@
   box-shadow: none;
 }
 
-.b2-sample-main .rise-entry-step { margin-top: 0; color: var(--color-brand-hover); }
 .b2-sample-main .rise-entry-paper h2 { font-size: 37px; color: var(--color-brand-ink); }
 .b2-sample-main .rise-entry-copy { font-size: 15px; color: var(--color-copy); }
 .b2-sample-main .rise-entry-form input { border: 1px solid var(--color-muted); border-radius: 7px; background: var(--color-surface); }
@@ -154,7 +149,7 @@
 }
 @media (min-width: 1200px) {
   .b2-sample-main { --paper: var(--color-soft-sand); --forest: var(--color-brand-ink); --amber: var(--sample-amber); --accent: var(--color-warning); --serif: Georgia, 'Times New Roman', serif; }
-  .b2-sample-main .rise-entry-page .rise-entry-layout { width: 100%; max-width: none; padding: 0 0 76px; grid-template-columns: 59% 41%; }
+  .b2-sample-main .rise-entry-page .rise-entry-layout { width: 100%; max-width: none; grid-template-columns: 59% 41%; }
   .b2-sample-main .rise-entry-layout .rise-entry-art { display: grid; grid-template-columns: 56% 44%; gap: 0; min-height: 670px; padding: 0; border-radius: 0; background: var(--forest); }
   .b2-login-story { position: relative; z-index: 1; align-self: center; padding: 42px 0 48px max(45px, calc((100vw - 1250px) / 2)); }
   .b2-sample-main .b2-login-story h1 { font-family: var(--font-sans); font-size: clamp(35px, 3.1vw, 47px) !important; line-height: 1.12 !important; overflow-wrap: normal; color: var(--paper); letter-spacing: normal !important; }
@@ -656,16 +651,9 @@
     z-index: 3;
   }
 
-  .b2-sample-main .rise-entry-page .b2-login-story .rise-entry-seal {
-    color: var(--login-paper);
-    font-size: 16px;
-    text-transform: uppercase;
-    letter-spacing: .34em;
-  }
 
   .b2-sample-main .rise-entry-page .b2-login-story h1 {
     max-width: none;
-    margin-top: 23px;
     font-family: Cambria, 'Times New Roman', serif;
     font-weight: 700;
     font-size: clamp(44px, 3.96vw, 60px) !important;
@@ -887,14 +875,11 @@
   .b2-sample-main .deep-donor-dispute .b2-case-file {
     padding: 21px;
     border: 1px solid var(--dossier-outline);
-    background: linear-gradient(154deg, var(--dossier-paper), var(--color-surface));
     box-shadow: 0 9px 24px color-mix(in srgb, var(--color-warning) 12%, transparent);
   }
   .deep-donor-dispute .b2-case-code > strong {
-    padding: 6px 11px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--dossier-paper) 60%, var(--dossier-amber));
-    color: var(--color-brand-ink);
   }
   .deep-donor-dispute .b2-case-campaign {
     padding: 10px 10px 12px;
@@ -935,7 +920,6 @@
     padding: 9px 11px;
     border: 1px solid var(--dossier-outline);
     border-radius: 9px;
-    background: var(--color-surface);
     box-shadow: 0 2px var(--dossier-depth);
   }
   .deep-donor-dispute .b2-case-file dl svg {
@@ -953,10 +937,7 @@
   .deep-donor-dispute .b2-case-status {
     display: inline-block;
     padding: 3px 10px;
-    background: var(--dossier-amber);
     border: 1px solid var(--color-brand-ink);
-    color: var(--color-brand-ink);
-    box-shadow: 1px 2px var(--dossier-depth);
   }
   .deep-donor-dispute .b2-case-withdraw { margin-top: 14px; border-radius: 999px; }
 
@@ -979,7 +960,6 @@
     position: absolute;
     inset: 10px 25% auto;
     height: 3px;
-    background: linear-gradient(90deg, var(--color-brand-hover), var(--dossier-amber));
   }
   .deep-donor-dispute .b2-case-timeline li { display: grid; gap: 3px; justify-items: center; text-align: center; font-size: 14px; }
   .deep-donor-dispute .b2-case-timeline-marker {
@@ -989,26 +969,16 @@
     width: 23px;
     height: 23px;
     border-radius: 50%;
-    background: var(--color-brand-hover);
-    color: var(--color-surface);
   }
-  .deep-donor-dispute .b2-case-timeline [aria-current] .b2-case-timeline-marker {
-    border: 3px solid var(--color-warning);
-    background: var(--dossier-paper);
-  }
-  .deep-donor-dispute .b2-case-timeline :is(small, time) { color: var(--color-muted); font-size: 12px; }
+  .deep-donor-dispute .b2-case-timeline :is(small, time) { color: var(--color-muted); }
 
   .deep-donor-dispute .b2-conversation {
     background: color-mix(in srgb, var(--color-surface) 69%, var(--dossier-paper));
     border-color: var(--dossier-outline);
-    box-shadow: 0 3px var(--dossier-depth);
   }
   .b2-sample-main .deep-donor-dispute .b2-conversation > h3 {
     padding: 11px 20px;
-    color: var(--color-brand-ink);
     font-size: 23px;
-    background: var(--dossier-paper);
-    border-bottom: 1px solid var(--dossier-outline);
   }
   .deep-donor-dispute .b2-conversation > h3 svg {
     width: 32px;
@@ -1054,18 +1024,14 @@
     padding: 8px 12px;
     border: 1px solid var(--dossier-outline);
     border-radius: 2px 11px 11px;
-    color: var(--color-brand-ink);
-    background: var(--dossier-gold);
     font-size: 16px;
     line-height: 1.55;
   }
   .deep-donor-dispute .b2-message-own > div > p:last-child {
     border-radius: 11px 2px 11px 11px;
-    background: var(--dossier-mint);
   }
   .b2-sample-main .deep-donor-dispute .b2-conversation .b2-dispute-reply {
     padding: 12px 20px 16px;
-    background: var(--dossier-paper);
     border-top-color: var(--dossier-outline);
     border-radius: 0;
   }
@@ -1081,7 +1047,6 @@
     color: var(--color-brand-ink);
     font-size: 16px;
   }
-  .deep-donor-dispute .b2-dispute-reply textarea::placeholder { color: var(--color-muted); }
   .deep-donor-dispute .b2-dispute-reply button {
     min-height: 48px;
     min-width: 132px;

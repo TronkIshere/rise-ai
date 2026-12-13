@@ -154,8 +154,7 @@ When AI is enabled, every call to this endpoint makes an **uncached** `GET /api/
 | 409 | 2001 | `EVENT_ID_CONFLICT` | Same `source`+`eventId` with a different content fingerprint |
 | 409 | 2002 | `EVENT_IN_PROGRESS` | Same event currently being processed |
 | 503 | 2003 | `DEDUPLICATION_CAPACITY_EXHAUSTED` | Tracker full of in-progress entries |
-| 500 | 9000 | `MONITORING_FAILED` | Unexpected `RuntimeException` during rule evaluation, AI orchestration or result assembly; the deduplication entry is released |
-| 500 | 9999 | `INTERNAL_ERROR` | Any other unhandled exception |
+| 500 | 9999 | `INTERNAL_ERROR` | Any unhandled exception, including an unexpected `RuntimeException` during rule evaluation, AI orchestration or result assembly (the deduplication entry is released first) |
 
 ```json
 { "timestamp": "2026-10-23T12:00:00.000+00:00", "status": 2001,

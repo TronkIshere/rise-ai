@@ -23,8 +23,6 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
             """, nativeQuery = true)
     List<String> lockDueIds(Instant now, int limit);
 
-    Optional<OutboxEvent> findByEventId(UUID eventId);
-
     List<OutboxEvent> findByAggregateTypeAndAggregateIdOrderByOccurredAtAsc(String aggregateType, UUID aggregateId);
 
     List<OutboxEvent> findByEventTypeOrderByOccurredAtAsc(String eventType);

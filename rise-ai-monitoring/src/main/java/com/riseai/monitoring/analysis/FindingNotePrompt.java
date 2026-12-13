@@ -11,7 +11,6 @@ import java.util.regex.Pattern;
 
 public record FindingNotePrompt(String systemPrompt, String userPrompt, Map<String, Object> outputSchema) {
 
-    public static final String VERSION = "rise-finding-note.v1";
     private static final Pattern ENUM_LIKE = Pattern.compile("^[A-Z][A-Z0-9_]{0,39}$");
     private static final Pattern NUMERIC_TEXT = Pattern.compile("^-?[0-9]{1,18}([.][0-9]{1,4})?$");
     private static final Pattern FACT_NAME = Pattern.compile("^[A-Za-z][A-Za-z0-9]{0,40}$");

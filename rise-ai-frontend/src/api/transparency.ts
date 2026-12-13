@@ -63,7 +63,7 @@ export function safeSnowtrace(raw:string|null|undefined):string|null {
   } catch { return null; }
 }
 export const isFuji=(config:ChainConfig|undefined)=>Boolean(config?.onChain && config.available && config.chainId===43113);
-export const chainStatusVi:Record<string,string>={
+const chainStatusVi:Record<string,string>={
   NOT_ON_CHAIN:'Chưa ghi lên blockchain', PENDING:'Đang chờ gửi lệnh',
   SUBMITTED:'Đã gửi lệnh lên chain', CONFIRMED:'Đã xác nhận trên chain',
   FAILED:'Lệnh không thành công', RESERVING:'Đang khóa ký quỹ',

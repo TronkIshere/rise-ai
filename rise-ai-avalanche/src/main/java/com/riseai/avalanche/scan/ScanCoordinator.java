@@ -82,10 +82,6 @@ public class ScanCoordinator implements AutoCloseable {
         return passes.get();
     }
 
-    public LogScanner.ScanResult lastResult() {
-        return lastResult;
-    }
-
     /** A6/F6: health snapshot for monitoring. State: STARTING (no pass yet), OK, or DEGRADED (repeated failures). */
     public Health health() {
         long done = passes.get();

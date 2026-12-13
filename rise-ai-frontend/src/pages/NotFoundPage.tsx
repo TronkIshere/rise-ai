@@ -231,7 +231,7 @@ export function NotFoundPage() {
       <p className="lost-code" data-code="404" aria-hidden="true">404</p>
       <h1 ref={heading} tabIndex={-1}><span className="sr-only">404. </span>Lạc khỏi bản đồ</h1>
       <p className="lost-description">Trang bạn tìm không tồn tại. Hãy trở về trang chủ hoặc tiếp tục khám phá các chiến dịch của Rise AI.</p>
-      <nav className="lost-actions" aria-label="Điều hướng từ trang 404">
+      <nav className="lost-actions flex flex-wrap gap-3" aria-label="Điều hướng từ trang 404">
         <Link to="/" className="lost-home" onClick={goHome}>Về trang chủ <ArrowRight size={19} aria-hidden="true"/></Link>
         <Link to="/campaigns" className="lost-campaigns">Khám phá chiến dịch <MoveUpRight size={17} aria-hidden="true"/></Link>
       </nav>

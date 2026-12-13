@@ -548,7 +548,7 @@ Error codes:
 | 409 | 2001 | Same `source`+`eventId` with different content |
 | 409 | 2002 | Same event currently being processed |
 | 503 | 2003 | Deduplication capacity fully occupied by in-flight events |
-| 500 | 9000 / 9999 | Unexpected failure |
+| 500 | 9999 | Unexpected failure |
 
 ### GET /api/v1/monitoring/status
 

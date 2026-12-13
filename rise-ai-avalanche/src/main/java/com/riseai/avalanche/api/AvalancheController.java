@@ -1,6 +1,5 @@
 package com.riseai.avalanche.api;
 
-import com.riseai.avalanche.api.Dtos.AddressValidation;
 import com.riseai.avalanche.api.Dtos.BalanceResponse;
 import com.riseai.avalanche.api.Dtos.CampaignResponse;
 import com.riseai.avalanche.api.Dtos.CommandRequest;
@@ -55,11 +54,6 @@ public class AvalancheController {
                 service.backendSignersAvailable() ? service.signerAddress(SignerRole.APPROVER) : m.approver(),
                 service.environment().environment() == AvalancheEnvironment.AVALANCHE_FUJI ? FUJI_EXPLORER : null, m.guardian(),
                 GUARDIAN_HOLD_MAX_SECONDS);
-    }
-
-    @GetMapping("/addresses/validate")
-    public AddressValidation validate(@RequestParam("address") String address) {
-        return new AddressValidation(address, address != null && address.matches("0x[0-9a-fA-F]{40}"));
     }
 
     @GetMapping("/assets/balance")

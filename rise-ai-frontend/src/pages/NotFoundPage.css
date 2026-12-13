@@ -75,7 +75,6 @@
 }
 .lost-copy h1 { margin: 0; color: var(--lost-cream); font-size: clamp(29px, 3.8vw, 56px); font-weight: 820; line-height: 1.08; letter-spacing: -.045em; }
 .lost-description { max-width: 43ch; margin: 18px 0 24px; color: #d4eee3; font-size: 17px; font-weight: 500; line-height: 1.7; }
-.lost-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .lost-actions a {
   display: inline-flex;
   align-items: center;

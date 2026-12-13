@@ -89,10 +89,3 @@ export function AdminChainPanel({campaignId}:{campaignId:string}){
     <p className="chain-footnote">Chỉ theo dõi. Các quyết định xét duyệt vẫn do Backend quản lý.</p>
   </section>;
 }
-export function DonationReceiptNote({code}:{code?:string}){
-  return <div className="chain-receipt" aria-label="Biên nhận đóng góp">
-    <strong>Biên nhận đóng góp mô phỏng</strong>
-    <p>Mã khoản đóng góp: {code||'Chưa có mã'}. Chưa có biên nhận on-chain riêng cho khoản này từ Backend; không suy diễn giao dịch giải ngân thành biên nhận quyên góp.</p>
-    <Link className="chain-link" to="/transparency">Xem đối chiếu chung</Link>
-  </div>;
-}

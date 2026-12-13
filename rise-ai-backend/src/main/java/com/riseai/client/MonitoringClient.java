@@ -24,7 +24,7 @@ import java.util.Set;
 @Component
 public class MonitoringClient {
     public static final String MONITOR_PATH = "/api/v1/events/monitor";
-    private static final Set<Integer> RETRYABLE_CODES = Set.of(2002, 2003, 9000, 9999);
+    private static final Set<Integer> RETRYABLE_CODES = Set.of(2002, 2003, 9999);
     private static final Set<String> ENVELOPE_ATTRIBUTES = Set.of("schemaVersion", "aggregateType", "actorRole");
     private static final int MAX_ATTRIBUTE_LENGTH = 1000;
 
@@ -72,7 +72,7 @@ public class MonitoringClient {
         }
     }
 
-    ObjectNode toMonitorRequest(OutboxEvent event) throws IOException {
+    private ObjectNode toMonitorRequest(OutboxEvent event) throws IOException {
         JsonNode envelope = objectMapper.readTree(event.getEnvelope());
         ObjectNode request = objectMapper.createObjectNode();
         request.put("eventId", envelope.path("eventId").asText());

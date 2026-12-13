@@ -1,15 +1,15 @@
 import { amountLabel, progressLabel, progressValue } from '@/lib/campaign-display';
 
 export function FundingProgress({
-  raised, target, currency = 'VND', compact = false,
-}: { raised?: number; target?: number; currency?: string; compact?: boolean }) {
+  raised, target, currency = 'VND',
+}: { raised?: number; target?: number; currency?: string }) {
   const value = progressValue(raised, target);
   const percent = progressLabel(raised, target);
   return <div>
     <div className="mb-2 flex items-end justify-between gap-2">
       <div>
         <p className="text-xs text-muted">Đã ghi nhận (mô phỏng)</p>
-        <p className={'font-bold text-brand-ink ' + (compact ? 'text-lg' : 'text-2xl')}>{amountLabel(raised, currency)}</p>
+        <p className="font-bold text-brand-ink text-2xl">{amountLabel(raised, currency)}</p>
       </div>
       <p className="text-sm font-bold text-brand">{percent}</p>
     </div>

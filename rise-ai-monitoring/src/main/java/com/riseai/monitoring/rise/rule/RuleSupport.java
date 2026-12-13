@@ -19,7 +19,6 @@ final class RuleSupport {
     private static final Pattern SAFE_ID = Pattern.compile("^[A-Za-z0-9._:-]{1,80}$");
     private static final Set<String> DIRECTIONS = Set.of("CREDIT", "DEBIT", "NEUTRAL");
     private static final Pattern CURRENCY = Pattern.compile("^[A-Z]{3}$");
-    private static final Pattern ENUM_TEXT = Pattern.compile("^[A-Z][A-Z0-9_]{0,39}$");
 
     private RuleSupport() {
     }
@@ -46,10 +45,6 @@ final class RuleSupport {
 
     static boolean validId(String value) {
         return value != null && SAFE_ID.matcher(value).matches();
-    }
-
-    static String enumText(String value) {
-        return value != null && ENUM_TEXT.matcher(value).matches() ? value : null;
     }
 
     static String direction(String value) {

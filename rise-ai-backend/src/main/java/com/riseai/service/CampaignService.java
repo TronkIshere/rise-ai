@@ -60,8 +60,4 @@ public interface CampaignService {
     Campaign loadOwned(AuthUser actor, UUID id);
 
     Campaign loadOwnerOrAdmin(AuthUser actor, UUID id);
-
-    boolean isVisible(Campaign campaign, AuthUser actor);
-
-    boolean isOwnerOrAdmin(Campaign campaign, AuthUser actor);
 }

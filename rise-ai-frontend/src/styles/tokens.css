@@ -28,96 +28,97 @@
  .b2-homepage .cat[data-vibe="other"] {--accent:#80602C;--paper:#F4EDDB;--ink-cat:#574528;--accent-soft:#E9C98E}
 
 /* Preserved approved inline SVG palette, moved into runtime tokens. */
-.b2-homepage {--b2-art-001:#7f9871;}
-.b2-homepage {--b2-art-002:#a4b994;}
-.b2-homepage {--b2-art-003:#65896b;}
-.b2-homepage {--b2-art-004:#e6ead5;}
-.b2-homepage {--b2-art-005:#f0f0de;}
-.b2-homepage {--b2-art-006:#a9d9ef;}
-.b2-homepage {--b2-art-007:#fff8e8;}
-.b2-homepage {--b2-art-008:#1f6488;}
-.b2-homepage {--b2-art-009:#ffedae;}
-.b2-homepage {--b2-art-010:#fff6e3;}
-.b2-homepage {--b2-art-011:#ffe0b6;}
-.b2-homepage {--b2-art-012:#f5d4a7;}
-.b2-homepage {--b2-art-013:#ffe6ac;}
-.b2-homepage {--b2-art-014:#ffeeb5;}
-.b2-homepage {--b2-art-015:#ffe5a0;}
-.b2-homepage {--b2-art-016:#fff8e3;}
-.b2-homepage {--b2-art-017:#effff5;}
-.b2-homepage {--b2-art-018:#399baa;}
-.b2-homepage {--b2-art-019:#f7fff2;}
-.b2-homepage {--b2-art-020:#e6fff4;}
-.b2-homepage {--b2-art-021:#fffde8;}
-.b2-homepage {--b2-art-022:#fff5df;}
-.b2-homepage {--b2-art-023:#dac9f4;}
-.b2-homepage {--b2-art-024:#fff1d9;}
-.b2-homepage {--b2-art-025:#ffe3a4;}
-.b2-homepage {--b2-art-026:#fff4c9;}
-.b2-homepage {--b2-art-027:#d7c1ef;}
-.b2-homepage {--b2-art-028:#70518a;}
-.b2-homepage {--b2-art-029:#fff6df;}
-.b2-homepage {--b2-art-030:#cce4cb;}
-.b2-homepage {--b2-art-031:#3e7e64;}
-.b2-homepage {--b2-art-032:#31705a;}
-.b2-homepage {--b2-art-033:#fff3cf;}
-.b2-homepage {--b2-art-034:#fdf4dc;}
-.b2-homepage {--b2-art-035:#fff6e7;}
-.b2-homepage {--b2-art-036:#ab435b;}
-.b2-homepage {--b2-art-037:#ffd8dd;}
-.b2-homepage {--b2-art-038:#97324c;}
-.b2-homepage {--b2-art-039:#fff3d1;}
-.b2-homepage {--b2-art-040:#af8b45;}
-.b2-homepage {--b2-art-041:#ffefc6;}
-.b2-homepage {--b2-art-042:#ffeab5;}
-.b2-homepage {--b2-art-043:#134c37;}
-.b2-homepage {--b2-art-044:#0b3025;}
-.b2-homepage {--b2-art-045:#0a3b2d;}
-.b2-homepage {--b2-art-046:#8f9e65;}
-.b2-homepage {--b2-art-047:#e7c17e;}
-.b2-homepage {--b2-art-048:#f4d28d;}
-.b2-homepage {--b2-art-049:#fff9ed;}
-.b2-homepage {--b2-art-050:#f5e5bf;}
-.b2-homepage {--b2-art-051:#b3cfa8;}
-.b2-homepage {--b2-art-052:#92b48d;}
-.b2-homepage {--b2-art-053:#c4d29d;}
-.b2-homepage {--b2-art-054:#7a9f7a;}
-.b2-homepage {--b2-art-055:#719574;}
-.b2-homepage {--b2-art-056:#547d61;}
-.b2-homepage {--b2-art-057:#527c54;}
-.b2-homepage {--b2-art-058:#658f62;}
-.b2-homepage {--b2-art-059:#f1b77f;}
-.b2-homepage {--b2-art-060:#f8ce9c;}
-.b2-homepage {--b2-art-061:#e8e9c1;}
-.b2-homepage {--b2-art-062:#c8d8af;}
-.b2-homepage {--b2-art-063:#a8c79d;}
-.b2-homepage {--b2-art-064:#376c51;}
-.b2-homepage {--b2-art-065:#123b2d;}
-.b2-homepage {--b2-art-066:#fff7d9;}
-.b2-homepage {--b2-art-067:#173e2e;}
-.b2-homepage {--b2-art-068:#a6cfab;}
-.b2-homepage {--b2-art-069:#f7e3ae;}
-.b2-homepage {--b2-art-070:#f2b66b;}
-.b2-homepage {--b2-art-071:#37775d;}
-.b2-homepage {--b2-art-072:#ffefc5;}
-.b2-homepage {--b2-art-073:#8b3d24;}
-.b2-homepage {--b2-art-074:#f5c687;}
-.b2-homepage {--b2-art-075:#ffebc8;}
-.b2-homepage {--b2-art-076:#d27b42;}
-.b2-homepage {--b2-art-077:#a34b26;}
-.b2-homepage {--b2-art-078:#e9f7f1;}
-.b2-homepage {--b2-art-079:#143e2f;}
-.b2-homepage {--b2-art-080:#4b93a7;}
-.b2-homepage {--b2-art-081:#83c3d6;}
-.b2-homepage {--b2-art-082:#f1d7aa;}
-.b2-homepage {--b2-art-083:#0b3e30;}
-.b2-homepage {--b2-art-campaign-wave:#edf2e5;}
+.b2-homepage {
+  --b2-art-001: #7f9871;
+  --b2-art-002: #a4b994;
+  --b2-art-003: #65896b;
+  --b2-art-004: #e6ead5;
+  --b2-art-005: #f0f0de;
+  --b2-art-006: #a9d9ef;
+  --b2-art-007: #fff8e8;
+  --b2-art-008: #1f6488;
+  --b2-art-009: #ffedae;
+  --b2-art-010: #fff6e3;
+  --b2-art-011: #ffe0b6;
+  --b2-art-012: #f5d4a7;
+  --b2-art-013: #ffe6ac;
+  --b2-art-014: #ffeeb5;
+  --b2-art-015: #ffe5a0;
+  --b2-art-016: #fff8e3;
+  --b2-art-017: #effff5;
+  --b2-art-018: #399baa;
+  --b2-art-019: #f7fff2;
+  --b2-art-020: #e6fff4;
+  --b2-art-021: #fffde8;
+  --b2-art-022: #fff5df;
+  --b2-art-023: #dac9f4;
+  --b2-art-024: #fff1d9;
+  --b2-art-025: #ffe3a4;
+  --b2-art-026: #fff4c9;
+  --b2-art-027: #d7c1ef;
+  --b2-art-028: #70518a;
+  --b2-art-029: #fff6df;
+  --b2-art-030: #cce4cb;
+  --b2-art-031: #3e7e64;
+  --b2-art-032: #31705a;
+  --b2-art-033: #fff3cf;
+  --b2-art-034: #fdf4dc;
+  --b2-art-035: #fff6e7;
+  --b2-art-036: #ab435b;
+  --b2-art-037: #ffd8dd;
+  --b2-art-038: #97324c;
+  --b2-art-039: #fff3d1;
+  --b2-art-040: #af8b45;
+  --b2-art-041: #ffefc6;
+  --b2-art-042: #ffeab5;
+  --b2-art-043: #134c37;
+  --b2-art-044: #0b3025;
+  --b2-art-045: #0a3b2d;
+  --b2-art-046: #8f9e65;
+  --b2-art-047: #e7c17e;
+  --b2-art-048: #f4d28d;
+  --b2-art-049: #fff9ed;
+  --b2-art-050: #f5e5bf;
+  --b2-art-051: #b3cfa8;
+  --b2-art-052: #92b48d;
+  --b2-art-053: #c4d29d;
+  --b2-art-054: #7a9f7a;
+  --b2-art-055: #719574;
+  --b2-art-056: #547d61;
+  --b2-art-057: #527c54;
+  --b2-art-058: #658f62;
+  --b2-art-059: #f1b77f;
+  --b2-art-060: #f8ce9c;
+  --b2-art-061: #e8e9c1;
+  --b2-art-062: #c8d8af;
+  --b2-art-063: #a8c79d;
+  --b2-art-064: #376c51;
+  --b2-art-065: #123b2d;
+  --b2-art-066: #fff7d9;
+  --b2-art-067: #173e2e;
+  --b2-art-068: #a6cfab;
+  --b2-art-069: #f7e3ae;
+  --b2-art-070: #f2b66b;
+  --b2-art-071: #37775d;
+  --b2-art-072: #ffefc5;
+  --b2-art-073: #8b3d24;
+  --b2-art-074: #f5c687;
+  --b2-art-075: #ffebc8;
+  --b2-art-076: #d27b42;
+  --b2-art-077: #a34b26;
+  --b2-art-078: #e9f7f1;
+  --b2-art-079: #143e2f;
+  --b2-art-080: #4b93a7;
+  --b2-art-081: #83c3d6;
+  --b2-art-082: #f1d7aa;
+  --b2-art-083: #0b3e30;
+  --b2-art-campaign-wave: #edf2e5;
+}
 
 /* G3.1 / U4 Approved Original V1.1, rise-u4-v11-review.
    Exact source colors, with unique font alias; never activates --font-sans globally. */
 .chain-public-page.u4-approved-v11 {
   --font-rise-approved: "Rise AI Approved Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
-  --u4-v11-0c3529: #0c3529;
   --u4-v11-113f32: #113f32;
   --u4-v11-11674d: #11674d;
   --u4-v11-123e32: #123e32;
@@ -134,7 +135,6 @@
   --u4-v11-49e1a7: #49e1a7;
   --u4-v11-4d7569: #4d7569;
   --u4-v11-4de0aa: #4de0aa;
-  --u4-v11-58796c: #58796c;
   --u4-v11-587d70: #587d70;
   --u4-v11-5c8174: #5c8174;
   --u4-v11-64b7d4: #64b7d4;
@@ -196,25 +196,17 @@
   --u4-v11-fff4dc: #fff4dc;
   --u4-v11-fff5e6: #fff5e6;
   --u4-v11-fff5e7: #fff5e7;
-  --u4-v11-fff8e9: #fff8e9;
   --u4-v11-fffdf4: #fffdf4;
   --u4-v11-fffdf6: #fffdf6;
   --u4-v11-rgba-255-255-255-56: rgba(255,255,255,.56);
-  --u4-v11-forest:var(--u4-v11-0c3529);
   --u4-v11-ink:var(--u4-v11-153e32);
-  --u4-v11-cream:var(--u4-v11-fff8e9);
-  --u4-v11-mint:var(--u4-v11-49e1a7);
-  --u4-v11-orange:var(--u4-v11-ffba74);
-  --u4-v11-blue:var(--u4-v11-71d0f3);
-  --u4-v11-sage:var(--u4-v11-e3e9c6);
   --u4-v11-line:var(--u4-v11-153e32);
-  --u4-v11-muted:var(--u4-v11-58796c);
 }
 
 /* G3.2 - exact U5 V1.2 source palette, scoped font alias. */
 .rise-deep-page.deep-admin-escrow.admin-ops.u5-approved-v12{
 --font-rise-approved:"Rise AI Approved Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
---u5-v12-ink:#123e32;--u5-v12-forest:#0d372b;--u5-v12-mint:#49e1a7;--u5-v12-mint-bg:#d9f8e6;--u5-v12-apricot:#ffba74;--u5-v12-apricot-bg:#ffe5c3;--u5-v12-sky:#71d0f3;--u5-v12-sky-bg:#dcf2ff;--u5-v12-sage:#dce7b3;--u5-v12-sage-bg:#edf1d5;--u5-v12-muted:#567667;
+--u5-v12-ink:#123e32;--u5-v12-mint:#49e1a7;--u5-v12-apricot:#ffba74;
 --u5-v12-color-103b2d:#103b2d;
 --u5-v12-color-123e32:#123e32;
 --u5-v12-color-137255:#137255;
@@ -233,12 +225,10 @@
 --u5-v12-color-517466:#517466;
 --u5-v12-color-537265:#537265;
 --u5-v12-color-547466:#547466;
---u5-v12-color-557565:#557565;
 --u5-v12-color-567667:#567667;
 --u5-v12-color-5d7467:#5d7467;
 --u5-v12-color-607d72:#607d72;
 --u5-v12-color-657a68:#657a68;
---u5-v12-color-657b70:#657b70;
 --u5-v12-color-674b33:#674b33;
 --u5-v12-color-6ba580:#6ba580;
 --u5-v12-color-70afcb:#70afcb;
@@ -254,7 +244,6 @@
 --u5-v12-color-a23a28:#a23a28;
 --u5-v12-color-a53f2b:#a53f2b;
 --u5-v12-color-a6c5b3:#a6c5b3;
---u5-v12-color-a8cad5:#a8cad5;
 --u5-v12-color-abc2aa:#abc2aa;
 --u5-v12-color-adc9ac:#adc9ac;
 --u5-v12-color-b2c59b:#b2c59b;
@@ -269,7 +258,6 @@
 --u5-v12-color-becaa8:#becaa8;
 --u5-v12-color-bfd6c5:#bfd6c5;
 --u5-v12-color-c5d0af:#c5d0af;
---u5-v12-color-c9c6b5:#c9c6b5;
 --u5-v12-color-ccf7df:#ccf7df;
 --u5-v12-color-d0dece:#d0dece;
 --u5-v12-color-d47862:#d47862;
@@ -298,7 +286,6 @@
 --u5-v12-color-ffd099:#ffd099;
 --u5-v12-color-ffd5ca:#ffd5ca;
 --u5-v12-color-ffdbab:#ffdbab;
---u5-v12-color-ffdfd4:#ffdfd4;
 --u5-v12-color-ffe1cf:#ffe1cf;
 --u5-v12-color-ffe4cf:#ffe4cf;
 --u5-v12-color-ffe5c3:#ffe5c3;
@@ -314,7 +301,7 @@
 /* G3.3 - Approved U3 Cartoon Pastel V2; Be Vietnam Pro only in U3 scope. */
 .rise-dashboard.donor-dashboard.u3-approved-v2{
 --font-rise-approved:"Rise AI Approved Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
---u3-v2-ink:#123d30;--u3-v2-dark:#103c30;--u3-v2-mint:#4fe6ab;--u3-v2-mintbg:#f0fff5;--u3-v2-orange:#ffb96c;--u3-v2-orangebg:#fff6e8;--u3-v2-sky:#72d4fa;--u3-v2-skybg:#eef9ff;--u3-v2-border:2.5px solid #123d30;
+--u3-v2-ink:#123d30;--u3-v2-mintbg:#f0fff5;--u3-v2-orangebg:#fff6e8;--u3-v2-sky:#72d4fa;--u3-v2-skybg:#eef9ff;
 --u3-v2-color-123d30:#123d30;
 --u3-v2-color-14633f:#14633f;
 --u3-v2-color-148358:#148358;

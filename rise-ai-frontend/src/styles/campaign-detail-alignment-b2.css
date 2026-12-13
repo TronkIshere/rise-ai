@@ -232,7 +232,6 @@
   .campaign-detail-flow .campaign-flow-summary .campaign-flow-cta-secondary { margin-top: 8px; }
   .campaign-detail-flow .campaign-flow-summary-context {
     grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-    gap: 10px;
     margin-top: 16px;
     padding-top: 14px;
     border-top: 1px solid var(--detail-border);

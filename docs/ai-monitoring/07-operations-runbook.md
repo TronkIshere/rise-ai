@@ -70,7 +70,7 @@ Alerts are stored in `alert_notifications` and delivered at least once by `Alert
 
 ## 9. Backup and restore (backend MySQL)
 
-Scripts: `scripts/backup-mysql.sh`, `scripts/restore-mysql.sh` (Docker Compose container `rise-ai-mysql`). Drilled once locally on 2026-10-30 (see Phase 4 status table); not a point-in-time backup.
+Scripts: `scripts/backup-mysql.sh`, `scripts/restore-mysql.sh` (Docker Compose container `rise-ai-mysql`). Drilled once locally on 2026-10-30 (see Phase 4 status table); not a point-in-time backup. The scripts dump one database, `rise_ai` by default; back up the gateway's nonce and transaction state with `RISE_DB_NAME=avalanche_gateway`. The monitoring H2 data (volume `rise_monitoring_data`) and the Anvil chain state (`rise_anvil_data`) are not covered.
 
 1. `RISE_DB_ROOT_PASSWORD=... bash scripts/backup-mysql.sh ./backups` writes `rise_ai-<UTC>.sql.gz` and a `.sha256`, after `gzip -t`.
 2. Verify without touching production data: `bash scripts/restore-mysql.sh ./backups/<file> rise_ai_restore_check` and compare table counts and the Flyway version count printed at the end.

@@ -12,13 +12,13 @@ import { StatusMessage } from '@/components/ui/StatusMessage';
 import { adminStatusFilters, shortId } from '@/lib/admin-display';
 import { amountLabel } from '@/lib/campaign-display';
 
-function recordInfo(kind:AdminQueue,item:AdminItem){
+function recordInfo(item:AdminItem){
   const o=item as unknown as Record<string,unknown>;
   const title=String(o.name??o.title??o.donationCode??o.refundCode??o.requestCode??o.disputeCode??o.adjustmentCode??o.settlementCode??('Bản ghi '+shortId(String(o.id??''))));
   const status=String(o.verificationStatus??o.campaignStatus??o.donationStatus??o.refundStatus??o.requestStatus??o.disputeStatus??o.adjustmentStatus??o.settlementStatus??'');
   const amount=typeof o.amount==='number'?o.amount:typeof o.requestedAmount==='number'?o.requestedAmount:typeof o.targetAmount==='number'?o.targetAmount:undefined;
   const details=String(o.contactEmail??o.shortDescription??o.reason??o.requestReason??o.description??'');
-  return {title,status,amount,details,id:String(o.id??''),kind,currency:String(o.currency??'VND')};
+  return {title,status,amount,details,id:String(o.id??''),currency:String(o.currency??'VND')};
 }
 export function AdminDashboardPage(){
   const {user}=useAuth();
@@ -86,7 +86,7 @@ export function AdminDashboardPage(){
         {records.isError?<div className="space-y-3"><StatusMessage error title="Không tải được hàng chờ" detail={records.error.message}/><Button variant="outline" onClick={()=>void records.refetch()}>Thử lại</Button></div>:null}
         {records.isSuccess&&!records.data.data?.length?<StatusMessage title="Không có bản ghi phù hợp" detail="Thay đổi bộ lọc hoặc chọn nhóm khác; không có dữ liệu demo giả được chèn vào danh sách."/>:null}
         {records.data?.data?.map((item,index)=>{
-          const r=recordInfo(kind,item);
+          const r=recordInfo(item);
           return <article key={r.id||index} className="rounded-card border border-border bg-surface p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0 flex-1">

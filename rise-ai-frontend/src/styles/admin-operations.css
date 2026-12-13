@@ -169,14 +169,8 @@
   .admin-review-record h2 { padding-bottom: 6px; }
   .admin-review-fields { margin-top: 4px; }
   .admin-review-fields dt { color: var(--ops-muted); }
-  .admin-review-evidence {
-    padding: 13px 15px 14px 20px;
-    background: linear-gradient(90deg, #eac783 0 6px, #fffaf0 6px);
-    box-shadow: 3px 4px 0 #dce3e8;
-  }
 
   .admin-ops.deep-admin-escrow .deep-inner { position: relative; }
-  .admin-escrow-refresh { position: absolute; inset-block-start: 20px; inset-inline-end: 0; }
   .deep-admin-escrow .admin-ops-mast { margin-top: 4px; }
   .admin-ops.deep-admin-escrow .deep-inner > section {
     border: 0;
@@ -191,20 +185,6 @@
     background: var(--ops-cyan);
   }
   .deep-admin-escrow .deep-inner > section:first-of-type > h2 { background: var(--ops-amber); }
-  .admin-ledger-reports { margin-top: 10px; }
-  .admin-ledger-report { padding: 9px 0 11px; border-top: 2px solid var(--ops-rule); }
-  .admin-ledger-report p:first-child { font-size: 17px; }
-  .admin-ledger-report button { margin-top: 6px; }
-  .admin-ledger-result { display: flex; align-items: center; gap: 12px; font-size: 14px; }
-  .admin-ledger-table { font-size: 15px; font-variant-numeric: tabular-nums; }
-  .admin-ledger-table thead { background: var(--ops-navy); color: white; }
-  .admin-ledger-table :is(td,th) { padding: 7px 9px; border-bottom: 1px solid #dee6ea; }
-  .admin-ledger-table [data-result='mismatch'] { background: #ffe6e0; }
-  .admin-ledger-table [data-result='unknown'] { background: #e9f0f4; }
-  .admin-ledger-balances { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin-top: 7px; }
-  .admin-ledger-balances > div { border-top: 2px solid #8dc0d9; padding: 6px 0; }
-  .admin-ledger-balances > div:nth-child(-n+2) p:last-child { font-size: 25px; line-height: 1.2; }
-  .admin-ledger-proposal { background: var(--ops-paper); border-top: 5px solid #c2803c; padding: 17px; margin-top: 20px; max-width: 780px; }
 
   .deep-admin-monitoring .admin-ops-mast { background: var(--ops-forest); }
   .admin-risk-board { display: grid; grid-template-columns: minmax(0,1fr) minmax(245px,28%); align-items: start; gap: 16px; margin-top: 14px; }
@@ -214,8 +194,6 @@
     padding: 8px 15px;
     background: var(--ops-cyan);
   }
-  .admin-risk-rules > h2 { background: var(--ops-navy); }
-  .admin-ops .admin-risk-rules > h2 { color: white; font-size: 20px; }
   .admin-risk-list form { margin-top: 10px; padding: 8px 0; background: white; border: 0; box-shadow: none; }
   .admin-risk-row {
     padding: 11px 12px 8px 15px;
@@ -224,9 +202,6 @@
   }
   .admin-risk-row[data-severity='HIGH'], .admin-risk-row[data-severity='CRITICAL'] { border-color: #b4424c; background: #fff1ed; }
   .admin-risk-row[data-severity='MEDIUM'] { border-color: #b87323; background: #fff8e6; }
-  .admin-risk-indicators { display: flex; flex-wrap: wrap; gap: 5px; }
-  .admin-risk-rule { padding: 11px 0; border-bottom: 1px solid var(--ops-rule); }
-  .admin-risk-rule-list { margin-top: 4px; }
 
   .deep-admin-monitoring {
     --monitoring-outline: #18374e;
@@ -241,7 +216,6 @@
   }
 
   .deep-admin-monitoring .admin-risk-list { padding: 0 16px 15px; }
-  .deep-admin-monitoring .admin-risk-rules { padding: 0 18px 16px; }
 
   .deep-admin-monitoring :is(.admin-risk-list > div:first-child,.admin-risk-rules > h2) {
     border-start-start-radius: calc(var(--monitoring-corner) - 2px);
@@ -249,7 +223,6 @@
   }
 
   .deep-admin-monitoring .admin-risk-list > div:first-child { margin-inline: -16px; padding: 8px 16px; }
-  .deep-admin-monitoring .admin-risk-rules > h2 { margin-inline: -18px; padding: 10px 18px; }
 
   .deep-admin-monitoring .deep-inner .admin-risk-list form {
     margin: 0 -16px;
@@ -276,11 +249,6 @@
   .deep-admin-monitoring .admin-ops-eyebrow { font-size: 14px; }
   .deep-admin-monitoring .deep-inner :is(.admin-risk-list h2,.admin-risk-rules h2) { font-size: 24px; line-height: 1.2; font-weight: 800; }
   .deep-admin-monitoring .admin-risk-list h2 svg { width: 34px; height: 34px; flex: none; padding: 5px; color: #18374e; background: #ffd580; border: 2px solid #18374e; border-radius: 8px; box-shadow: 2px 2px 0 #18374e; stroke-width: 2.5; }
-  .deep-admin-monitoring .admin-risk-rules h2 { color: white; }
-  .deep-admin-monitoring .admin-risk-rules > p { margin-top: 9px; }
-  .deep-admin-monitoring .deep-inner .admin-risk-rules :is(.text-xs,.text-sm) { color: #243e51; font-size: 15px; line-height: 1.5; }
-  .deep-admin-monitoring .admin-risk-rule h3 { font-size: 18px; word-break: normal; overflow-wrap: anywhere; }
-  .deep-admin-monitoring .monitoring-rate { color: #10483b; font-size: 16px; font-weight: 750; margin-top: 6px; }
   .deep-admin-monitoring .admin-risk-list > .space-y-3 { padding: 0 3px 5px 0; }
   .deep-admin-monitoring .admin-risk-row {
     display: grid;
@@ -355,34 +323,19 @@
   .admin-review-fields dd { white-space: pre-wrap; }
   .admin-review-identifiers { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--ops-rule); }
   .admin-review-identifiers summary { cursor: pointer; font-size: 14px; font-weight: 730; color: #235979; }
-  .admin-ledger-lead { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 8px; }
-  .admin-ledger-lead dt { color: var(--ops-muted); font-size: 13px; font-weight: 750; }
-  .admin-ledger-lead dd { color: var(--ops-navy); font-size: 25px; font-weight: 850; font-variant-numeric: tabular-nums; }
 }
 
 @media (min-width: 1200px) {
-  .admin-signal-kicker { color: #235979; font-size: 14px; font-weight: 800; }
   .admin-finding-timing { display: flex; flex-wrap: wrap; gap: 8px 21px; padding: 10px 13px; margin-top: 12px; background: #e5f4fc; }
   .admin-finding-timing dt { color: var(--ops-muted); font-size: 13px; }
   .admin-finding-timing dd { color: var(--ops-navy); font-size: 16px; font-weight: 800; }
   .admin-finding-sequence { padding: 13px 17px; background: white; }
   .deep-admin-finding .admin-ops-decision textarea { min-height: 88px; height: 88px; }
   .admin-ops .deep-inner .admin-risk-list form { background: white; border: 0; box-shadow: none; }
-  .admin-ops .deep-inner .admin-ledger-table > thead { color: white; }
 }
 
 /* Five scoped work surfaces. Escrow continues to use the approved ledger styles. */
 @media (min-width: 1200px) {
-  .b2-sample-main .admin-rework .deep-inner { padding-top: 14px; }
-  .admin-rework .deep-inner :is(.delivery-title,.journal-title) h1,
-  .admin-rework .deep-inner .investigation-title {
-    color: #142e42;
-    font: 700 43px/1.08 Cambria, 'Times New Roman', serif;
-    letter-spacing: -.025em;
-    margin: 0 0 4px;
-  }
-  .admin-rework .deep-inner .investigation-title { padding: 0; }
-  .admin-rework .deep-inner :is(.delivery-title,.journal-title) p { font-size: 15px; color: #304a5e; }
 
   .deep-admin-review .admin-review-priority strong { font-size: clamp(28px,3vw,40px); }
   .deep-admin-review .admin-review-priority .admin-ops-state { font-size: 15px; }

@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: rise-ai-mysql
+    container_name: rise-ai-mysql-dev
     command:
       - --log-bin-trust-function-creators=1
       - --character-set-server=utf8mb4

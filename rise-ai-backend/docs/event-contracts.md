@@ -71,7 +71,7 @@ Changes from the earlier design (no consumer existed, so these are inside v1): `
 | Monitor response | Outbox outcome |
 |---|---|
 | 200 (any `monitoringStatus`) | `PUBLISHED`; findings ingested; `REJECTED` additionally logged and kept in `last_error` |
-| 409/2002, 503/2003, 500/9000, 500/9999, other 5xx, 408, 429, timeout, connection error | `PENDING` with exponential backoff (5 s doubling, cap 15 min, ±20 % jitter); `FAILED` after `max-attempts` (12) |
+| 409/2002, 503/2003, 500/9999, other 5xx, 408, 429, timeout, connection error | `PENDING` with exponential backoff (5 s doubling, cap 15 min, ±20 % jitter); `FAILED` after `max-attempts` (12) |
 | 400, 413, 409/2001, 401, 403, other 4xx | `FAILED` immediately |
 | 200 with findings that violate `finding.v1` | `FAILED` ("Invalid finding contract"), nothing stored |
 

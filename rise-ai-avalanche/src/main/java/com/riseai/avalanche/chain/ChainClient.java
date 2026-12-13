@@ -63,11 +63,6 @@ public class ChainClient {
         return blockNumber(DefaultBlockParameterName.FINALIZED);
     }
 
-    /** Timestamp of the latest block, the clock that contract deadlines are checked against. */
-    public long latestBlockTimestamp() {
-        return block(DefaultBlockParameterName.LATEST).getTimestamp().longValueExact();
-    }
-
     public BigInteger latestBaseFee() {
         EthBlock.Block block = block(DefaultBlockParameterName.LATEST);
         if (block.getBaseFeePerGas() == null) {
@@ -98,19 +93,6 @@ public class ChainClient {
     public Optional<TxReceipt> receipt(String txHash) {
         return call("eth_getTransactionReceipt", () -> web3j.ethGetTransactionReceipt(txHash).send(),
                 r -> r.getTransactionReceipt().map(ChainClient::toReceipt));
-    }
-
-    /**
-     * The logs carried by a transaction's receipt (empty Optional when there is no receipt yet). Used to check which events a
-     * transaction emitted, never to infer absence.
-     */
-    public Optional<List<LogEntry>> receiptLogs(String txHash) {
-        return call("eth_getTransactionReceipt", () -> web3j.ethGetTransactionReceipt(txHash).send(),
-                r -> r.getTransactionReceipt().map(t -> t.getLogs().stream()
-                        .map(log -> new LogEntry(log.getTransactionHash(), log.getLogIndex().intValueExact(),
-                                log.getBlockNumber().longValueExact(), log.getBlockHash(), log.getAddress(),
-                                List.copyOf(log.getTopics()), log.getData(), log.isRemoved()))
-                        .toList()));
     }
 
     /**

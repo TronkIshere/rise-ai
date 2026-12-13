@@ -48,10 +48,6 @@ public class ReportWriter implements Closeable {
         this.unscored = open("unscored.csv", UNSCORED_HEADER);
     }
 
-    public Path getDirectory() {
-        return directory;
-    }
-
     public synchronized void write(ScenarioResult result) {
         StepResult last = result.getFinalStep();
         String category = result.getCategory().getCode() + " " + result.getCategory().name();

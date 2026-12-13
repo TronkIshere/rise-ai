@@ -1,6 +1,6 @@
 # Deployment manifests
 
-`Deploy.s.sol` writes `deployments/<ENVIRONMENT>.json` (ignored by git). It holds addresses only. The gateway (`avalanche.deployment-manifest`) refuses a manifest whose environment or chain id differs from the live endpoint.
+`Deploy.s.sol` writes `deployments/<ENVIRONMENT>.json`. These are ignored by git, except `AVALANCHE_FUJI.json`, which is tracked as the record of the live Fuji deployment. A manifest holds addresses only. The gateway (`avalanche.deployment-manifest`) refuses a manifest whose environment or chain id differs from the live endpoint.
 
 ## LOCAL_SIMULATION (Anvil)
 

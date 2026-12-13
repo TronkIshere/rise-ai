@@ -18,9 +18,6 @@ public final class Dtos {
     public record BalanceResponse(String environment, boolean isSimulated, String address, String token, String balanceBaseUnits, int decimals) {
     }
 
-    public record AddressValidation(String address, boolean valid) {
-    }
-
     public record CampaignResponse(String environment, boolean isSimulated, long chainId, String campaignId, String status, String beneficiary,
                                    long releaseDelay, String confirmed, String available, String reserved, String refundReserved,
                                    String disbursed, String refunded, String adjustmentCredits, String adjustmentDebits) {

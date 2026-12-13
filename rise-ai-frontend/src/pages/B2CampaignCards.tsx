@@ -64,7 +64,7 @@ function CompactCampaign({ campaign, index }: { campaign: CampaignResponse; inde
   const to = campaignLink(campaign);
   return <article className="campaign-compact campaign-card">
     <div className="compact-top">
-      <div className="compact-media"><ApprovedMedia campaign={campaign} fallback={index === 0 ? 'campaign-library.jpg' : 'campaign-learning.jpg'} compact /></div>
+      <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} fallback={index === 0 ? 'campaign-library.jpg' : 'campaign-learning.jpg'} compact /></div>
       <div className="compact-copy">
         <span className={'tag ' + (index === 0 ? 'tag-warm' : 'tag-blue')}>{categoryLabel(campaign.category)} · ACTIVE</span>
         <h3>{to ? <Link to={to}>{campaign.title || 'Chiến dịch chưa có tiêu đề'}</Link> : campaign.title || 'Chiến dịch chưa có tiêu đề'}</h3>

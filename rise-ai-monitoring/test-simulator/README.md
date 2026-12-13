@@ -24,7 +24,7 @@ The simulator never reads Core internals or calls Core classes. It talks to the 
 ## Contents
 
 1. [Prerequisites](#prerequisites)
-2. [1. Start the Rise AI Monitoring](#1-start-the-monitoring-core)
+2. [1. Start the Rise AI Monitoring](#1-start-the-rise-ai-monitoring)
 3. [2. Run the simulator](#2-run-the-simulator)
 4. [Configuration](#configuration)
 5. [Scenario categories](#scenario-categories)

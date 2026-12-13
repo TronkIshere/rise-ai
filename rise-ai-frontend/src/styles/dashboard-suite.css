@@ -2,10 +2,6 @@
    Scoped to role dashboards, no Homepage B2 or Campaign Discovery overrides. */
 .rise-dashboard {
   --dash-ink:#103b2d;
-  --dash-muted:#557566;
-  --dash-border:#cbdcc9;
-  --dash-paper:#fffaf0;
-  --dash-accent:#1c6b4c;
   min-height:calc(100vh - 285px);
   background:linear-gradient(180deg,#e5eddf 0,#eef1e6 310px,#f3f3e8 74%,#e4eedf 100%);
   color:var(--dash-ink);
@@ -74,11 +70,6 @@
 }
 .rise-dashboard .dashboard-metric small{
   color:#648171;font-size:11px;line-height:1.6;margin-top:5px;
-}
-.rise-dashboard .dashboard-disclaimer{
-  padding:18px 22px;border-radius:15px;
-  border-color:#e6d2a8;background:#fff0d5;color:#795522;
-  box-shadow:0 4px 12px #654d1d0a;
 }
 .rise-dashboard .dashboard-tabbar{
   margin-top:28px;border:0;padding:11px;

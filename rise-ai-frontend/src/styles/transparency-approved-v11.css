@@ -44,12 +44,12 @@
   .chain-public-page.u4-approved-v11 .u4-sage { --u4-v11-band:var(--u4-v11-e3e9c6);--u4-v11-bg:var(--u4-v11-fffdf4);--u4-v11-shadow:var(--u4-v11-cad3ae) }
   .chain-public-page.u4-approved-v11 .u4-card-band { display:flex;align-items:center;justify-content:space-between;background:var(--u4-v11-band);border-bottom:2px solid var(--u4-v11-line);padding:16px 19px;font-size:11px;letter-spacing:.025em;font-weight:950;color:var(--u4-v11-123e32) }
   .chain-public-page.u4-approved-v11 .u4-card-body { padding:24px 21px 25px;min-height:256px }
-  .chain-public-page.u4-approved-v11 .u4-card-body h2 { font-size:23px;line-height:1.3;font-weight:950;color:var(--u4-v11-153e32);letter-spacing:-.04em;margin:0 0 19px }
+  .chain-public-page.u4-approved-v11 .u4-card-body h2 { font-size:23px;line-height:1.3;font-weight:950;color:var(--u4-v11-153e32);letter-spacing:-.04em }
   .chain-public-page.u4-approved-v11 .u4-infobox { background:var(--u4-v11-rgba-255-255-255-56);border:1px dashed var(--u4-v11-8acdae);border-radius:14px;padding:19px;margin-top:8px;min-height:120px }
   .chain-public-page.u4-approved-v11 .u4-apricot .u4-infobox { border-color:var(--u4-v11-eeb576) }
   .chain-public-page.u4-approved-v11 .u4-sky .u4-infobox { border-color:var(--u4-v11-91cce8) }
   .chain-public-page.u4-approved-v11 .u4-infobox strong { font-weight:900;color:var(--u4-v11-153e32);display:block;margin-bottom:11px }
-  .chain-public-page.u4-approved-v11 .u4-infobox p { margin:0;color:var(--u4-v11-668174);font-size:12px;line-height:1.85 }
+  .chain-public-page.u4-approved-v11 .u4-infobox p {color:var(--u4-v11-668174);font-size:12px;line-height:1.85 }
   .chain-public-page.u4-approved-v11 .chain-public-foot { color:var(--u4-v11-587d70);line-height:1.85;font-size:11px;margin-top:18px }
   .chain-public-page.u4-approved-v11 .chain-public-row { display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--u4-v11-cadccf);padding:15px 0;font-size:11px }
   .chain-public-page.u4-approved-v11 .chain-public-row:last-child { border-bottom:0 }
@@ -82,7 +82,7 @@
   .chain-public-page.u4-approved-v11 .u4-transaction .u4-tx-description { flex:1;min-width:0 }
   .chain-public-page.u4-approved-v11 .u4-transaction .u4-tx-description strong { font-size:12px;line-height:1.6 }
   .chain-public-page.u4-approved-v11 .u4-transaction .u4-tx-description p { color:var(--u4-v11-668275);font-size:11px;margin:6px 0 0 }
-  .chain-public-page.u4-approved-v11 .chain-footnote { display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--u4-v11-d4dfd3);margin:0 23px;padding:17px 0;flex-wrap:wrap;font-size:10px;color:var(--u4-v11-658174) }
+  .chain-public-page.u4-approved-v11 .chain-footnote { display:flex;justify-content:space-between;gap:10px;padding:17px 0;flex-wrap:wrap;font-size:10px;color:var(--u4-v11-658174) }
   .chain-public-page.u4-approved-v11 { background:var(--u4-v11-f8f9f1);padding:0;min-height:70vh }
   .chain-public-page.u4-approved-v11 .chain-public-hero { margin:0 }
   .chain-public-page.u4-approved-v11 .chain-container > .chain-link { min-height:0;line-height:normal;display:inline-flex }

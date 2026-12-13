@@ -336,13 +336,11 @@ public class CampaignServiceImpl implements CampaignService {
         return campaign;
     }
 
-    @Override
-    public boolean isVisible(Campaign campaign, AuthUser actor) {
+    private boolean isVisible(Campaign campaign, AuthUser actor) {
         return PUBLIC_STATUSES.contains(campaign.getCampaignStatus()) || campaign.getPublishedAt() != null || isOwnerOrAdmin(campaign, actor);
     }
 
-    @Override
-    public boolean isOwnerOrAdmin(Campaign campaign, AuthUser actor) {
+    private boolean isOwnerOrAdmin(Campaign campaign, AuthUser actor) {
         return actor != null && (actor.isAdmin() || actor.is(campaign.getCreatorId()));
     }
 

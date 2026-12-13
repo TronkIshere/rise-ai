@@ -1,5 +1,7 @@
 # Riser AI — Design Baseline Governance
 
+> **Superseded for the Homepage (2026-11-08):** the owner-approved runtime baseline is [B2 Development Master v1.3.2](./art-direction/approved/b2-development-master-v1.3.2/INTEGRATION_STATUS.md) ([changelog](./art-direction/approved/b2-development-master-v1.3.2/CHANGELOG_V1_3_2.md), [React mapping](./art-direction/approved/b2-development-master-v1.3.2/REACT_IMPLEMENTATION.md)), with [Categories C3.1](./art-direction/approved/categories-c3.1/DESIGN_DECISION.md). Later page work is recorded in [campaign-discovery-1440-20261112](./art-direction/reviews/campaign-discovery-1440-20261112/CHECKPOINT.md). The v0.7.1b notes below are kept as history.
+
 > **Current composition baseline:** [Homepage v0.7.1b](./reviews/v0.7.1/homepage-visual-rhythm-v0.7.1b-semantics.html) — **OWNER APPROVED (LOW-FIDELITY, DESKTOP 1440px)** on 2026-11-06. [Approval scope](./COMPOSITION_BASELINE_V071B.md) · [Art Direction research brief](./ART_DIRECTION_RESEARCH_BRIEF_V080.md). Archived Master v0.7.0 remains an assembled reference, not current baseline.
 
 **Recorded:** 2026-11-05  

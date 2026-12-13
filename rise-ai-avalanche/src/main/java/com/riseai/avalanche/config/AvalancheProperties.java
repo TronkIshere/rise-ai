@@ -30,10 +30,6 @@ public record AvalancheProperties(AvalancheEnvironment environment, Rpc rpc, Sig
     public record Keystore(String path, String passwordFile, String address) {
     }
 
-    public boolean signersEnabled() {
-        return signers != null && signers.enabled();
-    }
-
     public record Rpc(Provider primary, Provider secondary, int timeoutMs, int minGapMs) {
     }
 

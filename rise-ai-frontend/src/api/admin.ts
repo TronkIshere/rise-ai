@@ -53,10 +53,9 @@ export function getAdminDisputeMessages(disputeId:string,page:number){
 export function getDisbursementEvidence(recordId:string,page:number){
   return apiRequest<PageResponse<EvidenceResponse>>(`/api/v1/disbursements/${id(recordId)}/evidence?${paging(page)}`);
 }
-export function getAdminEvidence(recordId:string){return apiRequest<EvidenceResponse>(`/api/v1/evidence/${id(recordId)}`);}
 export type AdminOperation='verify'|'reject-verification'|'approve'|'reject'|'confirm'|'fail'|
  'record'|'start-review'|'request-evidence'|'release'|'assign'|'resolve-upheld'|'resolve-dismissed'|
- 'pause'|'resume'|'complete'|'accept-evidence'|'reject-evidence'|'cancel';
+ 'pause'|'resume'|'complete'|'cancel';
 export function performAdminAction(kind:AdminQueue,recordId:string,operation:AdminOperation,reason:string,reviewerId?:string){
   const rid=id(recordId);
   let path:string,body:unknown={reason};

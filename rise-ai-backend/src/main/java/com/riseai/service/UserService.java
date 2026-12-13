@@ -2,7 +2,6 @@ package com.riseai.service;
 
 import com.riseai.dto.request.UpdateProfileRequest;
 import com.riseai.dto.response.UserResponse;
-import com.riseai.entity.User;
 import com.riseai.enums.Role;
 import com.riseai.enums.UserStatus;
 import com.riseai.security.AuthUser;
@@ -24,6 +23,4 @@ public interface UserService {
     UserResponse changeStatus(AuthUser actor, UUID id, UserStatus target, String reason);
 
     UserResponse updateRoles(AuthUser actor, UUID id, Set<Role> roles);
-
-    User load(UUID id);
 }
