@@ -63,6 +63,10 @@ public class CampaignReader {
                 number(hex, 4).longValueExact());
     }
 
+    public int openDonorDisputeCount(String campaignId, String milestoneId) {
+        return number(read(CampaignCalls.openDonorDisputeCount(campaignId, milestoneId), 1), 0).intValueExact();
+    }
+
     public int openHoldCount(String campaignId, String milestoneId) {
         return number(read(CampaignCalls.openHoldCount(campaignId, milestoneId), 1), 0).intValueExact();
     }

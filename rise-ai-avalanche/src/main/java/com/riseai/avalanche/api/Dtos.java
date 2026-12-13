@@ -27,7 +27,7 @@ public final class Dtos {
     }
 
     public record MilestoneResponse(String environment, boolean isSimulated, String campaignId, String milestoneId, String planned, String reserved,
-                                    String released, int openDisputes, int acceptedEvidence, int openHolds) {
+                                    String released, int openDisputes, int acceptedEvidence, int openHolds, int openDonorDisputes) {
     }
 
     public record PayoutResponse(String environment, boolean isSimulated, String campaignId, String requestId, boolean recorded, String bankReferenceHash,
@@ -63,6 +63,7 @@ public final class Dtos {
     public record CommandRequest(String operationKey, String beneficiary, String target, Long releaseDelay, List<String> milestoneIds,
                                  List<String> plannedAmounts, String status, String milestoneId, String donationId, String requestId,
                                  String refundId, String evidenceId, String disputeId, String settlementId, String adjustmentId,
-                                 String contentHash, String amount, Boolean accepted, Boolean credit, String bankReferenceHash) {
+                                 String contentHash, String amount, Boolean accepted, Boolean credit, String bankReferenceHash,
+                                 String disputeRoot, String milestoneSecret, List<String> leaves) {
     }
 }

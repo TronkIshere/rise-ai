@@ -87,7 +87,8 @@ public class AvalancheController {
         String milestone = CampaignCommandService.requireId(milestoneId, "milestoneId");
         CampaignReader.Milestone m = service.reader().milestone(id, milestone);
         return new MilestoneResponse(envName(), true, id, milestone, m.planned().toString(), m.reserved().toString(), m.released().toString(),
-                m.openDisputes(), m.acceptedEvidence(), service.reader().openHoldCount(id, milestone));
+                m.openDisputes(), m.acceptedEvidence(), service.reader().openHoldCount(id, milestone),
+                service.reader().openDonorDisputeCount(id, milestone));
     }
 
     @GetMapping("/campaigns/{campaignId}/payouts/{requestId}")

@@ -40,8 +40,19 @@ public final class CampaignCalls {
         return encode("changeStatus", b32(campaignId), new Uint8(status));
     }
 
-    public static String recordContribution(String campaignId, String donationId, BigInteger amount) {
-        return encode("recordContribution", b32(campaignId), b32(donationId), new Uint256(amount));
+    /** A null disputeRoot records the contribution without a donor dispute right. */
+    public static String recordContribution(String campaignId, String donationId, BigInteger amount, String disputeRoot) {
+        return encode("recordContribution", b32(campaignId), b32(donationId), new Uint256(amount),
+                disputeRoot == null ? new Bytes32(new byte[32]) : b32(disputeRoot));
+    }
+
+    public static String openDonorDispute(String campaignId, String donationId, String milestoneId, String milestoneSecret, List<String> leaves) {
+        return encode("openDonorDispute", b32(campaignId), b32(donationId), b32(milestoneId), b32(milestoneSecret),
+                new DynamicArray<>(Bytes32.class, leaves.stream().map(CampaignCalls::b32).toList()));
+    }
+
+    public static String openDonorDisputeCount(String campaignId, String milestoneId) {
+        return encode("openDonorDisputeCount", b32(campaignId), b32(milestoneId));
     }
 
     public static String anchorEvidence(String campaignId, String milestoneId, String evidenceId, String contentHash) {
