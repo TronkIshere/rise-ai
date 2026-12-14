@@ -31,6 +31,9 @@ contract CampaignEscrowHandler is Test {
     /// Donor disputes closed before expiry by someone other than the guardian. Must stay zero.
     uint256 public earlyClosesByNonGuardian;
     mapping(bytes32 donationId => bytes32 campaignId) public donationCampaign;
+    mapping(bytes32 requestId => bytes32 campaignId) public requestCampaign;
+    /// Releases that executed at all; shows the release invariants are actually exercised.
+    uint256 public releasesExecuted;
     /// Releases that executed without the co-signer's consent. Must stay zero.
     uint256 public releasesWithoutCoSign;
     address public coSigner;
@@ -105,36 +108,47 @@ contract CampaignEscrowHandler is Test {
         amount = bound(amount, 1, PLANNED);
         bytes32 id = _next();
         requests.push(id);
+        requestCampaign[id] = campaignId(c);
         vm.prank(operator);
         escrow.reserve(campaignId(c), milestoneId(m), id, amount);
     }
 
-    function cancel(uint256 c, uint256 r) external {
+    // Each request is driven against its own campaign, so reserve -> co-sign -> queue -> execute chains are reachable.
+    function _request(uint256 r) internal view returns (bytes32 campaign, bytes32 request) {
+        request = requests[r % requests.length];
+        campaign = requestCampaign[request];
+    }
+
+    function cancel(uint256 r) external {
         if (requests.length == 0) return;
+        (bytes32 campaign, bytes32 request) = _request(r);
         vm.prank(operator);
-        escrow.cancelReservation(campaignId(c), requests[r % requests.length]);
+        escrow.cancelReservation(campaign, request);
     }
 
-    function coSign(uint256 c, uint256 r) external {
+    function coSign(uint256 r) external {
         if (requests.length == 0) return;
+        (bytes32 campaign, bytes32 request) = _request(r);
         vm.prank(coSigner);
-        escrow.coSignRelease(campaignId(c), requests[r % requests.length]);
+        escrow.coSignRelease(campaign, request);
     }
 
-    function queue(uint256 c, uint256 r) external {
+    function queue(uint256 r) external {
         if (requests.length == 0) return;
+        (bytes32 campaign, bytes32 request) = _request(r);
         vm.prank(approver);
-        escrow.queueRelease(campaignId(c), requests[r % requests.length]);
+        escrow.queueRelease(campaign, request);
     }
 
-    function execute(uint256 c, uint256 r) external {
+    function execute(uint256 r) external {
         if (requests.length == 0) return;
-        bytes32 request = requests[r % requests.length];
-        bytes32 milestone = escrow.getReservation(campaignId(c), request).milestoneId;
-        bool held = milestone != bytes32(0) && escrow.openHoldCount(campaignId(c), milestone) != 0;
-        bool disputed = milestone != bytes32(0) && escrow.openDonorDisputeCount(campaignId(c), milestone) != 0;
-        escrow.executeRelease(campaignId(c), request);
-        if (escrow.getCoSign(campaignId(c), request).coSignedAt == 0) releasesWithoutCoSign++;
+        (bytes32 campaign, bytes32 request) = _request(r);
+        bytes32 milestone = escrow.getReservation(campaign, request).milestoneId;
+        bool held = escrow.openHoldCount(campaign, milestone) != 0;
+        bool disputed = escrow.openDonorDisputeCount(campaign, milestone) != 0;
+        escrow.executeRelease(campaign, request);
+        releasesExecuted++;
+        if (escrow.getCoSign(campaign, request).coSignedAt == 0) releasesWithoutCoSign++;
         if (held) releasesDuringHold++;
         if (disputed) releasesDuringDonorDispute++;
     }
