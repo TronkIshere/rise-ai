@@ -71,6 +71,15 @@ public class CampaignReader {
         return number(read(CampaignCalls.openHoldCount(campaignId, milestoneId), 1), 0).intValueExact();
     }
 
+    /** coSignedAt is zero until the co-signer consents to the request. */
+    public record CoSign(String coSigner, long coSignedAt) {
+    }
+
+    public CoSign coSign(String campaignId, String requestId) {
+        String hex = read(CampaignCalls.getCoSign(campaignId, requestId), 2);
+        return new CoSign(address(hex, 0), number(hex, 1).longValueExact());
+    }
+
     public Payout payout(String campaignId, String requestId) {
         String hex = read(CampaignCalls.getPayout(campaignId, requestId), 3);
         return new Payout("0x" + word(hex, 0), number(hex, 1).longValueExact(), number(hex, 2).longValueExact());

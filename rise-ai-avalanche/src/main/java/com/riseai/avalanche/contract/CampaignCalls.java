@@ -115,6 +115,10 @@ public final class CampaignCalls {
         return encode("openHoldCount", b32(campaignId), b32(milestoneId));
     }
 
+    public static String getCoSign(String campaignId, String requestId) {
+        return encode("getCoSign", b32(campaignId), b32(requestId));
+    }
+
     public static String getPayout(String campaignId, String requestId) {
         return encode("getPayout", b32(campaignId), b32(requestId));
     }

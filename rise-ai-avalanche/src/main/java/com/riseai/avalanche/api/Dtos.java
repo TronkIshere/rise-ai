@@ -12,7 +12,8 @@ public final class Dtos {
 
     public record ConfigResponse(String environment, boolean isSimulated, long chainId, String escrow, String token, String tokenKind, String anchor,
                                  String contractVersion, boolean paused, boolean backendSignersAvailable, String operatorAddress,
-                                 String approverAddress, String explorerBaseUrl, String guardianAddress, long guardianHoldMaxSeconds) {
+                                 String approverAddress, String explorerBaseUrl, String guardianAddress, long guardianHoldMaxSeconds,
+                                 String coSignerAddress) {
     }
 
     public record BalanceResponse(String environment, boolean isSimulated, String address, String token, String balanceBaseUnits, int decimals) {
@@ -40,7 +41,7 @@ public final class Dtos {
     }
 
     public record ReservationResponse(String environment, boolean isSimulated, String campaignId, String requestId, String status, String milestoneId,
-                                      String amount, long releaseAt) {
+                                      String amount, long releaseAt, String coSigner, Long coSignedAt) {
     }
 
     public record TransactionResponse(String environment, boolean isSimulated, long chainId, String operationKey, String state,

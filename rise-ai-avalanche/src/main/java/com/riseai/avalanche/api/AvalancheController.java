@@ -54,7 +54,7 @@ public class AvalancheController {
                 service.backendSignersAvailable(), service.backendSignersAvailable() ? service.signerAddress(SignerRole.OPERATOR) : m.operator(),
                 service.backendSignersAvailable() ? service.signerAddress(SignerRole.APPROVER) : m.approver(),
                 service.environment().environment() == AvalancheEnvironment.AVALANCHE_FUJI ? FUJI_EXPLORER : null, m.guardian(),
-                GUARDIAN_HOLD_MAX_SECONDS);
+                GUARDIAN_HOLD_MAX_SECONDS, m.coSigner());
     }
 
     @GetMapping("/addresses/validate")
@@ -119,7 +119,10 @@ public class AvalancheController {
         String id = CampaignCommandService.requireId(campaignId, "campaignId");
         String request = CampaignCommandService.requireId(requestId, "requestId");
         CampaignReader.Reservation r = service.reader().reservation(id, request);
-        return new ReservationResponse(envName(), true, id, request, r.status(), r.milestoneId(), r.amount().toString(), r.releaseAt());
+        CampaignReader.CoSign cs = service.reader().coSign(id, request);
+        boolean coSigned = cs.coSignedAt() != 0;
+        return new ReservationResponse(envName(), true, id, request, r.status(), r.milestoneId(), r.amount().toString(), r.releaseAt(),
+                coSigned ? cs.coSigner() : null, coSigned ? cs.coSignedAt() : null);
     }
 
     @PostMapping("/campaigns/{campaignId}/actions/{action}/execute")
