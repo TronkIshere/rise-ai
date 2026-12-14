@@ -611,6 +611,12 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         }
         assertThat(actions()).as("no transaction is sent before the co-signer consents").doesNotContain("queue-release");
         assertThat(commandStatus(request, "queue-release")).isEqualTo("PENDING");
+        long contributionsBefore = actions().stream().filter("contribution"::equals).count();
+        confirmedDonation(user(Role.DONOR), admin, campaign.id(), 1_000_000);
+        drain();
+        assertThat(actions().stream().filter("contribution"::equals).count())
+                .as("the waiting release does not hold up the campaign's later commands").isEqualTo(contributionsBefore + 1);
+        assertThat(commandStatus(request, "queue-release")).isEqualTo("PENDING");
         com.riseai.dto.response.CampaignChainResponse.Disbursement waiting = chainView(campaign, request);
         assertThat(waiting.chainStatus()).isEqualTo("AWAITING_CO_SIGN");
         assertThat(waiting.coSignedAt()).isNull();

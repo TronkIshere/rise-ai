@@ -74,10 +74,26 @@ public class ChainCommandRelay {
                 continue;
             }
             boolean inOrder = !ChainActions.EXECUTE_RELEASE.equals(command.getAction());
-            if (inOrder && !headSeen.add(command.getCampaignId())) {
+            if (inOrder && headSeen.contains(command.getCampaignId())) {
                 continue;
             }
-            if (!command.getNextAttemptAt().isAfter(now)) {
+            boolean due = !command.getNextAttemptAt().isAfter(now);
+            if (ChainActions.QUEUE_RELEASE.equals(command.getAction()) && command.getStatus() == ChainCommandStatus.PENDING) {
+                // A queue-release waiting for the co-signer or for an on-chain block can wait for weeks; the campaign's later
+                // commands (a dispute, a contribution) must not wait with it. It holds the campaign's turn only once it is sent.
+                if (due) {
+                    handle(command);
+                    handled++;
+                }
+                if (repository.findById(command.getId()).map(c -> c.getStatus() != ChainCommandStatus.PENDING).orElse(false)) {
+                    headSeen.add(command.getCampaignId());
+                }
+                continue;
+            }
+            if (inOrder) {
+                headSeen.add(command.getCampaignId());
+            }
+            if (due) {
                 handle(command);
                 handled++;
             }
@@ -196,7 +212,7 @@ public class ChainCommandRelay {
             return false;
         }
         if (blockedOnChain(command)) {
-            retryLater(command.getId(), "Waiting for an open guardian hold or donor dispute");
+            retryLater(command.getId(), "Waiting for an open dispute or guardian hold on the milestone");
             return false;
         }
         return true;
