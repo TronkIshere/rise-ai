@@ -45,7 +45,8 @@ class AvalancheDemoSeedIntegrationTest extends AbstractMySqlIntegrationTest {
         GATEWAY.createContext("/api/v1/avalanche/", exchange -> {
             String[] path = exchange.getRequestURI().getPath().split("/");
             if ("campaigns".equals(path[4]) && "GET".equals(exchange.getRequestMethod())) {
-                respond(exchange, "{\"status\":\"QUEUED\",\"releaseAt\":" + RELEASE_AT + "}");
+                // a chain on which the independent co-signer has already consented to every request
+                respond(exchange, "{\"status\":\"QUEUED\",\"releaseAt\":" + RELEASE_AT + ",\"coSignedAt\":1700000000}");
                 return;
             }
             exchange.getRequestBody().readAllBytes();

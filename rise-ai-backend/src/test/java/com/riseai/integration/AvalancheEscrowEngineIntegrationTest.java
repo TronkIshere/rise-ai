@@ -53,6 +53,8 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
     private static volatile boolean down;
     private static volatile int openHolds;
     private static volatile int openDonorDisputes;
+    private static volatile Long coSignedAt;
+    private static final String CO_SIGNER = "0x" + "c5".repeat(20);
     private static volatile Long receiptConfirmedAt;
     private static volatile boolean reservesAttested;
     private static final String ZERO = "0x" + "0".repeat(64);
@@ -104,7 +106,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
             if ("config".equals(path[4])) {
                 respond(exchange, 200, "{\"environment\":\"AVALANCHE_FUJI\",\"chainId\":43113,\"escrow\":\"0xe5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5\",\"token\":\"0x70\",\"tokenKind\":\"RISE_VND\","
                         + "\"anchor\":\"0xa1\",\"contractVersion\":\"2\",\"paused\":false,\"guardianAddress\":\"" + GUARDIAN + "\",\"guardianHoldMaxSeconds\":1209600,"
-                        + "\"operatorAddress\":\"" + OPERATOR + "\",\"approverAddress\":\"" + APPROVER + "\"}");
+                        + "\"operatorAddress\":\"" + OPERATOR + "\",\"approverAddress\":\"" + APPROVER + "\",\"coSignerAddress\":\"" + CO_SIGNER + "\"}");
                 return;
             }
             if ("campaigns".equals(path[4]) && "GET".equals(exchange.getRequestMethod())) {
@@ -115,7 +117,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
                     respond(exchange, 200, "{\"recorded\":true,\"bankReferenceHash\":\"0xbb\",\"recordedAt\":1700000000,\"confirmedAt\":"
                             + receiptConfirmedAt + "}");
                 } else {
-                    respond(exchange, 200, "{\"status\":\"QUEUED\",\"releaseAt\":1900000000}");
+                    respond(exchange, 200, "{\"status\":\"QUEUED\",\"releaseAt\":1900000000,\"coSignedAt\":" + coSignedAt + "}");
                 }
                 return;
             }
@@ -211,6 +213,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         down = false;
         openHolds = 0;
         openDonorDisputes = 0;
+        coSignedAt = 1_700_000_100L;
         receiptConfirmedAt = null;
         reservesAttested = false;
         creator = user(Role.CAMPAIGN_CREATOR);
@@ -586,13 +589,38 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         for (int i = 0; i < 4; i++) {
             relay.relayOnce();
         }
-        assertThat(commandStatus(request, "queue-release")).as("a temporary on-chain block re-arms the command").isEqualTo("PENDING");
+        assertThat(commandStatus(request, "queue-release")).as("a temporary on-chain block keeps the command waiting").isEqualTo("PENDING");
+        assertThat(actions()).as("nothing is sent while the milestone is blocked").doesNotContain("queue-release");
         assertThat(chainView(campaign, request).chainStatus()).isEqualTo("BLOCKED_BY_DISPUTE");
 
         REVERT_ACTIONS.clear();
         openDonorDisputes = 0;
         drain();
         assertThat(statusOf(request)).isEqualTo(DisbursementStatus.RELEASED);
+    }
+
+    @Test
+    void aReleaseWaitsForTheCoSignerWithoutSendingATransaction() {
+        ActiveCampaign campaign = funded(3_000_000);
+        UUID request = approved(campaign);
+        drain();
+        coSignedAt = null;
+        disbursementService.release(admin, request);
+        for (int i = 0; i < 4; i++) {
+            relay.relayOnce();
+        }
+        assertThat(actions()).as("no transaction is sent before the co-signer consents").doesNotContain("queue-release");
+        assertThat(commandStatus(request, "queue-release")).isEqualTo("PENDING");
+        com.riseai.dto.response.CampaignChainResponse.Disbursement waiting = chainView(campaign, request);
+        assertThat(waiting.chainStatus()).isEqualTo("AWAITING_CO_SIGN");
+        assertThat(waiting.coSignedAt()).isNull();
+        assertThat(transparencyService.chainConfig().coSignerAddress()).isEqualTo(CO_SIGNER);
+
+        coSignedAt = 1_700_000_100L;
+        drain();
+        assertThat(actions()).containsSubsequence("queue-release", "execute-release");
+        assertThat(statusOf(request)).isEqualTo(DisbursementStatus.RELEASED);
+        assertThat(chainView(campaign, request).coSignedAt()).isEqualTo(java.time.Instant.ofEpochSecond(1_700_000_100L));
     }
 
     @Test

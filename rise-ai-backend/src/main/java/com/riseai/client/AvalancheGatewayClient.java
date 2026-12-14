@@ -90,7 +90,7 @@ public class AvalancheGatewayClient {
 
     public record DeploymentInfo(String environment, long chainId, String escrow, String token, String tokenKind, String anchor,
                                  String contractVersion, boolean paused, String guardian, Long guardianHoldMaxSeconds, String operator,
-                                 String approver) {
+                                 String approver, String coSigner) {
     }
 
     /** The verified deployment the gateway runs against. Throws when the gateway cannot answer. */
@@ -100,7 +100,7 @@ public class AvalancheGatewayClient {
                 json.path("token").asText(null), json.path("tokenKind").asText(null), json.path("anchor").asText(null),
                 json.path("contractVersion").asText(null), json.path("paused").asBoolean(false), json.path("guardianAddress").asText(null),
                 json.hasNonNull("guardianHoldMaxSeconds") ? json.get("guardianHoldMaxSeconds").asLong() : null,
-                json.path("operatorAddress").asText(null), json.path("approverAddress").asText(null));
+                json.path("operatorAddress").asText(null), json.path("approverAddress").asText(null), json.path("coSignerAddress").asText(null));
     }
 
     /** What currently blocks a milestone's releases on-chain: open guardian holds and open donor disputes. */
@@ -140,6 +140,12 @@ public class AvalancheGatewayClient {
     }
 
     /** When a queued release may execute on-chain, in epoch seconds, or null when the chain has no queued release for it. Throws when unreachable. */
+    /** Epoch seconds of the independent co-signer's consent to this request, or null while it has not consented. */
+    public Long coSignedAt(String campaignBytes32, String requestBytes32) {
+        JsonNode json = getJson(BASE + "/campaigns/" + campaignBytes32 + "/reservations/" + requestBytes32);
+        return json.hasNonNull("coSignedAt") ? json.get("coSignedAt").asLong() : null;
+    }
+
     public Long releaseAt(String campaignBytes32, String requestBytes32) {
         JsonNode json = getJson(BASE + "/campaigns/" + campaignBytes32 + "/reservations/" + requestBytes32);
         long releaseAt = json.path("releaseAt").asLong(0);

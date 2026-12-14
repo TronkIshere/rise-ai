@@ -624,6 +624,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "coSignerAddress" : {
+            "type" : "string"
+          },
           "contractVersion" : {
             "type" : "string"
           },
@@ -758,6 +761,10 @@
       "Disbursement" : {
         "properties" : {
           "chainStatus" : {
+            "type" : "string"
+          },
+          "coSignedAt" : {
+            "format" : "date-time",
             "type" : "string"
           },
           "disbursementId" : {

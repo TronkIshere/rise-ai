@@ -139,6 +139,9 @@ public class ChainActivityServiceImpl implements ChainActivityService {
         if (from.equals(lower(deployment.guardian()))) {
             return "GUARDIAN";
         }
+        if (from.equals(lower(deployment.coSigner()))) {
+            return "CO_SIGNER";
+        }
         return from.equals(beneficiary) ? "BENEFICIARY" : "OTHER";
     }
 
