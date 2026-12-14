@@ -60,6 +60,17 @@ forge script script/Deploy.s.sol --rpc-url $RPC --ledger --sender <địa chỉ 
 
 Không có Foundry cài sẵn thì chạy trong image đã ghim (`ghcr.io/foundry-rs/foundry:v1.8.7`) qua `scripts/forge.sh`, mount thêm thư mục keystore chỉ-đọc. Sau khi deploy, chạy lại mục 1 để xác nhận, rồi cập nhật bảng địa chỉ ở mục 1 và trong `rise-ai-avalanche/README.md`.
 
+### Xác nhận dự trữ hằng tuần (guardian)
+
+Guardian ký `attestReserves` ít nhất 7 ngày một lần; quá hạn, `GET /api/v1/transparency/reserves` trả `stale: true`. Script dưới đây không ký gì: nó đọc escrow, tính SHA-256 của file sao kê và in lệnh để guardian tự ký bằng keystore hoặc trên Snowtrace bằng MetaMask. Kỳ (`period`) dạng `YYYYMMDD`, phải lớn hơn kỳ trước.
+
+```bash
+cd rise-ai-avalanche/contracts
+bash scripts/forge.sh "sh scripts/guardian-attest.sh <số dư ngân hàng, VND> <file sao kê>"
+```
+
+Ai có file sao kê đã công bố đều tự kiểm được bằng `sha256sum`. Trong môi trường mô phỏng, "sao kê" là một tệp mô tả số dư mô phỏng; ghi rõ như vậy khi công bố.
+
 ## 4. Verify mã nguồn trên Snowtrace (không cần khóa)
 
 ```bash
