@@ -4,9 +4,17 @@ Tệp này dành cho chủ dự án (người giữ khóa) và ban giám khảo 
 
 ## 1. Trạng thái hiện tại (đọc on-chain, không cần khóa)
 
-Bản triển khai đang dùng: contract version 2, ngày 2026-11-14, manifest [`rise-ai-avalanche/contracts/deployments/AVALANCHE_FUJI.json`](../rise-ai-avalanche/contracts/deployments/AVALANCHE_FUJI.json).
+Bản triển khai đang dùng: contract version 3 (thêm tranh chấp của người quyên góp), ngày 2026-12-14, khối 62.602.400, manifest [`rise-ai-avalanche/contracts/deployments/AVALANCHE_FUJI.json`](../rise-ai-avalanche/contracts/deployments/AVALANCHE_FUJI.json).
 
 | Contract | Địa chỉ | Tx triển khai |
+|---|---|---|
+| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
+| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
+| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
+
+Bản version 2 (2026-11-14) vẫn còn trên chain và giữ nguyên lịch sử các lượt chạy trước; manifest của nó ở `deployments/AVALANCHE_FUJI.v2.json`:
+
+| Contract (v2) | Địa chỉ | Tx triển khai |
 |---|---|---|
 | CampaignEscrow | [`0x183600b4392E2344df90e8d24b9e925832E32031`](https://testnet.snowtrace.io/address/0x183600b4392E2344df90e8d24b9e925832E32031) | [`0xa5288dea…f65e`](https://testnet.snowtrace.io/tx/0xa5288dea5448e2c2527ed15cebbcb2ec282bf66a661c2190dc5a2f3b2cc8f65e) |
 | RiseVND (rVND) | [`0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A`](https://testnet.snowtrace.io/address/0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A) | [`0x17e33407…ba28`](https://testnet.snowtrace.io/tx/0x17e334079616683c7c0cb24095fa6461573458bd119a15458097aac3c369ba28) |
@@ -76,9 +84,9 @@ Mục tiêu: một luồng chính đầy đủ, lấy tx hash cho báo cáo. Ví
 
    ```bash
    # id trên chain = 0x + 32 số 0 + UUID bỏ dấu gạch; lấy chainCampaignId từ GET /api/v1/transparency/campaigns/{id}
-   cast send 0x183600b4392E2344df90e8d24b9e925832E32031 "placeHold(bytes32,bytes32,bytes32,bytes32)" \
+   cast send 0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF "placeHold(bytes32,bytes32,bytes32,bytes32)" \
      <chainCampaignId> <milestoneId bytes32> <holdId: bytes32 bất kỳ do guardian tự chọn> <hash lý do> --account <keystore guardian> --rpc-url $RPC
-   cast send 0x183600b4392E2344df90e8d24b9e925832E32031 "liftHold(bytes32,bytes32)" <chainCampaignId> <holdId> \
+   cast send 0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF "liftHold(bytes32,bytes32)" <chainCampaignId> <holdId> \
      --account <keystore guardian> --rpc-url $RPC
    ```
 

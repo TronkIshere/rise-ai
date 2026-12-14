@@ -26,7 +26,15 @@ Luồng chính: người quyên góp đóng góp → Admin xác nhận → ngư�
 | Chỉ chạy đúng mạng | Từ chối chain 1, 43114 và URL chứa "mainnet" ở gateway ([`EnvironmentGuard.java` dòng 14](rise-ai-avalanche/src/main/java/com/riseai/avalanche/env/EnvironmentGuard.java#L14)) và ở script deploy ([`Deploy.s.sol` dòng 34](rise-ai-avalanche/contracts/script/Deploy.s.sol#L34)); manifest phải khớp chain id và chỉ nhận rVND 2 chữ số thập phân, từ chối USDC ([`ManifestVerifier.java` dòng 30](rise-ai-avalanche/src/main/java/com/riseai/avalanche/contract/ManifestVerifier.java#L30)) |
 | Testnet Fuji | Chạy end-to-end, tranh chấp, guardian và neo Merkle trên mạng thật |
 
-**Triển khai trên Fuji (contract version 2, 2026-11-14), cả ba đã verify mã nguồn:**
+**Triển khai trên Fuji, contract version 3 (2026-12-14), cả ba đã verify mã nguồn.** Version 3 thêm quyền tranh chấp on-chain của người quyên góp mà nền tảng không đóng được ([`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#donor-disputes-contract-version-3)):
+
+| Contract | Địa chỉ | Tx triển khai |
+|---|---|---|
+| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
+| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
+| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
+
+**Bản trước, contract version 2 (2026-11-14)**, nơi chạy các lượt demo bên dưới:
 
 | Contract | Địa chỉ | Tx triển khai |
 |---|---|---|

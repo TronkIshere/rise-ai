@@ -122,6 +122,18 @@ The guardian and the beneficiary act from their own wallets, for example MetaMas
 
 3. Start the backend with `RISE_ESCROW_ENGINE=avalanche`, `RISE_AVALANCHE_INTERNAL_API_KEY` (same key), `RISE_AVALANCHE_BENEFICIARY_ADDRESS` and `RISE_AVALANCHE_RELEASE_DELAY` (for example `PT2M` for a demo, `PT24H` otherwise).
 
+### Fuji deployment, contract version 3 (2026-12-14)
+
+Deployed by the owner from the deployer keystore at block 62,602,400, same operator, approver and guardian as version 2. All three contracts are source-verified on Snowtrace (Routescan). Manifest: `contracts/deployments/AVALANCHE_FUJI.json`; version 2's manifest is kept as `AVALANCHE_FUJI.v2.json`.
+
+| Contract | Address | Deploy tx |
+|---|---|---|
+| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
+| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
+| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
+
+Read back from the chain (`scripts/verify-fuji.sh`, 14/14 PASS on 2026-12-14): bytecode at all three, the escrow pins the deployed rVND, operator, approver, guardian and anchorer hold their roles, the platform admin does not hold `GUARDIAN_ROLE`, which is its own admin. `DONOR_DISPUTE_MAX` is 604,800 seconds (7 days), `GUARDIAN_HOLD_MAX` 1,209,600 (14 days). Nothing has run on version 3 yet: `totalHeld` 0, no anchors.
+
 ### Fuji deployment, contract version 2 (2026-11-14)
 
 Deployed from the deployer keystore with `GUARDIAN=0x02d577F92f332Ce258F42E561e1BBF28196b6240`; all three contracts are source-verified on Snowtrace (Routescan).
