@@ -50,18 +50,22 @@ contract Deploy is Script {
         address approver = vm.envAddress("APPROVER");
         if (operator == approver) revert RolesMustDiffer();
         address guardian = vm.envAddress("GUARDIAN");
+        address coSigner = vm.envAddress("CO_SIGNER");
         uint64 minReleaseDelay = uint64(vm.envUint("MIN_RELEASE_DELAY"));
         address anchorer = vm.envOr("ANCHORER", operator);
         address pauser = vm.envOr("PAUSER", address(0));
         uint256 supply = vm.envOr("TREASURY_SUPPLY", DEFAULT_SUPPLY);
         uint256 startBlock = block.number;
         if (guardian == operator || guardian == approver || guardian == anchorer || guardian == pauser) revert GuardianMustBeIndependent();
+        if (coSigner == operator || coSigner == approver || coSigner == anchorer || coSigner == pauser || coSigner == guardian) {
+            revert GuardianMustBeIndependent();
+        }
 
         vm.startBroadcast();
         (, address broadcaster,) = vm.readCallers();
-        if (guardian == broadcaster) revert GuardianMustBeIndependent();
+        if (guardian == broadcaster || coSigner == broadcaster) revert GuardianMustBeIndependent();
         d.token = new RiseVND(broadcaster);
-        d.escrow = new CampaignEscrow(broadcaster, d.token, broadcaster, minReleaseDelay, guardian);
+        d.escrow = new CampaignEscrow(broadcaster, d.token, broadcaster, minReleaseDelay, guardian, coSigner);
         d.anchor = new RiseAnchor(broadcaster);
         d.escrow.grantRole(d.escrow.OPERATOR_ROLE(), operator);
         d.escrow.grantRole(d.escrow.APPROVER_ROLE(), approver);
@@ -73,7 +77,7 @@ contract Deploy is Script {
         d.token.approve(address(d.escrow), type(uint256).max);
         vm.stopBroadcast();
 
-        _writeManifest(environment, d, broadcaster, operator, approver, anchorer, guardian, minReleaseDelay, startBlock);
+        _writeManifest(environment, d, broadcaster, operator, approver, anchorer, guardian, coSigner, minReleaseDelay, startBlock);
     }
 
     function _writeManifest(
@@ -84,6 +88,7 @@ contract Deploy is Script {
         address approver,
         address anchorer,
         address guardian,
+        address coSigner,
         uint64 minReleaseDelay,
         uint256 startBlock
     ) private {
@@ -101,8 +106,9 @@ contract Deploy is Script {
         vm.serializeAddress(key, "approver", approver);
         vm.serializeAddress(key, "anchorer", anchorer);
         vm.serializeAddress(key, "guardian", guardian);
+        vm.serializeAddress(key, "coSigner", coSigner);
         vm.serializeUint(key, "minReleaseDelay", minReleaseDelay);
-        vm.serializeString(key, "contractVersion", "3");
+        vm.serializeString(key, "contractVersion", "4");
         string memory json = vm.serializeUint(key, "startBlock", startBlock);
         vm.writeJson(json, string.concat("./deployments/", environment, ".json"));
     }

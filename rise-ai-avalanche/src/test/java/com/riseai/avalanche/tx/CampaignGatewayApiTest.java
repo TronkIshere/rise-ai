@@ -207,6 +207,7 @@ class CampaignGatewayApiTest {
         acceptEvidence(campaign, milestone);
         java.math.BigInteger balanceBefore = beneficiaryBalance();
 
+        assertOk(coSign(campaign, request));
         assertOk(run(campaign, "queue-release", "\"requestId\":\"" + request + "\""));
         assertEquals("QUEUED", get("/campaigns/" + campaign + "/reservations/" + request).get("status"));
 
@@ -230,6 +231,7 @@ class CampaignGatewayApiTest {
     void anOpenDisputeStopsTheReleaseEvenAfterTheWindow() throws Exception {
         String[] r = reserved();
         acceptEvidence(r[0], r[1]);
+        assertOk(coSign(r[0], r[2]));
         assertOk(run(r[0], "queue-release", "\"requestId\":\"" + r[2] + "\""));
         String dispute = fresh();
         assertOk(run(r[0], "open-dispute", "\"milestoneId\":\"" + r[1] + "\",\"disputeId\":\"" + dispute + "\""));
@@ -243,7 +245,15 @@ class CampaignGatewayApiTest {
     }
 
     private String asGuardian(String data) throws InterruptedException {
-        String hash = ContractFixtures.sendFrom(LocalStack.anvilUrl(), ContractFixtures.GUARDIAN, STACK.escrow(), data);
+        return sendAs(ContractFixtures.GUARDIAN, data);
+    }
+
+    private String coSign(String campaign, String request) throws InterruptedException {
+        return sendAs(ContractFixtures.CO_SIGNER, FunctionEncoder.encode(new Function("coSignRelease", List.of(b32(campaign), b32(request)), List.of())));
+    }
+
+    private String sendAs(String from, String data) throws InterruptedException {
+        String hash = ContractFixtures.sendFrom(LocalStack.anvilUrl(), from, STACK.escrow(), data);
         for (int i = 0; i < 100; i++) {
             Map<String, Object> status = get("/transactions/by-hash/" + hash);
             String state = (String) status.get("state");
@@ -263,6 +273,7 @@ class CampaignGatewayApiTest {
     void aGuardianHoldStopsTheReleaseUntilTheGuardianLiftsIt() throws Exception {
         String[] r = reserved();
         acceptEvidence(r[0], r[1]);
+        assertOk(coSign(r[0], r[2]));
         assertOk(run(r[0], "queue-release", "\"requestId\":\"" + r[2] + "\""));
         String hold = fresh();
         String placed = asGuardian(FunctionEncoder.encode(new Function("placeHold", List.of(b32(r[0]), b32(r[1]), b32(hold), b32(fresh())), List.of())));
@@ -303,6 +314,7 @@ class CampaignGatewayApiTest {
         assertOk(run(campaign, "contribution", "\"donationId\":\"" + donation + "\",\"amount\":\"80000\",\"disputeRoot\":\"" + root + "\""));
         assertOk(run(campaign, "reserve", "\"milestoneId\":\"" + milestone + "\",\"requestId\":\"" + request + "\",\"amount\":\"30000\""));
         acceptEvidence(campaign, milestone);
+        assertOk(coSign(campaign, request));
 
         String dispute = "\"donationId\":\"" + donation + "\",\"milestoneId\":\"" + milestone + "\",\"leaves\":[\"" + leaf + "\"],\"milestoneSecret\":\"";
         assertEquals("REVERTED", run(campaign, "donor-dispute", dispute + fresh() + "\""), "a guessed secret is refused");
@@ -324,6 +336,7 @@ class CampaignGatewayApiTest {
         String bankReference = fresh();
         assertEquals("REVERTED", run(r[0], "record-payout", "\"requestId\":\"" + r[2] + "\",\"bankReferenceHash\":\"" + bankReference + "\""),
                 "nothing was released yet");
+        assertOk(coSign(r[0], r[2]));
         assertOk(run(r[0], "queue-release", "\"requestId\":\"" + r[2] + "\""));
         passObjectionWindow();
         assertOk(run(r[0], "execute-release", "\"requestId\":\"" + r[2] + "\""));
@@ -355,6 +368,20 @@ class CampaignGatewayApiTest {
         assertEquals(bank.toString(), after.get("bankBalance"));
         assertEquals("1", after.get("gap"), "the bank held one base unit less than the escrow");
         assertEquals(statement, after.get("statementHash"));
+    }
+
+    @Test
+    void aReleaseWaitsForTheIndependentCoSigner() throws Exception {
+        String[] r = reserved();
+        acceptEvidence(r[0], r[1]);
+        assertEquals("REVERTED", run(r[0], "queue-release", "\"requestId\":\"" + r[2] + "\""), "no co-sign yet");
+        assertEquals(null, get("/campaigns/" + r[0] + "/reservations/" + r[2]).get("coSignedAt"));
+        assertOk(coSign(r[0], r[2]));
+        Map<String, Object> reservation = get("/campaigns/" + r[0] + "/reservations/" + r[2]);
+        assertEquals(ContractFixtures.CO_SIGNER, reservation.get("coSigner"));
+        assertEquals(true, ((Number) reservation.get("coSignedAt")).longValue() > 0);
+        assertOk(run(r[0], "queue-release", "\"requestId\":\"" + r[2] + "\""));
+        assertEquals(ContractFixtures.CO_SIGNER, get("/config").get("coSignerAddress"));
     }
 
     @Test

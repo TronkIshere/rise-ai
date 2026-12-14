@@ -31,8 +31,12 @@ contract CampaignEscrowHandler is Test {
     /// Donor disputes closed before expiry by someone other than the guardian. Must stay zero.
     uint256 public earlyClosesByNonGuardian;
     mapping(bytes32 donationId => bytes32 campaignId) public donationCampaign;
+    /// Releases that executed without the co-signer's consent. Must stay zero.
+    uint256 public releasesWithoutCoSign;
+    address public coSigner;
 
-    constructor(CampaignEscrow e, address operator_, address approver_, address beneficiary_, address guardian_) {
+    constructor(CampaignEscrow e, address operator_, address approver_, address beneficiary_, address guardian_, address coSigner_) {
+        coSigner = coSigner_;
         escrow = e;
         operator = operator_;
         approver = approver_;
@@ -111,6 +115,12 @@ contract CampaignEscrowHandler is Test {
         escrow.cancelReservation(campaignId(c), requests[r % requests.length]);
     }
 
+    function coSign(uint256 c, uint256 r) external {
+        if (requests.length == 0) return;
+        vm.prank(coSigner);
+        escrow.coSignRelease(campaignId(c), requests[r % requests.length]);
+    }
+
     function queue(uint256 c, uint256 r) external {
         if (requests.length == 0) return;
         vm.prank(approver);
@@ -124,6 +134,7 @@ contract CampaignEscrowHandler is Test {
         bool held = milestone != bytes32(0) && escrow.openHoldCount(campaignId(c), milestone) != 0;
         bool disputed = milestone != bytes32(0) && escrow.openDonorDisputeCount(campaignId(c), milestone) != 0;
         escrow.executeRelease(campaignId(c), request);
+        if (escrow.getCoSign(campaignId(c), request).coSignedAt == 0) releasesWithoutCoSign++;
         if (held) releasesDuringHold++;
         if (disputed) releasesDuringDonorDispute++;
     }
@@ -211,17 +222,18 @@ contract CampaignEscrowInvariantTest is StdInvariant, Test {
     address internal approver = makeAddr("approver");
     address internal beneficiary = makeAddr("beneficiary");
     address internal guardian = makeAddr("guardian");
+    address internal coSigner = makeAddr("coSigner");
 
     function setUp() public {
         token = new RiseVND(address(this));
-        escrow = new CampaignEscrow(address(this), token, treasury, 1 hours, guardian);
+        escrow = new CampaignEscrow(address(this), token, treasury, 1 hours, guardian, coSigner);
         escrow.grantRole(escrow.OPERATOR_ROLE(), operator);
         escrow.grantRole(escrow.APPROVER_ROLE(), approver);
         token.mint(treasury, SUPPLY);
         vm.prank(treasury);
         token.approve(address(escrow), type(uint256).max);
 
-        handler = new CampaignEscrowHandler(escrow, operator, approver, beneficiary, guardian);
+        handler = new CampaignEscrowHandler(escrow, operator, approver, beneficiary, guardian, coSigner);
 
         bytes32[] memory ids = new bytes32[](COUNT);
         uint256[] memory planned = new uint256[](COUNT);
@@ -284,6 +296,10 @@ contract CampaignEscrowInvariantTest is StdInvariant, Test {
 
     function invariant_onlyTheGuardianClosesADonorDisputeBeforeItExpires() public view {
         assertEq(handler.earlyClosesByNonGuardian(), 0);
+    }
+
+    function invariant_noReleaseExecutesWithoutTheCoSignersConsent() public view {
+        assertEq(handler.releasesWithoutCoSign(), 0);
     }
 
     function invariant_theGuardianNeverHoldsFundsOrAPlatformRole() public view {

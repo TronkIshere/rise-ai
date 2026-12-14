@@ -101,6 +101,9 @@ public class ChainCommandRelay {
         if (ChainActions.EXECUTE_RELEASE.equals(command.getAction()) && !releaseStillWanted(command)) {
             return;
         }
+        if (ChainActions.QUEUE_RELEASE.equals(command.getAction()) && !readyToQueue(command)) {
+            return;
+        }
         Result result = gateway.execute(ChainValues.bytes32(command.getCampaignId()), command.getAction(), command.getPayload(), command.operationKey());
         switch (result.outcome()) {
             case ACCEPTED -> update(command.getId(), c -> {
@@ -179,6 +182,24 @@ public class ChainCommandRelay {
             alertNotifier.alert("CHAIN_COMMAND_FAILED", Map.of("commandId", current.getId().toString(), "action", current.getAction(),
                     "campaignId", current.getCampaignId().toString(), "error", String.valueOf(current.getLastError())));
         });
+    }
+
+    /**
+     * The gateway sends whatever it is given, and a revert still costs gas, so a queue-release waits, without a transaction, until
+     * the co-signer has consented and nothing blocks the milestone.
+     */
+    private boolean readyToQueue(ChainCommand command) {
+        String campaign = ChainValues.bytes32(command.getCampaignId());
+        Long coSignedAt = gateway.coSignedAt(campaign, ChainValues.bytes32(command.getReferenceId()));
+        if (coSignedAt == null) {
+            retryLater(command.getId(), "Waiting for the co-signer");
+            return false;
+        }
+        if (blockedOnChain(command)) {
+            retryLater(command.getId(), "Waiting for an open guardian hold or donor dispute");
+            return false;
+        }
+        return true;
     }
 
     private boolean blockedOnChain(ChainCommand command) {

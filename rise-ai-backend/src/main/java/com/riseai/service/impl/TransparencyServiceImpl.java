@@ -102,11 +102,11 @@ public class TransparencyServiceImpl implements TransparencyService {
         DeploymentInfo info = deployments.get();
         if (info == null) {
             return new ChainConfigResponse(true, false, null, null, null, null, null, null, null, null, properties.beneficiaryAddress(),
-                    properties.explorerTxUrl(), addressUrl, null, null);
+                    properties.explorerTxUrl(), addressUrl, null, null, null);
         }
         return new ChainConfigResponse(true, true, info.environment(), info.chainId(), info.escrow(), info.token(), info.tokenKind(), info.anchor(),
                 info.contractVersion(), info.paused(), properties.beneficiaryAddress(), properties.explorerTxUrl(), addressUrl, info.guardian(),
-                info.guardianHoldMaxSeconds());
+                info.guardianHoldMaxSeconds(), info.coSigner());
     }
 
     @Transactional(readOnly = true)
@@ -151,13 +151,18 @@ public class TransparencyServiceImpl implements TransparencyService {
                     }
                 }
             }
+            Instant coSignedAt = Set.of("QUEUING", "RESERVED_ON_CHAIN", "IN_OBJECTION_WINDOW", "BLOCKED_BY_DISPUTE", "HELD_BY_GUARDIAN",
+                    "RELEASED_ON_CHAIN").contains(chainStatus) ? coSignedAt(campaignId, request.getId()) : null;
+            if ("QUEUING".equals(chainStatus) && coSignedAt == null) {
+                chainStatus = "AWAITING_CO_SIGN";
+            }
             Instant releaseAt = Set.of("IN_OBJECTION_WINDOW", "BLOCKED_BY_DISPUTE", "HELD_BY_GUARDIAN").contains(chainStatus)
                     ? releaseAt(campaignId, request.getId()) : null;
             String payoutTx = confirmedHash(flow.get(ChainActions.RECORD_PAYOUT));
             Instant receiptConfirmedAt = payoutTx == null ? null : receiptConfirmedAt(campaignId, request.getId());
             result.add(new CampaignChainResponse.Disbursement(request.getId(), request.getRequestCode(), request.getRequestStatus(), chainStatus, releaseAt,
                     confirmedHash(flow.get(ChainActions.RESERVE)), confirmedHash(flow.get(ChainActions.QUEUE_RELEASE)),
-                    confirmedHash(flow.get(ChainActions.EXECUTE_RELEASE)), holds, payoutTx, receiptConfirmedAt));
+                    confirmedHash(flow.get(ChainActions.EXECUTE_RELEASE)), holds, payoutTx, receiptConfirmedAt, coSignedAt));
         }
         return new CampaignChainResponse(true, campaignId, ChainValues.bytes32(campaignId), openStatus, properties.explorerTxUrl(), result, transactions);
     }
@@ -227,6 +232,15 @@ public class TransparencyServiceImpl implements TransparencyService {
     /** rVND has the ledger's two decimals, so base units are hundredths of a VND. */
     private static BigDecimal vnd(String baseUnits) {
         return baseUnits == null ? null : new BigDecimal(baseUnits).movePointLeft(2);
+    }
+
+    private Instant coSignedAt(UUID campaignId, UUID requestId) {
+        try {
+            Long at = gateway.coSignedAt(ChainValues.bytes32(campaignId), ChainValues.bytes32(requestId));
+            return at == null ? null : Instant.ofEpochSecond(at);
+        } catch (RuntimeException ex) {
+            return null;
+        }
     }
 
     private AvalancheGatewayClient.MilestoneBlocks milestoneBlocks(UUID campaignId, UUID milestoneId) {

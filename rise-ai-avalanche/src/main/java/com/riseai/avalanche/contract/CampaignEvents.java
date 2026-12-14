@@ -32,7 +32,8 @@ public final class CampaignEvents {
             "ReceiptConfirmed(bytes32,bytes32,address)",
             "DisputeRootRecorded(bytes32,bytes32,bytes32)",
             "DonorDisputeOpened(bytes32,bytes32,bytes32,bytes32,uint64)",
-            "DonorDisputeClosed(bytes32,bytes32,bytes32,address,bool)");
+            "DonorDisputeClosed(bytes32,bytes32,bytes32,address,bool)",
+            "ReleaseCoSigned(bytes32,bytes32,bytes32,address)");
 
     private CampaignEvents() {
     }

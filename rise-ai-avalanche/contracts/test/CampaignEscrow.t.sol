@@ -41,11 +41,12 @@ abstract contract CampaignEscrowBase is Test {
     address internal beneficiary = makeAddr("beneficiary");
     address internal stranger = makeAddr("stranger");
     address internal guardian = makeAddr("guardian");
+    address internal coSigner = makeAddr("coSigner");
 
     function setUp() public virtual {
         vm.warp(T0);
         token = new RiseVND(admin);
-        escrow = new CampaignEscrow(admin, token, treasury, MIN_DELAY, guardian);
+        escrow = new CampaignEscrow(admin, token, treasury, MIN_DELAY, guardian, coSigner);
         vm.startPrank(admin);
         escrow.grantRole(OPERATOR_ROLE, operator);
         escrow.grantRole(APPROVER_ROLE, approver);
@@ -88,6 +89,11 @@ abstract contract CampaignEscrowBase is Test {
         vm.stopPrank();
     }
 
+    function _coSign() internal {
+        vm.prank(coSigner);
+        escrow.coSignRelease(CAMPAIGN, REQUEST);
+    }
+
     function _queue() internal {
         vm.prank(approver);
         escrow.queueRelease(CAMPAIGN, REQUEST);
@@ -98,6 +104,7 @@ abstract contract CampaignEscrowBase is Test {
         _donate();
         _reserve();
         _acceptEvidence();
+        _coSign();
     }
 
     function _unauthorized(address who, bytes32 role) internal pure returns (bytes memory) {
@@ -362,6 +369,7 @@ contract ReleaseTest is CampaignEscrowBase {
         _open();
         _donate();
         _reserve();
+        _coSign();
         vm.prank(approver);
         vm.expectRevert(CampaignEscrow.MissingAcceptedEvidence.selector);
         escrow.queueRelease(CAMPAIGN, REQUEST);
@@ -371,6 +379,7 @@ contract ReleaseTest is CampaignEscrowBase {
         _open();
         _donate();
         _reserve();
+        _coSign();
         vm.startPrank(operator);
         escrow.anchorEvidence(CAMPAIGN, M1, EVIDENCE, FILE_HASH);
         escrow.decideEvidence(CAMPAIGN, EVIDENCE, false);
@@ -710,6 +719,6 @@ contract ConstructorTest is Test {
     function test_constructor_rejectsDelayFloorAboveMaximum() public {
         RiseVND token = new RiseVND(address(this));
         vm.expectRevert(CampaignEscrow.BadTerms.selector);
-        new CampaignEscrow(address(this), token, address(0xBEEF), 31 days, address(0x6A4D));
+        new CampaignEscrow(address(this), token, address(0xBEEF), 31 days, address(0x6A4D), address(0xC051));
     }
 }

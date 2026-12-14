@@ -34,7 +34,7 @@ class ReadOnlyGatewayHttpTest {
   mvc.perform(post("/api/v1/avalanche/probe").header("X-Internal-Api-Key","unit-key")).andExpect(status().isOk());assertThat(probe.calls).hasValue(1);
  }
  @Test void signerlessConfigUsesOnlyVerifiedManifestIdentitiesAndRetainsReadEndpoint()throws Exception{
-  var manifest=new DeploymentManifest(2,"AVALANCHE_FUJI",43113,"0x"+"11".repeat(20),"0x"+"22".repeat(20),"RISE_VND","0x"+"33".repeat(20),"0x"+"44".repeat(20),"0x"+"44".repeat(20),"0x"+"55".repeat(20),"0x"+"66".repeat(20),"0x"+"77".repeat(20),60,"2",61053011);
+  var manifest=new DeploymentManifest(2,"AVALANCHE_FUJI",43113,"0x"+"11".repeat(20),"0x"+"22".repeat(20),"RISE_VND","0x"+"33".repeat(20),"0x"+"44".repeat(20),"0x"+"44".repeat(20),"0x"+"55".repeat(20),"0x"+"66".repeat(20),"0x"+"77".repeat(20),"0x"+"88".repeat(20),60,"4",61053011);
   var service=mock(CampaignCommandService.class);when(service.deployment()).thenReturn(new VerifiedDeployment(manifest));when(service.environment()).thenReturn(new ValidatedEnvironment(AvalancheEnvironment.AVALANCHE_FUJI,43113,"avalanchego","api.avax-test.network"));when(service.reader()).thenReturn(mock(CampaignReader.class));
   var props=new AvalancheProperties(AvalancheEnvironment.AVALANCHE_FUJI,null,null,null,"unit-key",true);
   var mvc=MockMvcBuilders.standaloneSetup(new AvalancheController(service)).addFilters(new InternalApiKeyFilter(props,new ObjectMapper().findAndRegisterModules())).build();
