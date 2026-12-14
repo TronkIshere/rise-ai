@@ -58,23 +58,17 @@ cd rise-ai-avalanche/contracts && bash scripts/forge.sh "sh scripts/verify-fuji.
 
 ## Luồng chạy và những gì được ghi lên chain
 
-```
-1. Người quyên góp gửi đóng góp (PENDING)
-2. Admin xác nhận                          → recordContribution
-3. Người tạo nộp minh chứng kèm SHA-256     → anchorEvidence (hash tệp do người tạo khai)
-4. Người tạo gửi đề nghị giải ngân          → reserve (giữ chỗ tiền, không vượt ngân sách cột mốc)
-5. Admin chấp thuận minh chứng              → decideEvidence;  Admin phê duyệt đề nghị
-6. Admin ra lệnh giải ngân                  → queueRelease (mở cửa sổ phản đối)
-      trong cửa sổ: người quyên góp mở tranh chấp → contract chặn (MilestoneDisputed)
-                    guardian đặt lệnh giữ          → contract chặn (MilestoneHeld)
-7. Hết cửa sổ, không bị chặn                → executeRelease → rVND tới người thụ hưởng
-                                            → recordPayout;  người thụ hưởng tự ký confirmReceipt
-Song song, không ảnh hưởng tiền:
-   mỗi hành động → outbox → dịch vụ giám sát → phát hiện (finding) → Admin xem xét
-   định kỳ: gốc Merkle của sổ cái, nhật ký kiểm toán và lịch sử phát hiện → RiseAnchor.anchor
-```
+![Luồng đóng góp đến giải ngân, contract version 4](docs/architecture/release-flow.png)
 
-Admin là người duyệt minh chứng và giải ngân. Người quyên góp không bỏ phiếu duyệt cột mốc; quyền của họ là chặn: mở tranh chấp trong cửa sổ phản đối thì contract không cho giải ngân. AI không ký giao dịch, không duyệt và không chặn tiền.
+Sơ đồ gốc (sửa bằng draw.io): [`docs/architecture/release-flow.drawio`](docs/architecture/release-flow.drawio). Màu cho biết ai ký giao dịch: xanh dương là ví nền tảng qua gateway, xanh lá là bên độc lập tự ký bằng MetaMask, cam là người quyên góp, xám là bước chỉ nằm ngoài chain.
+
+- **Bước 1–5, ghi nhận và chuẩn bị:** đóng góp được Admin xác nhận mới lên chain (`recordContribution`, kèm `disputeRoot` để người quyên góp tranh chấp về sau). Minh chứng (`anchorEvidence`), đề nghị giải ngân (`reserve`, không vượt ngân sách cột mốc) và quyết định duyệt (`decideEvidence`) đều được ghi lại.
+- **Bước 6–7, hai chữ ký:** co-signer độc lập phải `coSignRelease` trước, approver mới `queueRelease` được. Contract từ chối nếu thiếu co-sign, có lệnh giữ hoặc có tranh chấp; backend kiểm tra trước nên không gửi giao dịch hỏng và tự thử lại sau.
+- **Bước 8, cửa sổ phản đối:** người quyên góp (bằng chứng Merkle, hết hạn sau 7 ngày, chỉ guardian đóng sớm), guardian (lệnh giữ tối đa 14 ngày) hoặc Admin đều chặn được. Nền tảng không tự gỡ được chặn của người quyên góp và guardian.
+- **Bước 9–11, giải ngân và xác nhận:** hết cửa sổ, `executeRelease` chuyển rVND tới người thụ hưởng cố định; nền tảng ghi mã tham chiếu chuyển khoản (`recordPayout`); người thụ hưởng tự ký `confirmReceipt`.
+- **Song song, không chạm tới tiền:** guardian báo cáo dự trữ (cũ sau 7 ngày), gốc Merkle của sổ cái, nhật ký kiểm toán và findings được neo lên `RiseAnchor`, giám sát AI chỉ tạo cảnh báo cho Admin, Data API đối chiếu mọi giao dịch của escrow.
+
+Admin là người duyệt minh chứng và giải ngân. Người quyên góp không bỏ phiếu duyệt cột mốc; quyền của họ là chặn. AI không ký giao dịch, không duyệt và không chặn tiền.
 
 | Dữ liệu ghi lên chain | Trong mã | Trên Fuji, contract version 2 (đọc on-chain 2026-11-21) |
 |---|---|---|
@@ -141,15 +135,18 @@ Số lần gọi lấy từ danh sách giao dịch của escrow và anchor v2 tr
 
 ## Kiến trúc
 
-```
- Trình duyệt (React) ──/api/v1──▶ rise-ai-backend ──outbox──▶ rise-ai-monitoring ──▶ phát hiện ──▶ Admin xem xét
-                                    │      │
-                                    │      └──chain_commands──▶ rise-ai-avalanche (gateway) ──JSON-RPC──▶ Avalanche C-Chain
-                                    │                                                         CampaignEscrow · RiseVND · RiseAnchor
-                                    └──────── Avalanche Data API (đối chiếu độc lập) ◀──────────────────────┘
-```
+![Kiến trúc phân hệ Rise AI](docs/architecture/system-architecture.png)
 
-Backend sở hữu mọi quyết định nghiệp vụ và sổ cái. Lệnh ghi chain đi qua bảng outbox `chain_commands`, nên lỗi mạng không làm mất giao dịch nghiệp vụ. Gateway giữ khóa ký, cấp nonce, theo dõi và thay thế giao dịch kẹt. Trình duyệt không bao giờ gọi gateway, RPC hay dịch vụ giám sát. Ba dịch vụ Java không chia sẻ mã hay cơ sở dữ liệu.
+Sơ đồ gốc (sửa bằng draw.io): [`docs/architecture/system-architecture.drawio`](docs/architecture/system-architecture.drawio).
+
+- **Trình duyệt** chỉ gọi `/api/v1` qua Nginx cùng origin; không bao giờ gọi gateway, RPC hay dịch vụ giám sát.
+- **Backend** sở hữu mọi quyết định nghiệp vụ và sổ cái append-only. Lệnh ghi chain đi qua bảng outbox `chain_commands`, nên lỗi mạng không làm mất giao dịch nghiệp vụ.
+- **Gateway** giữ khóa ký của nền tảng (operator, approver, relayer, anchorer), cấp nonce, theo dõi và thay giao dịch kẹt, quét event bằng `eth_getLogs`, và từ chối chạy nếu manifest sai chain hoặc thiếu co-signer.
+- **Giám sát** nhận sự kiện đã rút gọn qua outbox `outbox_events`, chạy luật tất định và trả về findings để Admin xem xét; Ollama cục bộ là tùy chọn.
+- **Bên độc lập** (guardian, co-signer, người thụ hưởng) tự giữ khóa và ký thẳng lên contract bằng MetaMask hoặc Snowtrace.
+- **Avalanche Data API** là nguồn thứ ba để đối chiếu: giao dịch nào của escrow mà hệ thống không ghi nhận đều bị gắn cờ.
+
+Ba dịch vụ Java không chia sẻ mã hay cơ sở dữ liệu.
 
 | Module | Vai trò | Công nghệ | Tài liệu |
 |---|---|---|---|

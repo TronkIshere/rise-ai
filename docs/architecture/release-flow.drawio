@@ -1,0 +1,103 @@
+<mxfile host="drawio" version="24.0.0">
+  <diagram id="flow" name="Luồng giải ngân">
+    <mxGraphModel dx="1400" dy="1400" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1400" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;b&gt;Rise AI: luồng đóng góp → giải ngân&lt;/b&gt; (CampaignEscrow version 4)" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="760" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="legend" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Ai ký giao dịch&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;color:#6c8ebf&quot;&gt;■&lt;/span&gt; Ví nền tảng qua gateway (operator, approver, relayer)&lt;br&gt;&lt;span style=&quot;color:#82b366&quot;&gt;■&lt;/span&gt; Bên độc lập tự ký (guardian, co-signer, người thụ hưởng)&lt;br&gt;&lt;span style=&quot;color:#d79b00&quot;&gt;■&lt;/span&gt; Hành động của người quyên góp&lt;br&gt;&lt;span style=&quot;color:#999999&quot;&gt;■&lt;/span&gt; Chỉ ngoài chain (backend, MySQL)&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=10;" vertex="1" parent="1">
+          <mxGeometry x="800" y="60" width="380" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n1" value="&lt;b&gt;1.&lt;/b&gt; Người quyên góp gửi đóng góp: PENDING, chưa lên chain" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="340" y="70" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="&lt;b&gt;2.&lt;/b&gt; Admin xác nhận → &lt;b&gt;recordContribution&lt;/b&gt;(…, disputeRoot)&lt;br&gt;&lt;i&gt;operator&lt;/i&gt; · disputeRoot cho phép người quyên góp tranh chấp về sau" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="150" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="&lt;b&gt;3.&lt;/b&gt; Người tạo nộp minh chứng kèm SHA-256 → &lt;b&gt;anchorEvidence&lt;/b&gt;&lt;br&gt;&lt;i&gt;operator&lt;/i&gt; · hash do người tạo khai, không phải xác minh độc lập" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="240" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="&lt;b&gt;4.&lt;/b&gt; Người tạo đề nghị giải ngân → &lt;b&gt;reserve&lt;/b&gt;&lt;br&gt;&lt;i&gt;operator&lt;/i&gt; · không vượt ngân sách cột mốc" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="330" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="&lt;b&gt;5.&lt;/b&gt; Admin chấp thuận minh chứng → &lt;b&gt;decideEvidence&lt;/b&gt;&lt;br&gt;&lt;i&gt;operator&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="420" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="&lt;b&gt;6.&lt;/b&gt; Co-signer đồng ý → &lt;b&gt;coSignRelease&lt;/b&gt;&lt;br&gt;&lt;i&gt;co-signer&lt;/i&gt; (MetaMask) · một lần cho mỗi đề nghị" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="510" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" value="&lt;b&gt;7.&lt;/b&gt; Admin ra lệnh &lt;b&gt;queueRelease&lt;/b&gt; (&lt;i&gt;approver&lt;/i&gt;)&lt;br&gt;Đã co-sign? Không lệnh giữ?&lt;br&gt;Không tranh chấp?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="600" width="400" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" value="Contract từ chối:&lt;br&gt;&lt;b&gt;NotCoSigned&lt;/b&gt; / &lt;b&gt;MilestoneHeld&lt;/b&gt; / &lt;b&gt;MilestoneDisputed&lt;/b&gt;&lt;br&gt;Backend kiểm tra trước, không tốn gas; trạng thái AWAITING_CO_SIGN hoặc BLOCKED_BY_DISPUTE, tự thử lại" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="800" y="620" width="380" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n7" value="&lt;b&gt;8.&lt;/b&gt; Cửa sổ phản đối công khai mở (chờ releaseDelay của chiến dịch)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="340" y="770" width="400" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="block" value="Trong cửa sổ, một trong các bên sau chặn được" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;fillColor=#fafafa;strokeColor=#999999;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="10" y="670" width="300" height="290" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;Người quyên góp tranh chấp&lt;/b&gt;: gửi bí mật + bằng chứng Merkle → &lt;b&gt;openDonorDispute&lt;/b&gt; (relayer nộp; ai cũng nộp được). Hết hạn sau 7 ngày; chỉ guardian đóng sớm." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="700" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;Guardian&lt;/b&gt; đặt lệnh giữ → &lt;b&gt;placeHold&lt;/b&gt;, tối đa 14 ngày; nền tảng không gỡ được." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="810" width="280" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;Admin&lt;/b&gt; mở tranh chấp → &lt;b&gt;openDispute&lt;/b&gt; (operator)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="20" y="890" width="280" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="d2" value="Hết cửa sổ và&lt;br&gt;không bị chặn?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="440" y="860" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="r2" value="Chờ: tranh chấp được đóng hoặc hết hạn,&lt;br&gt;lệnh giữ được gỡ hoặc hết 14 ngày" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="800" y="875" width="380" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n8" value="&lt;b&gt;9.&lt;/b&gt; &lt;b&gt;executeRelease&lt;/b&gt; → rVND tới người thụ hưởng cố định của chiến dịch&lt;br&gt;&lt;i&gt;relayer&lt;/i&gt; · hàm không cần quyền, ai cũng gọi được" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1000" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n9" value="&lt;b&gt;10.&lt;/b&gt; Nền tảng chuyển khoản ngân hàng → &lt;b&gt;recordPayout&lt;/b&gt;(hash mã tham chiếu)&lt;br&gt;&lt;i&gt;operator&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1090" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n10" value="&lt;b&gt;11.&lt;/b&gt; Người thụ hưởng xác nhận đã nhận → &lt;b&gt;confirmReceipt&lt;/b&gt;&lt;br&gt;&lt;i&gt;người thụ hưởng&lt;/i&gt; (MetaMask)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1180" width="400" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="par" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Chạy song song, không chạm tới tiền&lt;/b&gt;&lt;br&gt;• Guardian &lt;b&gt;attestReserves&lt;/b&gt;: số dư ngân hàng so với số escrow giữ; quá 7 ngày thì bị đánh dấu cũ&lt;br&gt;• ChainAnchorRelay neo gốc Merkle LEDGER / AUDIT / FINDINGS lên RiseAnchor (anchorer)&lt;br&gt;• Outbox → giám sát → findings → Admin xem xét (AI chỉ cảnh báo)&lt;br&gt;• Avalanche Data API đối chiếu mọi giao dịch của escrow, gắn cờ giao dịch không được ghi nhận&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="800" y="1000" width="380" height="140" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f4" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n4" target="n5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n5" target="n6"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n6" target="d1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f7" value="Không" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="r1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f8" value="thử lại" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="r1" target="d1">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="990" y="590" /><mxPoint x="640" y="590" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f9" value="Có" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d1" target="n7"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f10" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n7" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f14" value="Không" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="d2" target="r2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f15" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r2" target="n7">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="990" y="795" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f16" value="Có" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="d2" target="n8">
+          <mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="540" y="980" /></Array></mxGeometry>
+        </mxCell>
+        <mxCell id="f17" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n8" target="n9"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f18" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;" edge="1" parent="1" source="n9" target="n10"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="f11" value="chặn" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;dashed=1;strokeColor=#b85450;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="block" target="d2"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
