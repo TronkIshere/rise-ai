@@ -46,7 +46,8 @@ Script `script/Deploy.s.sol` từ chối mọi chain khác 31337/43113, nêu đ�
 cd rise-ai-avalanche/contracts && bash scripts/install-deps.sh
 export DEPLOY_ENVIRONMENT=AVALANCHE_FUJI MIN_RELEASE_DELAY=60 \
   OPERATOR=0x5F90Fbe1b75C99000d504e2Cb44D7dacE4ae8444 APPROVER=0xdFae3BB55D4aEF68b645964806Ab1dCc6366553F \
-  GUARDIAN=0x02d577F92f332Ce258F42E561e1BBF28196b6240
+  GUARDIAN=0x02d577F92f332Ce258F42E561e1BBF28196b6240 \
+  CO_SIGNER=<ví co-signer: khác mọi ví nền tảng và khác guardian>   # bắt buộc từ contract version 4
 RPC=https://api.avax-test.network/ext/bc/C/rpc
 
 # chạy thử, không gửi gì
@@ -59,6 +60,17 @@ forge script script/Deploy.s.sol --rpc-url $RPC --ledger --sender <địa chỉ 
 ```
 
 Không có Foundry cài sẵn thì chạy trong image đã ghim (`ghcr.io/foundry-rs/foundry:v1.8.7`) qua `scripts/forge.sh`, mount thêm thư mục keystore chỉ-đọc. Sau khi deploy, chạy lại mục 1 để xác nhận, rồi cập nhật bảng địa chỉ ở mục 1 và trong `rise-ai-avalanche/README.md`.
+
+### Đồng ký giải ngân (co-signer, contract version 4)
+
+Mỗi yêu cầu giải ngân cần co-signer đồng ý trước khi admin ra lệnh; trước đó trang minh bạch hiện `AWAITING_CO_SIGN` và backend không gửi giao dịch nào. Co-signer xem minh chứng rồi ký từ ví riêng:
+
+```bash
+# id trên chain = 0x + 32 số 0 + UUID bỏ dấu gạch (requestId là id của yêu cầu giải ngân)
+cast send <escrow> "coSignRelease(bytes32,bytes32)" <chainCampaignId> <requestId bytes32> --account <keystore co-signer> --rpc-url $RPC
+```
+
+Hoặc trên Snowtrace "Write Contract" với MetaMask, hàm `coSignRelease`.
 
 ### Xác nhận dự trữ hằng tuần (guardian)
 

@@ -18,6 +18,7 @@ What the contract enforces, even against the platform's own keys:
 | Value leaves only to the campaign's fixed beneficiary (release) or the treasury (refund) | `executeRelease`, refunds |
 | A milestone never releases more than its planned budget | `reserve` |
 | An **independent guardian** can hold a milestone's releases directly on-chain. The platform cannot lift the hold early (only the guardian can, or anyone after 14 days) and cannot revoke or appoint the guardian | `placeHold`, `liftHold`, `GUARDIAN_ROLE` |
+| Every release needs the consent of an **independent co-signer** (`coSignRelease`), given per request after it checks the evidence. The platform can neither appoint nor revoke the co-signer, and one account never holds two of platform, guardian and co-signer (contract version 4) | `coSignRelease`, `queueRelease`, `CO_SIGNER_ROLE` |
 | A **donor** can block a milestone's releases for 7 days with the dispute code on their receipt, without a wallet. Anyone may submit the proof, so the platform cannot suppress it, and the platform cannot close it: only the guardian can close it early (contract version 3) | `openDonorDispute`, `closeDonorDispute` |
 | The guardian attests the escrow bank balance; a balance below `totalHeld` is a public reserve gap | `attestReserves` |
 | After a release, the platform records the bank transfer reference, and only the beneficiary's own wallet can confirm receiving it | `recordPayout`, `confirmReceipt` |
@@ -32,6 +33,20 @@ What the chain does **not** guarantee:
 - **Key custody.** Fuji uses operator-held keystores (ADR-009). Production needs KMS/HSM and a multisig approver (ADR-005), plus an external contract review (`docs/decisions-pending.md`, P6).
 
 Independent checks anyone can run without trusting the platform: read the verified contract on Snowtrace, call its views (`getCampaign`, `openHoldCount`, `openDonorDisputeCount`, `getDisputeRoot`, `getReserveAttestation`, `getPayout`), and compare `GET /api/v1/transparency/activity`, which lists the escrow's transactions as the **Avalanche Data API** indexed them and flags any successful platform-signed transaction the backend never recorded.
+
+### Co-signer (contract version 4)
+
+The guardian **vetoes** (it can stop a release); the co-signer **consents** (without it nothing is released). Together, no single party moves funds: the platform proposes, the co-signer agrees, the objection window lets donors and the guardian object.
+
+- `coSignRelease(campaign, request)` is valid only on a reserved request, once. `queueRelease` reverts with `NotCoSigned()` before it.
+- The backend never sends a queue-release before the co-sign: it reads the reservation first and waits without a transaction, because a revert still costs gas. The public chain view shows `AWAITING_CO_SIGN`.
+- No deadline in the contract. A request the co-signer will not sign is cancelled with the existing `cancelReservation`, which returns the funds.
+- A lost co-signer key stops releases but never traps funds: refunds do not need the co-signer.
+- Hand-over without redeployment: the current co-signer calls `grantRole(CO_SIGNER_ROLE, successor)`, then `renounceRole(CO_SIGNER_ROLE, itself)`.
+
+### Who should hold the guardian and co-signer wallets
+
+Both roles mean something only if the platform team does not hold them. In this project's demo they are wallets created by the project owner, which proves the mechanism, not the independence. Suitable holders are parties with no stake in the campaigns: an auditor, a lawyer, a university department, a partner charity. Each needs a wallet with a little AVAX for gas and a statement of what they check before signing: the guardian the bank statement (weekly `attestReserves`) and anything suspicious (`placeHold`), the co-signer each request's evidence (`coSignRelease`). Neither role can move funds to itself or to anyone else.
 
 ### Donor disputes (contract version 3)
 
