@@ -16,13 +16,14 @@ Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** 
 | `docs/frontend/` | Pointer to the frontend docs |
 | `docker-compose.yml`, `docs/local-docker-stack.md` | Whole app on one machine (MySQL, monitoring, backend, frontend, local Avalanche chain and gateway); local testing only |
 | `docs/handoff-2026-11-21.md`, `qa/docker-e2e/` | Handoff (Vietnamese): what was done and verified on 2026-11-21, known issues, next steps; rerunnable Docker E2E harness (Playwright + read-only MySQL checks) |
+| `docs/research/` | Research proposals, not decided or implemented: reading invoices and receipts as evidence (`evidence-reading.md`, Vietnamese) |
 | `docs/fuji-guide.md` | Fuji testnet: live deployment, read-only check (`verify-fuji.sh`), redeploy with keystore or Ledger, source verification, smoke test, gas fee proposal (Vietnamese) |
 | `docs/local-environment.md`, `scripts/check-env.sh` | Required local tool versions (JDK 21, Node >= 22.12, Maven wrapper, Docker) and a read-only check |
 | `rise-ai-backend/` | Spring Boot 3.3.5 / Java 21 / Maven backend |
 | `rise-ai-monitoring/` | AI monitoring service (Spring Boot 3.5.15 / Java 21, `com.riseai.monitoring`, port 8081), renamed from `local-ai-event-monitor` on 2026-10-25. Docs index: `rise-ai-monitoring/docs/README.md` |
 | `docs/ai-monitoring/` | Cross-module monitoring roadmap, requirements, acceptance checklist and progress report |
 | `rise-ai-backend/src/main/java/com/riseai/` | Layered packages (ADR-008): controller, service, service/impl, repository, entity, enums, dto/{request,response,event}, mapper, client, configuration, security, exception, util |
-| `rise-ai-backend/src/main/resources/db/migration/` | Flyway V1–V13 (V8 outbox, V9 monitoring findings, V10 alert notifications, V11 AI notes, V12 chain commands, V13 chain anchors) |
+| `rise-ai-backend/src/main/resources/db/migration/` | Flyway V1–V14 (V8 outbox, V9 monitoring findings, V10 alert notifications, V11 AI notes, V12 chain commands, V13 chain anchors, V14 donor dispute root) |
 | `rise-ai-backend/src/test/java/com/riseai/` | Unit, jqwik property, and Testcontainers MySQL integration tests |
 | `rise-ai-backend/docs/api/openapi-v1.json` | Frozen OpenAPI contract, checked by `OpenApiContractTest` |
 | `rise-ai-backend/docker-compose.yml` | Local MySQL 8.4 only (no application container) |
