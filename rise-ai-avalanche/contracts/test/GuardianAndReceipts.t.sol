@@ -25,11 +25,11 @@ contract GuardianHoldTest is CampaignEscrowBase {
     function test_constructor_refusesAGuardianThatIsThePlatform() public {
         RiseVND t = new RiseVND(address(this));
         vm.expectRevert(CampaignEscrow.GuardianConflict.selector);
-        new CampaignEscrow(admin, t, treasury, MIN_DELAY, admin);
+        new CampaignEscrow(admin, t, treasury, MIN_DELAY, admin, coSigner);
         vm.expectRevert(CampaignEscrow.GuardianConflict.selector);
-        new CampaignEscrow(admin, t, treasury, MIN_DELAY, treasury);
+        new CampaignEscrow(admin, t, treasury, MIN_DELAY, treasury, coSigner);
         vm.expectRevert(CampaignEscrow.GuardianConflict.selector);
-        new CampaignEscrow(admin, t, treasury, MIN_DELAY, address(0));
+        new CampaignEscrow(admin, t, treasury, MIN_DELAY, address(0), coSigner);
     }
 
     function test_holdBlocksQueueing() public {

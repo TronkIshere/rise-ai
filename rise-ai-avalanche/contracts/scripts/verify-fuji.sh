@@ -28,6 +28,13 @@ check "approver holds APPROVER_ROLE" "$(call "$ESCROW" 'hasRole(bytes32,address)
 check "guardian holds GUARDIAN_ROLE" "$(call "$ESCROW" 'hasRole(bytes32,address)(bool)' "$G_ROLE" "$GUARDIAN")" true
 check "platform admin does NOT hold GUARDIAN_ROLE" "$(call "$ESCROW" 'hasRole(bytes32,address)(bool)' "$G_ROLE" "$ADMIN")" false
 check "GUARDIAN_ROLE is its own admin" "$(call "$ESCROW" 'getRoleAdmin(bytes32)(bytes32)' "$G_ROLE")" "$G_ROLE"
+CO_SIGNER=$(field coSigner)
+if [ -n "$CO_SIGNER" ]; then
+  C_ROLE=$(call "$ESCROW" 'CO_SIGNER_ROLE()(bytes32)')
+  check "co-signer holds CO_SIGNER_ROLE" "$(call "$ESCROW" 'hasRole(bytes32,address)(bool)' "$C_ROLE" "$CO_SIGNER")" true
+  check "platform admin does NOT hold CO_SIGNER_ROLE" "$(call "$ESCROW" 'hasRole(bytes32,address)(bool)' "$C_ROLE" "$ADMIN")" false
+  check "CO_SIGNER_ROLE is its own admin" "$(call "$ESCROW" 'getRoleAdmin(bytes32)(bytes32)' "$C_ROLE")" "$C_ROLE"
+fi
 check "anchorer holds ANCHORER_ROLE" "$(call "$ANCHOR" 'hasRole(bytes32,address)(bool)' "$AN_ROLE" "$ANCHORER")" true
 check "totalHeld equals the escrow's rVND balance" "$(call "$ESCROW" 'totalHeld()(uint256)')" "$(call "$TOKEN" 'balanceOf(address)(uint256)' "$ESCROW")"
 echo "info  paused=$(call "$ESCROW" 'paused()(bool)') totalHeld(base units, 0.01 VND)=$(call "$ESCROW" 'totalHeld()(uint256)')"

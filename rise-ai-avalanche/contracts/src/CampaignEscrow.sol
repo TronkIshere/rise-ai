@@ -13,6 +13,8 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 /// Monitoring and AI hold no role. Amounts are simulated; identifiers are backend UUIDs encoded as bytes32.
 /// GUARDIAN_ROLE is an independent party outside the platform: it can hold a milestone's releases directly on-chain, attest the
 /// bank reserves backing the escrow, and nothing else. The platform can neither lift its holds early nor revoke it.
+/// CO_SIGNER_ROLE is a second independent party whose consent every release needs: queueRelease refuses a request it has not
+/// co-signed. The guardian vetoes, the co-signer consents; one account never holds both, nor any platform role.
 contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
 
@@ -20,6 +22,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     bytes32 public constant APPROVER_ROLE = keccak256("APPROVER_ROLE");
     bytes32 public constant PAUSER_ROLE = keccak256("PAUSER_ROLE");
     bytes32 public constant GUARDIAN_ROLE = keccak256("GUARDIAN_ROLE");
+    bytes32 public constant CO_SIGNER_ROLE = keccak256("CO_SIGNER_ROLE");
 
     uint64 public constant MAX_RELEASE_DELAY = 30 days;
     uint256 public constant MAX_MILESTONES = 64;
@@ -128,6 +131,11 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         uint64 placedAt;
     }
 
+    struct CoSign {
+        address coSigner;
+        uint64 coSignedAt;
+    }
+
     /// @dev bankBalance is what the guardian saw on the escrow bank account; heldAtAttestation is totalHeld at that moment.
     struct ReserveAttestation {
         uint64 period;
@@ -177,6 +185,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     event ReservesAttested(uint64 indexed period, address indexed attester, uint256 bankBalance, uint256 held, bytes32 statementHash);
     event PayoutRecorded(bytes32 indexed campaignId, bytes32 indexed requestId, bytes32 bankReferenceHash);
     event ReceiptConfirmed(bytes32 indexed campaignId, bytes32 indexed requestId, address indexed beneficiary);
+    event ReleaseCoSigned(bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed requestId, address coSigner);
 
     error BadTerms();
     error BadAmount();
@@ -202,6 +211,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     error NotBeneficiary();
     error BadDisputeProof();
     error DisputeNotExpired(uint64 expiresAt);
+    error NotCoSigned();
 
     IERC20 public immutable token;
     address public immutable treasury;
@@ -227,13 +237,16 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     mapping(bytes32 campaignId => mapping(bytes32 donationId => bytes32)) private disputeRoots;
     mapping(bytes32 campaignId => mapping(bytes32 disputeId => DonorDispute)) private donorDisputes;
     mapping(bytes32 campaignId => mapping(bytes32 milestoneId => uint32)) private openDonorDisputes;
+    mapping(bytes32 campaignId => mapping(bytes32 requestId => CoSign)) private coSigns;
 
     ReserveAttestation private latestReserves;
 
-    /// @notice The guardian administers its own role: the platform's admin can neither grant nor revoke it.
-    constructor(address admin, IERC20 token_, address treasury_, uint64 minReleaseDelay_, address guardian) {
+    /// @notice The guardian and the co-signer administer their own roles: the platform's admin can neither grant nor revoke them.
+    /// A co-signer hands over by granting the role to its successor and renouncing it, without a redeployment.
+    constructor(address admin, IERC20 token_, address treasury_, uint64 minReleaseDelay_, address guardian, address coSigner) {
         if (admin == address(0) || address(token_) == address(0) || treasury_ == address(0)) revert BadTerms();
         if (guardian == address(0) || guardian == admin || guardian == treasury_) revert GuardianConflict();
+        if (coSigner == address(0) || coSigner == admin || coSigner == treasury_ || coSigner == guardian) revert GuardianConflict();
         if (minReleaseDelay_ > MAX_RELEASE_DELAY) revert BadTerms();
         token = token_;
         treasury = treasury_;
@@ -241,6 +254,8 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         _grantRole(DEFAULT_ADMIN_ROLE, admin);
         _setRoleAdmin(GUARDIAN_ROLE, GUARDIAN_ROLE);
         _grantRole(GUARDIAN_ROLE, guardian);
+        _setRoleAdmin(CO_SIGNER_ROLE, CO_SIGNER_ROLE);
+        _grantRole(CO_SIGNER_ROLE, coSigner);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -430,6 +445,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         if (r.status == ReservationStatus.None) revert UnknownRecord();
         if (r.status != ReservationStatus.Reserved) revert InvalidRecordStatus();
         if (r.reservedBy == msg.sender) revert SameActor();
+        if (coSigns[campaignId][requestId].coSignedAt == 0) revert NotCoSigned();
         Milestone storage m = milestones[campaignId][r.milestoneId];
         if (m.acceptedEvidence == 0) revert MissingAcceptedEvidence();
         if (m.openDisputes != 0 || openDonorDisputes[campaignId][r.milestoneId] != 0) revert MilestoneDisputed();
@@ -438,6 +454,20 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         r.status = ReservationStatus.Queued;
         r.releaseAt = uint64(block.timestamp) + c.releaseDelay;
         emit ReleaseQueued(campaignId, r.milestoneId, requestId, r.amount, r.releaseAt);
+    }
+
+    /// @notice The independent co-signer consents to one reserved request, after checking its evidence off-chain. Without it the
+    /// request can never be queued; the platform can still cancel it, which returns the funds to the campaign.
+    function coSignRelease(bytes32 campaignId, bytes32 requestId) external onlyRole(CO_SIGNER_ROLE) {
+        _campaign(campaignId);
+        Reservation storage r = reservations[campaignId][requestId];
+        if (r.status == ReservationStatus.None) revert UnknownRecord();
+        if (r.status != ReservationStatus.Reserved) revert InvalidRecordStatus();
+        CoSign storage cs = coSigns[campaignId][requestId];
+        if (cs.coSignedAt != 0) revert AlreadyRecorded();
+        cs.coSigner = msg.sender;
+        cs.coSignedAt = uint64(block.timestamp);
+        emit ReleaseCoSigned(campaignId, r.milestoneId, requestId, msg.sender);
     }
 
     /// @notice Anyone may execute once the window has passed. The funds can only reach the campaign's fixed beneficiary.
@@ -756,6 +786,10 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         return disputeRoots[campaignId][donationId];
     }
 
+    function getCoSign(bytes32 campaignId, bytes32 requestId) external view returns (CoSign memory) {
+        return coSigns[campaignId][requestId];
+    }
+
     function getPayout(bytes32 campaignId, bytes32 requestId) external view returns (Payout memory) {
         return payouts[campaignId][requestId];
     }
@@ -794,16 +828,16 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         if (rf.status != RefundStatus.Reserved) revert InvalidRecordStatus();
     }
 
-    /// @dev The guardian never holds a platform role, and no platform signer can become guardian.
+    /// @dev Three separate parties: the platform (every other role), the guardian and the co-signer. An account belongs to one only.
     function _grantRole(bytes32 role, address account) internal override returns (bool) {
-        if (role == GUARDIAN_ROLE) {
-            if (
-                hasRole(OPERATOR_ROLE, account) || hasRole(APPROVER_ROLE, account) || hasRole(PAUSER_ROLE, account)
-                    || hasRole(DEFAULT_ADMIN_ROLE, account)
-            ) revert GuardianConflict();
-        } else if (hasRole(GUARDIAN_ROLE, account)) {
-            revert GuardianConflict();
-        }
+        bool platform = hasRole(OPERATOR_ROLE, account) || hasRole(APPROVER_ROLE, account) || hasRole(PAUSER_ROLE, account)
+            || hasRole(DEFAULT_ADMIN_ROLE, account);
+        bool guardian = hasRole(GUARDIAN_ROLE, account);
+        bool coSigner = hasRole(CO_SIGNER_ROLE, account);
+        bool conflict = role == GUARDIAN_ROLE
+            ? platform || coSigner
+            : role == CO_SIGNER_ROLE ? platform || guardian : guardian || coSigner;
+        if (conflict) revert GuardianConflict();
         return super._grantRole(role, account);
     }
 
