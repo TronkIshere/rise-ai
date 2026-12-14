@@ -103,17 +103,17 @@ public class AvalancheGatewayClient {
                 json.path("operatorAddress").asText(null), json.path("approverAddress").asText(null), json.path("coSignerAddress").asText(null));
     }
 
-    /** What currently blocks a milestone's releases on-chain: open guardian holds and open donor disputes. */
-    public record MilestoneBlocks(int holds, int donorDisputes) {
+    /** What currently blocks a milestone's releases on-chain: guardian holds, donor disputes and disputes the platform recorded. */
+    public record MilestoneBlocks(int holds, int donorDisputes, int disputes) {
         public boolean any() {
-            return holds > 0 || donorDisputes > 0;
+            return holds > 0 || donorDisputes > 0 || disputes > 0;
         }
     }
 
     /** Throws when the gateway cannot answer. */
     public MilestoneBlocks milestoneBlocks(String campaignBytes32, String milestoneBytes32) {
         JsonNode json = getJson(BASE + "/campaigns/" + campaignBytes32 + "/milestones/" + milestoneBytes32);
-        return new MilestoneBlocks(json.path("openHolds").asInt(0), json.path("openDonorDisputes").asInt(0));
+        return new MilestoneBlocks(json.path("openHolds").asInt(0), json.path("openDonorDisputes").asInt(0), json.path("openDisputes").asInt(0));
     }
 
     /** Times are epoch seconds; null until the payout is recorded or the beneficiary confirms it. */
