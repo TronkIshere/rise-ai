@@ -22,7 +22,7 @@ contract Deploy is Script {
     error UnsupportedChain(uint256 chainId);
     error UnknownEnvironment(string environment);
     error RolesMustDiffer();
-    error GuardianMustBeIndependent();
+    error RoleMustBeIndependent();
 
     struct Deployment {
         RiseVND token;
@@ -56,14 +56,14 @@ contract Deploy is Script {
         address pauser = vm.envOr("PAUSER", address(0));
         uint256 supply = vm.envOr("TREASURY_SUPPLY", DEFAULT_SUPPLY);
         uint256 startBlock = block.number;
-        if (guardian == operator || guardian == approver || guardian == anchorer || guardian == pauser) revert GuardianMustBeIndependent();
+        if (guardian == operator || guardian == approver || guardian == anchorer || guardian == pauser) revert RoleMustBeIndependent();
         if (coSigner == operator || coSigner == approver || coSigner == anchorer || coSigner == pauser || coSigner == guardian) {
-            revert GuardianMustBeIndependent();
+            revert RoleMustBeIndependent();
         }
 
         vm.startBroadcast();
         (, address broadcaster,) = vm.readCallers();
-        if (guardian == broadcaster || coSigner == broadcaster) revert GuardianMustBeIndependent();
+        if (guardian == broadcaster || coSigner == broadcaster) revert RoleMustBeIndependent();
         d.token = new RiseVND(broadcaster);
         d.escrow = new CampaignEscrow(broadcaster, d.token, broadcaster, minReleaseDelay, guardian, coSigner);
         d.anchor = new RiseAnchor(broadcaster);

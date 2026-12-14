@@ -137,37 +137,44 @@ The guardian and the beneficiary act from their own wallets, for example MetaMas
 
 3. Start the backend with `RISE_ESCROW_ENGINE=avalanche`, `RISE_AVALANCHE_INTERNAL_API_KEY` (same key), `RISE_AVALANCHE_BENEFICIARY_ADDRESS` and `RISE_AVALANCHE_RELEASE_DELAY` (for example `PT2M` for a demo, `PT24H` otherwise).
 
-### Fuji deployment, contract version 3 (2026-12-14)
+### Fuji deployment (current: contract version 4, 2026-12-14)
 
-Deployed by the owner from the deployer keystore at block 62,602,400, same operator, approver and guardian as version 2. All three contracts are source-verified on Snowtrace (Routescan). Manifest: `contracts/deployments/AVALANCHE_FUJI.json`; version 2's manifest is kept as `AVALANCHE_FUJI.v2.json`.
+Deployed by the owner from the deployer keystore at block 62,604,524. Manifest: `contracts/deployments/AVALANCHE_FUJI.json`. All three contracts are source-verified on Snowtrace (Routescan).
 
 | Contract | Address | Deploy tx |
 |---|---|---|
-| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
-| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
-| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
+| CampaignEscrow | [`0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E`](https://testnet.snowtrace.io/address/0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E) | [`0xd869d766…52a8`](https://testnet.snowtrace.io/tx/0xd869d766f68d6402e019a95792a8628776d58959c58611a760e9790dfa4b52a8) |
+| RiseVND (rVND) | [`0x47fADd6672C46e77aD35AE7065DC399e8625116E`](https://testnet.snowtrace.io/address/0x47fADd6672C46e77aD35AE7065DC399e8625116E) | [`0x043551e4…ec93`](https://testnet.snowtrace.io/tx/0x043551e43da1b107c913547b7d26e6b96e99c01834c8e31b5ead0db6d905ec93) |
+| RiseAnchor | [`0x5A26014B422251D882F02eDC4d58aD02eccD9284`](https://testnet.snowtrace.io/address/0x5A26014B422251D882F02eDC4d58aD02eccD9284) | [`0x06b76bc2…5bda`](https://testnet.snowtrace.io/tx/0x06b76bc2daf1a046038824efadd269b630c1b768dccaaa459e2331a10d155bda) |
 
-Read back from the chain (`scripts/verify-fuji.sh`, 14/14 PASS on 2026-12-14): bytecode at all three, the escrow pins the deployed rVND, operator, approver, guardian and anchorer hold their roles, the platform admin does not hold `GUARDIAN_ROLE`, which is its own admin. `DONOR_DISPUTE_MAX` is 604,800 seconds (7 days), `GUARDIAN_HOLD_MAX` 1,209,600 (14 days). Nothing has run on version 3 yet: `totalHeld` 0, no anchors.
-
-### Fuji deployment, contract version 2 (2026-11-14)
-
-Deployed from the deployer keystore with `GUARDIAN=0x02d577F92f332Ce258F42E561e1BBF28196b6240`; all three contracts are source-verified on Snowtrace (Routescan).
-
-| Contract | Address |
+| Wallet | Address |
 |---|---|
-| CampaignEscrow | [`0x183600b4392E2344df90e8d24b9e925832E32031`](https://testnet.snowtrace.io/address/0x183600b4392E2344df90e8d24b9e925832E32031) |
-| RiseVND (rVND) | [`0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A`](https://testnet.snowtrace.io/address/0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A) |
-| RiseAnchor | [`0x57C043B4830EfFF02A752476d77Ce45A21c14f4f`](https://testnet.snowtrace.io/address/0x57C043B4830EfFF02A752476d77Ce45A21c14f4f) |
+| Admin, treasury, deployer | `0xB62CA2602De72DC1edf5f6A7B614ba6376E14889` |
+| Operator (gateway) | `0x5F90Fbe1b75C99000d504e2Cb44D7dacE4ae8444` |
+| Approver (gateway) | `0xdFae3BB55D4aEF68b645964806Ab1dCc6366553F` |
+| Guardian | `0x02d577F92f332Ce258F42E561e1BBF28196b6240` |
+| Co-signer | `0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6` |
 
-Read back from the chain after deployment: the guardian holds `GUARDIAN_ROLE` and is that role's own admin; the platform admin does not hold it; operator and approver hold their roles; `GUARDIAN_HOLD_MAX` is 1,209,600 seconds (14 days); `minReleaseDelay` is 60; the escrow pins the deployed rVND.
+Read back from the chain (`scripts/verify-fuji.sh`, 17/17 PASS on 2026-12-14): bytecode at all three, the escrow pins the deployed rVND, every wallet above holds its role, the platform admin holds neither `GUARDIAN_ROLE` nor `CO_SIGNER_ROLE`, and both are their own admins. `DONOR_DISPUTE_MAX` is 7 days, `GUARDIAN_HOLD_MAX` 14 days.
 
 Verify a contract again (no key needed):
 
     forge verify-contract <address> src/CampaignEscrow.sol:CampaignEscrow --chain 43113 \
       --verifier-url https://api.routescan.io/v2/network/testnet/evm/43113/etherscan --etherscan-api-key verifyContract \
-      --constructor-args $(cast abi-encode "constructor(address,address,address,uint64,address)" <admin> <token> <treasury> 60 <guardian>)
+      --constructor-args $(cast abi-encode "constructor(address,address,address,uint64,address,address)" <admin> <token> <treasury> 60 <guardian> <coSigner>)
 
-### Fuji guardian run, contract version 2 (2026-11-14)
+### Fuji history
+
+Earlier deployments stay on chain with their transactions; versions 2 to 4 are source-verified, version 1 is not. Each version added rules to the same contract; the code of any of them is in git at the commit that deployed it.
+
+| Version | Date | Escrow | Added | Runs below |
+|---|---|---|---|---|
+| 4 | 2026-12-14 | [`0xc52d…522E`](https://testnet.snowtrace.io/address/0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E) | independent co-signer | none yet |
+| 3 | 2026-12-14 | [`0x76c3…6abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | donor disputes | none |
+| 2 | 2026-11-14 | [`0x1836…2031`](https://testnet.snowtrace.io/address/0x183600b4392E2344df90e8d24b9e925832E32031) | guardian, reserve attestation, payout receipts | guardian run |
+| 1 | 2026-11-10 | [`0xBfD3…652A`](https://testnet.snowtrace.io/address/0xBfD3BcEc6A23b5107c7AEb13F601c4B39719652A) | milestone escrow, objection window, disputes, anchoring | end-to-end, dispute, anchoring |
+
+#### Guardian run, version 2 (2026-11-14)
 
 A 12,000,000 VND release of a demo campaign was queued with a 10-minute objection window. The guardian, the beneficiary and the platform each acted from their own wallet; the guardian and the beneficiary used MetaMask on the verified contract's "Write Contract" tab.
 
@@ -185,9 +192,7 @@ A 12,000,000 VND release of a demo campaign was queued with a 10-minute objectio
 
 `GET /api/v1/transparency/activity` listed these from the Avalanche Data API with the expected checks: the guardian's and the beneficiary's transactions as INDEPENDENT, the refused calls as REVERTED, every successful platform transaction as RECORDED, and zero UNRECORDED. The 32 commands of the demo seed (six campaigns) were relayed to the same deployment before this run, all confirmed; the seeded library release stays blocked by its open dispute.
 
-### Fuji end-to-end run (2026-11-10)
-
-These runs used contract version 1, before the guardian, reserve attestation and payout receipts. Deployment: escrow `0xBfD3BcEc6A23b5107c7AEb13F601c4B39719652A`, rVND `0x1e5F693e787AB7556846fE6A41545F5D6CBd2980`, anchor `0xc89c4de6b0fd19db8ff236A55eeD84e9ea17B0b5`.
+#### End-to-end run, version 1 (2026-11-10)
 
 A campaign of 30,000,000 VND in two milestones ran through the real backend (`RISE_ESCROW_ENGINE=avalanche`) and the gateway in keystore mode, with a 2-minute objection window. Seven transactions, all with receipt status success:
 
@@ -203,7 +208,7 @@ A campaign of 30,000,000 VND in two milestones ran through the real backend (`RI
 
 Read back from the chain afterwards: the beneficiary holds 15,000,000.00 rVND; the escrow holds 10,000,000.00; `totalHeld` equals the escrow balance; and the campaign shows confirmed 25,000,000, available 10,000,000, disbursed 15,000,000. The backend moved the request to RELEASED only after the execute transaction was confirmed, about two minutes after the admin's click.
 
-### Fuji dispute run (2026-11-10)
+#### Dispute run, version 1 (2026-11-10)
 
 A donor opened a misuse-of-funds dispute while a 10,000,000 VND release sat in its objection window.
 
@@ -212,7 +217,7 @@ A donor opened a misuse-of-funds dispute while a 10,000,000 VND release sat in i
 3. Once the admin dismissed the dispute, the backend sent [close-dispute](https://testnet.snowtrace.io/tx/0x4fbbc83091c1347052aa5cf6d7b391a1c150237a237cc8544d14a6860ef9f6c6).
 4. The release then [executed](https://testnet.snowtrace.io/tx/0x267ebbf513e320ddc1016e71bb44d46a4dd6ececf6137a4e6bae339088e1fe1f), and the request became RELEASED.
 
-### Fuji anchoring run (2026-11-10)
+#### Anchoring run, version 1 (2026-11-10)
 
 The escrow ledger (23 rows) and the audit log (185 rows) were anchored on RiseAnchor:
 - [ledger](https://testnet.snowtrace.io/tx/0xc5fffecc07e535720abf031480eadc8419a27fe15c9878147417c4e1319f6a88);

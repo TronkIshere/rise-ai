@@ -50,6 +50,11 @@ docker compose -p rise-ai down -v       # delete this project's volumes: MySQL, 
 
 ## Limits of this setup
 
+- **Releases wait for the co-signer.** Since contract version 4 every release needs an independent co-signer, so on this stack an approved release stays `AWAITING_CO_SIGN` (`/transparency`, campaign chain view) until you consent as the local co-signer, Anvil's unlocked account 5:
+
+      bash rise-ai-avalanche/contracts/scripts/co-sign-local.sh <campaign UUID> <disbursement request UUID>
+
+  The campaign UUID is in the campaign page URL; the request UUID is `disbursementId` in `GET /api/v1/transparency/campaigns/{campaignId}`. The script refuses any chain other than 31337. With `RISE_ESCROW_ENGINE=simulated` nothing goes on chain and nothing waits.
 - **Gateway restart.** The dev signers are new random keys on every gateway start, so their roles are lost. The gateway therefore has `restart: "no"`. After it stops, run `docker compose -p rise-ai up -d` again, which re-runs `avalanche-bootstrap`.
 - **Bootstrap reads the gateway log.** The gateway's `/config` endpoint returns the operator and approver addresses but not the anchorer, so the bootstrap reads all three from the gateway's startup log line (`/shared/gateway.log`). If that log format changes, the bootstrap fails and the backend does not start. It also funds the RELAYER signer, which sends the permissionless `executeRelease`. Without gas, that transaction is rejected with `INSUFFICIENT_FUNDS` and stays `SIGNED` until the signer is funded; the gateway then resends it after its grace period (30 s by default).
 - **Chain relay speed.** Commands run strictly in order per campaign, with an RPC gap of 1 s; the demo seed queues several dozen commands, which take a few minutes to confirm after startup. A release waits for the objection window (`RISE_AVALANCHE_RELEASE_DELAY`, default `PT2M` here; the contract floor is 60 s).
