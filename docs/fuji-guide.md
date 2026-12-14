@@ -12,21 +12,7 @@ Bản triển khai đang dùng: contract version 4 (thêm co-signer độc lập
 | RiseVND (rVND) | [`0x47fADd6672C46e77aD35AE7065DC399e8625116E`](https://testnet.snowtrace.io/address/0x47fADd6672C46e77aD35AE7065DC399e8625116E) | [`0x043551e4…ec93`](https://testnet.snowtrace.io/tx/0x043551e43da1b107c913547b7d26e6b96e99c01834c8e31b5ead0db6d905ec93) |
 | RiseAnchor | [`0x5A26014B422251D882F02eDC4d58aD02eccD9284`](https://testnet.snowtrace.io/address/0x5A26014B422251D882F02eDC4d58aD02eccD9284) | [`0x06b76bc2…5bda`](https://testnet.snowtrace.io/tx/0x06b76bc2daf1a046038824efadd269b630c1b768dccaaa459e2331a10d155bda) |
 
-Bản version 3 (tranh chấp của người quyên góp), ngày 2026-12-14, khối 62.602.400, manifest `deployments/AVALANCHE_FUJI.v3.json`:
-
-| Contract (v3) | Địa chỉ | Tx triển khai |
-|---|---|---|
-| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
-| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
-| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
-
-Bản version 2 (2026-11-14) vẫn còn trên chain và giữ nguyên lịch sử các lượt chạy trước; manifest của nó ở `deployments/AVALANCHE_FUJI.v2.json`:
-
-| Contract (v2) | Địa chỉ | Tx triển khai |
-|---|---|---|
-| CampaignEscrow | [`0x183600b4392E2344df90e8d24b9e925832E32031`](https://testnet.snowtrace.io/address/0x183600b4392E2344df90e8d24b9e925832E32031) | [`0xa5288dea…f65e`](https://testnet.snowtrace.io/tx/0xa5288dea5448e2c2527ed15cebbcb2ec282bf66a661c2190dc5a2f3b2cc8f65e) |
-| RiseVND (rVND) | [`0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A`](https://testnet.snowtrace.io/address/0x4Fd2ba7be8DfE084b5b8A78f67f45F781e40e80A) | [`0x17e33407…ba28`](https://testnet.snowtrace.io/tx/0x17e334079616683c7c0cb24095fa6461573458bd119a15458097aac3c369ba28) |
-| RiseAnchor | [`0x57C043B4830EfFF02A752476d77Ce45A21c14f4f`](https://testnet.snowtrace.io/address/0x57C043B4830EfFF02A752476d77Ce45A21c14f4f) | [`0x1654e8c7…ec4b`](https://testnet.snowtrace.io/tx/0x1654e8c7a0acdde29b1d0d8a429a1185b733ebf7559965c89519a1e79726ec4b) |
+Các bản trước (version 1–3) vẫn nằm trên chain; địa chỉ và các lượt chạy trên chúng ở [`rise-ai-avalanche/README.md`](../rise-ai-avalanche/README.md#fuji-history).
 
 Cả ba đã verify mã nguồn trên Snowtrace (Routescan), solc 0.8.38, optimizer bật.
 

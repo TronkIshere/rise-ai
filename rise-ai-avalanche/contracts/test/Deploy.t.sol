@@ -79,15 +79,15 @@ contract DeployGuardTest is Test {
         _env(operator, approver);
         vm.setEnv("GUARDIAN", vm.toString(operator));
         vm.chainId(31337);
-        vm.expectRevert(Deploy.GuardianMustBeIndependent.selector);
+        vm.expectRevert(Deploy.RoleMustBeIndependent.selector);
         script.run();
         _env(operator, approver);
         vm.setEnv("CO_SIGNER", vm.toString(approver));
-        vm.expectRevert(Deploy.GuardianMustBeIndependent.selector);
+        vm.expectRevert(Deploy.RoleMustBeIndependent.selector);
         script.run();
         _env(operator, approver);
         vm.setEnv("CO_SIGNER", vm.toString(guardian));
-        vm.expectRevert(Deploy.GuardianMustBeIndependent.selector);
+        vm.expectRevert(Deploy.RoleMustBeIndependent.selector);
         script.run();
     }
 
