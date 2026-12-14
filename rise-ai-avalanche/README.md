@@ -137,6 +137,18 @@ The guardian and the beneficiary act from their own wallets, for example MetaMas
 
 3. Start the backend with `RISE_ESCROW_ENGINE=avalanche`, `RISE_AVALANCHE_INTERNAL_API_KEY` (same key), `RISE_AVALANCHE_BENEFICIARY_ADDRESS` and `RISE_AVALANCHE_RELEASE_DELAY` (for example `PT2M` for a demo, `PT24H` otherwise).
 
+### Fuji deployment, contract version 4 (2026-12-14)
+
+Deployed by the owner from the deployer keystore at block 62,604,524 with a sixth wallet as co-signer, [`0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6`](https://testnet.snowtrace.io/address/0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6); operator, approver and guardian as before. All three contracts are source-verified on Snowtrace. Manifest: `contracts/deployments/AVALANCHE_FUJI.json`; version 3's is kept as `AVALANCHE_FUJI.v3.json`.
+
+| Contract | Address | Deploy tx |
+|---|---|---|
+| CampaignEscrow | [`0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E`](https://testnet.snowtrace.io/address/0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E) | [`0xd869d766…52a8`](https://testnet.snowtrace.io/tx/0xd869d766f68d6402e019a95792a8628776d58959c58611a760e9790dfa4b52a8) |
+| RiseVND (rVND) | [`0x47fADd6672C46e77aD35AE7065DC399e8625116E`](https://testnet.snowtrace.io/address/0x47fADd6672C46e77aD35AE7065DC399e8625116E) | [`0x043551e4…ec93`](https://testnet.snowtrace.io/tx/0x043551e43da1b107c913547b7d26e6b96e99c01834c8e31b5ead0db6d905ec93) |
+| RiseAnchor | [`0x5A26014B422251D882F02eDC4d58aD02eccD9284`](https://testnet.snowtrace.io/address/0x5A26014B422251D882F02eDC4d58aD02eccD9284) | [`0x06b76bc2…5bda`](https://testnet.snowtrace.io/tx/0x06b76bc2daf1a046038824efadd269b630c1b768dccaaa459e2331a10d155bda) |
+
+Read back from the chain (`scripts/verify-fuji.sh`, 17/17 PASS on 2026-12-14): everything checked for version 3, plus the co-signer holds `CO_SIGNER_ROLE`, the platform admin does not, and the role is its own admin. Nothing has run on version 4 yet.
+
 ### Fuji deployment, contract version 3 (2026-12-14)
 
 Deployed by the owner from the deployer keystore at block 62,602,400, same operator, approver and guardian as version 2. All three contracts are source-verified on Snowtrace (Routescan). Manifest: `contracts/deployments/AVALANCHE_FUJI.json`; version 2's manifest is kept as `AVALANCHE_FUJI.v2.json`.

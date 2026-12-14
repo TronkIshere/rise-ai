@@ -26,7 +26,15 @@ Luồng chính: người quyên góp đóng góp → Admin xác nhận → ngư�
 | Chỉ chạy đúng mạng | Từ chối chain 1, 43114 và URL chứa "mainnet" ở gateway ([`EnvironmentGuard.java` dòng 14](rise-ai-avalanche/src/main/java/com/riseai/avalanche/env/EnvironmentGuard.java#L14)) và ở script deploy ([`Deploy.s.sol` dòng 34](rise-ai-avalanche/contracts/script/Deploy.s.sol#L34)); manifest phải khớp chain id và chỉ nhận rVND 2 chữ số thập phân, từ chối USDC ([`ManifestVerifier.java` dòng 30](rise-ai-avalanche/src/main/java/com/riseai/avalanche/contract/ManifestVerifier.java#L30)) |
 | Testnet Fuji | Chạy end-to-end, tranh chấp, guardian và neo Merkle trên mạng thật |
 
-**Triển khai trên Fuji, contract version 3 (2026-12-14), cả ba đã verify mã nguồn.** Version 3 thêm quyền tranh chấp on-chain của người quyên góp mà nền tảng không đóng được ([`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#donor-disputes-contract-version-3)):
+**Triển khai trên Fuji, contract version 4 (2026-12-14), cả ba đã verify mã nguồn.** Version 4 thêm người đồng ký độc lập: mỗi lần giải ngân cần co-signer [`0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6`](https://testnet.snowtrace.io/address/0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6) đồng ý ([`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#co-signer-contract-version-4)):
+
+| Contract | Địa chỉ | Tx triển khai |
+|---|---|---|
+| CampaignEscrow | [`0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E`](https://testnet.snowtrace.io/address/0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E) | [`0xd869d766…52a8`](https://testnet.snowtrace.io/tx/0xd869d766f68d6402e019a95792a8628776d58959c58611a760e9790dfa4b52a8) |
+| RiseVND (rVND) | [`0x47fADd6672C46e77aD35AE7065DC399e8625116E`](https://testnet.snowtrace.io/address/0x47fADd6672C46e77aD35AE7065DC399e8625116E) | [`0x043551e4…ec93`](https://testnet.snowtrace.io/tx/0x043551e43da1b107c913547b7d26e6b96e99c01834c8e31b5ead0db6d905ec93) |
+| RiseAnchor | [`0x5A26014B422251D882F02eDC4d58aD02eccD9284`](https://testnet.snowtrace.io/address/0x5A26014B422251D882F02eDC4d58aD02eccD9284) | [`0x06b76bc2…5bda`](https://testnet.snowtrace.io/tx/0x06b76bc2daf1a046038824efadd269b630c1b768dccaaa459e2331a10d155bda) |
+
+**Bản trước, contract version 3 (2026-12-14).** Version 3 thêm quyền tranh chấp on-chain của người quyên góp mà nền tảng không đóng được ([`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#donor-disputes-contract-version-3)):
 
 | Contract | Địa chỉ | Tx triển khai |
 |---|---|---|
