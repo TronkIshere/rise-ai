@@ -1,11 +1,17 @@
 package com.riseai.service.impl;
 
 import com.riseai.configuration.AvalancheEscrowProperties;
+import com.riseai.entity.Donation;
 import com.riseai.entity.EscrowAccount;
 import com.riseai.entity.EscrowLedgerEntry;
 import com.riseai.entity.Milestone;
+import com.riseai.enums.ChainCommandStatus;
 import com.riseai.enums.EscrowStatus;
 import com.riseai.enums.LedgerDirection;
+import com.riseai.exception.ApplicationException;
+import com.riseai.exception.ErrorCode;
+import com.riseai.repository.ChainCommandRepository;
+import com.riseai.repository.DonationRepository;
 import com.riseai.repository.EscrowAccountRepository;
 import com.riseai.repository.MilestoneRepository;
 import com.riseai.service.EscrowEngine;
@@ -15,6 +21,8 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,9 +43,12 @@ public class AvalancheEscrowEngine implements EscrowEngine {
     private final MilestoneRepository milestones;
     private final EscrowAccountRepository accounts;
     private final AvalancheEscrowProperties properties;
+    private final DonationRepository donations;
+    private final ChainCommandRepository chainCommands;
 
     public AvalancheEscrowEngine(SimulatedEscrowEngine ledger, ChainCommandWriter commands, MilestoneRepository milestones,
-                                 EscrowAccountRepository accounts, AvalancheEscrowProperties properties) {
+                                 EscrowAccountRepository accounts, AvalancheEscrowProperties properties, DonationRepository donations,
+                                 ChainCommandRepository chainCommands) {
         if (properties.beneficiaryAddress() == null || !properties.beneficiaryAddress().matches(ADDRESS)) {
             throw new IllegalStateException("rise.avalanche.beneficiary-address must be a 20-byte hex address");
         }
@@ -49,6 +60,8 @@ public class AvalancheEscrowEngine implements EscrowEngine {
         this.milestones = milestones;
         this.accounts = accounts;
         this.properties = properties;
+        this.donations = donations;
+        this.chainCommands = chainCommands;
     }
 
     @Override
@@ -80,8 +93,22 @@ public class AvalancheEscrowEngine implements EscrowEngine {
     @Override
     public EscrowLedgerEntry recordContribution(UUID campaignId, String currency, UUID donationId, BigDecimal amount, UUID actorId) {
         EscrowLedgerEntry entry = ledger.recordContribution(campaignId, currency, donationId, amount, actorId);
-        commands.enqueue(campaignId, ChainActions.CONTRIBUTION, Map.of("donationId", ChainValues.bytes32(donationId), "amount", ChainValues.baseUnits(amount)), donationId, actorId);
+        Map<String, Object> fields = new HashMap<>(Map.of("donationId", ChainValues.bytes32(donationId), "amount", ChainValues.baseUnits(amount)));
+        donations.findById(donationId).map(Donation::getDisputeRoot).ifPresent(root -> fields.put("disputeRoot", root));
+        commands.enqueue(campaignId, ChainActions.CONTRIBUTION, fields, donationId, actorId);
         return entry;
+    }
+
+    /** One dispute per donation and milestone, as on-chain; a FAILED attempt may be retried. */
+    @Override
+    public void relayDonorDispute(UUID campaignId, UUID donationId, UUID milestoneId, String milestoneSecret, List<String> leaves, UUID actorId) {
+        UUID reference = UUID.nameUUIDFromBytes(("donor-dispute|" + donationId + "|" + milestoneId).getBytes(StandardCharsets.UTF_8));
+        if (chainCommands.existsByReferenceIdAndActionInAndStatusIn(reference, List.of(ChainActions.DONOR_DISPUTE),
+                List.of(ChainCommandStatus.PENDING, ChainCommandStatus.SUBMITTED, ChainCommandStatus.CONFIRMED))) {
+            throw new ApplicationException(ErrorCode.DUPLICATE_OPERATION, "This donation already disputed this milestone");
+        }
+        commands.enqueue(campaignId, ChainActions.DONOR_DISPUTE, Map.of("donationId", ChainValues.bytes32(donationId), "milestoneId",
+                ChainValues.bytes32(milestoneId), "milestoneSecret", milestoneSecret, "leaves", leaves), reference, actorId);
     }
 
     @Override

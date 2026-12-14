@@ -86,7 +86,7 @@ final class ContractFixtures {
         String json = "{\"schemaVersion\":2,\"environment\":\"" + environment + "\",\"chainId\":" + chainId + ",\"escrow\":\"" + stack.escrow()
                 + "\",\"token\":\"" + stack.token() + "\",\"tokenKind\":\"RISE_VND\",\"anchor\":\"" + stack.anchor() + "\",\"admin\":\"" + ANVIL_ACCOUNT_0
                 + "\",\"treasury\":\"" + ANVIL_ACCOUNT_0 + "\",\"operator\":\"" + ANVIL_ACCOUNT_0 + "\",\"approver\":\"" + ANVIL_ACCOUNT_0
-                + "\",\"guardian\":\"" + GUARDIAN + "\",\"minReleaseDelay\":" + MIN_RELEASE_DELAY + ",\"contractVersion\":\"2\",\"startBlock\":" + startBlock + "}";
+                + "\",\"guardian\":\"" + GUARDIAN + "\",\"minReleaseDelay\":" + MIN_RELEASE_DELAY + ",\"contractVersion\":\"3\",\"startBlock\":" + startBlock + "}";
         Files.writeString(file, json);
         return file;
     }

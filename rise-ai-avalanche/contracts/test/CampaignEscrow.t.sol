@@ -71,9 +71,9 @@ abstract contract CampaignEscrowBase is Test {
         escrow.openCampaign(CAMPAIGN, beneficiary, TARGET, DELAY, ids, planned);
     }
 
-    function _donate() internal {
+    function _donate() internal virtual {
         vm.prank(operator);
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
     }
 
     function _reserve() internal {
@@ -201,7 +201,7 @@ contract ContributionTest is CampaignEscrowBase {
         _donate();
         vm.prank(operator);
         vm.expectRevert(CampaignEscrow.AlreadyRecorded.selector);
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
     }
 
     function test_contribution_refusedWhenFrozen() public {
@@ -209,7 +209,7 @@ contract ContributionTest is CampaignEscrowBase {
         vm.startPrank(operator);
         escrow.changeStatus(CAMPAIGN, CampaignEscrow.EscrowStatus.Frozen);
         vm.expectRevert(abi.encodeWithSelector(CampaignEscrow.InvalidEscrowStatus.selector, CampaignEscrow.EscrowStatus.Frozen));
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
         vm.stopPrank();
     }
 
@@ -219,20 +219,20 @@ contract ContributionTest is CampaignEscrowBase {
         escrow.pause();
         vm.prank(operator);
         vm.expectRevert(Pausable.EnforcedPause.selector);
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
     }
 
     function test_contribution_onlyOperator() public {
         _open();
         vm.prank(stranger);
         vm.expectRevert(_unauthorized(stranger, OPERATOR_ROLE));
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
     }
 
     function test_contribution_unknownCampaign() public {
         vm.prank(operator);
         vm.expectRevert(CampaignEscrow.UnknownCampaign.selector);
-        escrow.recordContribution(CAMPAIGN, DONATION, DONATED);
+        escrow.recordContribution(CAMPAIGN, DONATION, DONATED, bytes32(0));
     }
 }
 

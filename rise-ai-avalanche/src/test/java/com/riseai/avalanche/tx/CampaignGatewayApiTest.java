@@ -279,6 +279,44 @@ class CampaignGatewayApiTest {
         assertEquals("30000", get("/campaigns/" + r[0]).get("disbursed"));
     }
 
+    private static byte[] sha256(byte[]... parts) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        for (byte[] part : parts) {
+            digest.update(part);
+        }
+        return digest.digest();
+    }
+
+    @Test
+    void aDonorDisputeRelayedByThePlatformBlocksTheReleaseAndThePlatformCannotCloseIt() throws Exception {
+        prepareChain();
+        String campaign = fresh();
+        String milestone = fresh();
+        String request = fresh();
+        String donation = fresh();
+        byte[] rootSecret = Numeric.hexStringToByteArray(fresh());
+        byte[] milestoneSecret = sha256(rootSecret, Numeric.hexStringToByteArray(milestone));
+        String leaf = Numeric.toHexString(sha256(Numeric.hexStringToByteArray(milestone), sha256(milestoneSecret)));
+        String root = Numeric.toHexString(sha256(Numeric.hexStringToByteArray(leaf)));
+
+        assertOk(run(campaign, "open", "\"beneficiary\":\"" + BENEFICIARY + "\",\"target\":\"100000\",\"releaseDelay\":60,\"milestoneIds\":[\"" + milestone + "\"],\"plannedAmounts\":[\"100000\"]"));
+        assertOk(run(campaign, "contribution", "\"donationId\":\"" + donation + "\",\"amount\":\"80000\",\"disputeRoot\":\"" + root + "\""));
+        assertOk(run(campaign, "reserve", "\"milestoneId\":\"" + milestone + "\",\"requestId\":\"" + request + "\",\"amount\":\"30000\""));
+        acceptEvidence(campaign, milestone);
+
+        String dispute = "\"donationId\":\"" + donation + "\",\"milestoneId\":\"" + milestone + "\",\"leaves\":[\"" + leaf + "\"],\"milestoneSecret\":\"";
+        assertEquals("REVERTED", run(campaign, "donor-dispute", dispute + fresh() + "\""), "a guessed secret is refused");
+        assertOk(run(campaign, "donor-dispute", dispute + Numeric.toHexString(milestoneSecret) + "\""));
+        assertEquals(1, ((Number) get("/campaigns/" + campaign + "/milestones/" + milestone).get("openDonorDisputes")).intValue());
+        assertEquals("REVERTED", run(campaign, "queue-release", "\"requestId\":\"" + request + "\""), "a donor dispute blocks the release");
+
+        String disputeId = Numeric.toHexString(org.web3j.crypto.Hash.sha3(Numeric.hexStringToByteArray(donation + milestone.substring(2))));
+        assertEquals("REVERTED", run(campaign, "close-dispute", "\"disputeId\":\"" + disputeId + "\""), "the platform's close-dispute does not reach donor disputes");
+        assertOk(asGuardian(FunctionEncoder.encode(new Function("closeDonorDispute", List.of(b32(campaign), b32(disputeId)), List.of()))));
+        assertEquals(0, ((Number) get("/campaigns/" + campaign + "/milestones/" + milestone).get("openDonorDisputes")).intValue());
+        assertOk(run(campaign, "queue-release", "\"requestId\":\"" + request + "\""));
+    }
+
     @Test
     void aReleasedRequestGetsAPayoutRecordThatOnlyTheBeneficiaryConfirms() throws Exception {
         String[] r = reserved();

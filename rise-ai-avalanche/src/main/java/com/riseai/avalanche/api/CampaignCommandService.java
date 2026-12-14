@@ -39,6 +39,7 @@ public class CampaignCommandService {
     private static final Pattern BYTES32 = Pattern.compile("0x[0-9a-fA-F]{64}");
     private static final Pattern ADDRESS = Pattern.compile("0x[0-9a-fA-F]{40}");
     private static final long GAS = 500_000;
+    private static final int MAX_MILESTONES = 64;
     private static final long OPEN_BASE_GAS = 200_000;
     private static final long OPEN_GAS_PER_MILESTONE = 70_000;
 
@@ -141,7 +142,8 @@ public class CampaignCommandService {
                         required(r.releaseDelay(), "releaseDelay"), milestones, planned), gas);
             }
             case "status" -> operator(CampaignCalls.changeStatus(id, statusCode(r.status())));
-            case "contribution" -> operator(CampaignCalls.recordContribution(id, requireId(r.donationId(), "donationId"), amount(r.amount(), "amount")));
+            case "contribution" -> operator(CampaignCalls.recordContribution(id, requireId(r.donationId(), "donationId"), amount(r.amount(), "amount"),
+                    r.disputeRoot() == null ? null : requireId(r.disputeRoot(), "disputeRoot")));
             case "anchor-evidence" -> operator(CampaignCalls.anchorEvidence(id, requireId(r.milestoneId(), "milestoneId"),
                     requireId(r.evidenceId(), "evidenceId"), requireId(r.contentHash(), "contentHash")));
             case "decide-evidence" -> operator(CampaignCalls.decideEvidence(id, requireId(r.evidenceId(), "evidenceId"), required(r.accepted(), "accepted")));
@@ -158,8 +160,19 @@ public class CampaignCommandService {
             case "settlement-refund" -> approver(CampaignCalls.recordSettlementRefund(id, requireId(r.settlementId(), "settlementId"), requireId(r.donationId(), "donationId"), amount(r.amount(), "amount")));
             case "adjustment" -> approver(CampaignCalls.recordAdjustment(id, requireId(r.adjustmentId(), "adjustmentId"), required(r.credit(), "credit"), amount(r.amount(), "amount")));
             case "execute-release" -> new Call(SignerRole.RELAYER, CampaignCalls.executeRelease(id, requireId(r.requestId(), "requestId")), GAS);
+            // The relayer only pays gas: the donor's proof authorises the dispute, and anyone else could submit it instead.
+            case "donor-dispute" -> new Call(SignerRole.RELAYER, CampaignCalls.openDonorDispute(id, requireId(r.donationId(), "donationId"),
+                    requireId(r.milestoneId(), "milestoneId"), requireId(r.milestoneSecret(), "milestoneSecret"), leaves(r.leaves())), GAS);
             default -> throw new ApiException(400, "UNKNOWN_ACTION", "unknown action " + action);
         };
+    }
+
+    private static List<String> leaves(List<String> leaves) {
+        List<String> checked = required(leaves, "leaves").stream().map(l -> requireId(l, "leaves")).toList();
+        if (checked.isEmpty() || checked.size() > MAX_MILESTONES) {
+            throw new ApiException(400, "INVALID_REQUEST", "leaves must hold 1 to " + MAX_MILESTONES + " entries");
+        }
+        return checked;
     }
 
     private static Call operator(String data) {

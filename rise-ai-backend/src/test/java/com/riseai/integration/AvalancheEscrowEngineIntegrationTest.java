@@ -52,6 +52,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
     private static final Map<String, String> KEY_TO_ACTION = new ConcurrentHashMap<>();
     private static volatile boolean down;
     private static volatile int openHolds;
+    private static volatile int openDonorDisputes;
     private static volatile Long receiptConfirmedAt;
     private static volatile boolean reservesAttested;
     private static final String ZERO = "0x" + "0".repeat(64);
@@ -109,7 +110,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
             if ("campaigns".equals(path[4]) && "GET".equals(exchange.getRequestMethod())) {
                 String kind = path.length > 6 ? path[6] : "";
                 if ("milestones".equals(kind)) {
-                    respond(exchange, 200, "{\"openHolds\":" + openHolds + "}");
+                    respond(exchange, 200, "{\"openHolds\":" + openHolds + ",\"openDonorDisputes\":" + openDonorDisputes + "}");
                 } else if ("payouts".equals(kind)) {
                     respond(exchange, 200, "{\"recorded\":true,\"bankReferenceHash\":\"0xbb\",\"recordedAt\":1700000000,\"confirmedAt\":"
                             + receiptConfirmedAt + "}");
@@ -209,6 +210,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         KEY_TO_ACTION.clear();
         down = false;
         openHolds = 0;
+        openDonorDisputes = 0;
         receiptConfirmedAt = null;
         reservesAttested = false;
         creator = user(Role.CAMPAIGN_CREATOR);
@@ -528,6 +530,71 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         assertThat(statusOf(request)).isEqualTo(DisbursementStatus.APPROVED);
     }
 
+    private static String sha256Hex(String... hexParts) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        for (String part : hexParts) {
+            digest.update(java.util.HexFormat.of().parseHex(part.substring(2)));
+        }
+        return "0x" + java.util.HexFormat.of().formatHex(digest.digest());
+    }
+
+    @Test
+    void aDonorsDisputeRootGoesOnChainAndOnlyAValidProofIsRelayedOnce() throws Exception {
+        ActiveCampaign campaign = activeCampaign(creator, admin, 3_000_000, 2_000_000);
+        UUID first = campaign.milestones().get(0);
+        UUID second = campaign.milestones().get(1);
+        String rootSecret = "0x" + "ab".repeat(32);
+        String firstSecret = sha256Hex(rootSecret, ChainValues.bytes32(first));
+        String secondSecret = sha256Hex(rootSecret, ChainValues.bytes32(second));
+        List<String> leaves = List.of(com.riseai.util.DisputeProofs.leaf(first, firstSecret), com.riseai.util.DisputeProofs.leaf(second, secondSecret));
+        String root = sha256Hex(leaves.get(0), leaves.get(1));
+
+        UUID donation = donationService.create(donor, campaign.id(),
+                new com.riseai.dto.request.CreateDonationRequest(vnd(5_000_000), "VND", null, false, null, root), null).id();
+        donationService.confirm(admin, donation, null);
+        drain();
+        assertThat(sent("contribution").body().path("disputeRoot").asText()).isEqualTo(root);
+        assertThat(donationService.get(donor, donation).disputeRoot()).isEqualTo(root);
+
+        assertError(() -> donationService.openChainDispute(donor, donation,
+                new com.riseai.dto.request.OpenChainDisputeRequest(first, secondSecret, leaves)), com.riseai.exception.ErrorCode.INVALID_REQUEST);
+        assertError(() -> donationService.openChainDispute(user(Role.DONOR), donation,
+                new com.riseai.dto.request.OpenChainDisputeRequest(first, firstSecret, leaves)), com.riseai.exception.ErrorCode.RESOURCE_NOT_FOUND);
+        assertThat(actions()).doesNotContain("donor-dispute");
+
+        donationService.openChainDispute(donor, donation, new com.riseai.dto.request.OpenChainDisputeRequest(first, firstSecret, leaves));
+        assertError(() -> donationService.openChainDispute(donor, donation,
+                new com.riseai.dto.request.OpenChainDisputeRequest(first, firstSecret, leaves)), com.riseai.exception.ErrorCode.DUPLICATE_OPERATION);
+        drain();
+        Sent dispute = sent("donor-dispute");
+        assertThat(dispute.body().path("milestoneId").asText()).isEqualTo(ChainValues.bytes32(first));
+        assertThat(dispute.body().path("milestoneSecret").asText()).isEqualTo(firstSecret);
+        assertThat(dispute.body().path("leaves").get(1).asText()).isEqualTo(leaves.get(1));
+        assertThat(dispute.body().has("rootSecret")).isFalse();
+
+        donationService.openChainDispute(donor, donation, new com.riseai.dto.request.OpenChainDisputeRequest(second, secondSecret, leaves));
+    }
+
+    @Test
+    void aDonorDisputeShowsInTheChainViewAndAQueueRevertWaitsInsteadOfFailing() {
+        ActiveCampaign campaign = funded(3_000_000);
+        UUID request = approved(campaign);
+        drain();
+        REVERT_ACTIONS.put("queue-release", "disputed");
+        openDonorDisputes = 1;
+        disbursementService.release(admin, request);
+        for (int i = 0; i < 4; i++) {
+            relay.relayOnce();
+        }
+        assertThat(commandStatus(request, "queue-release")).as("a temporary on-chain block re-arms the command").isEqualTo("PENDING");
+        assertThat(chainView(campaign, request).chainStatus()).isEqualTo("BLOCKED_BY_DISPUTE");
+
+        REVERT_ACTIONS.clear();
+        openDonorDisputes = 0;
+        drain();
+        assertThat(statusOf(request)).isEqualTo(DisbursementStatus.RELEASED);
+    }
+
     @Test
     void afterAReleaseThePayoutIsRecordedAndTheBeneficiarysConfirmationShows() {
         ActiveCampaign campaign = funded(3_000_000);
@@ -563,6 +630,8 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         assertThat(attested.heldAtAttestation()).isEqualByComparingTo("5000000");
         assertThat(attested.gap()).isEqualByComparingTo("100000");
         assertThat(attested.attestedAt()).isEqualTo(java.time.Instant.ofEpochSecond(1_700_000_000L));
+        assertThat(attested.stale()).as("an attestation older than seven days is flagged").isTrue();
+        assertThat(none.stale()).isNull();
 
         down = true;
         assertThat(transparencyService.reserves().available()).isFalse();
@@ -581,7 +650,7 @@ class AvalancheEscrowEngineIntegrationTest extends AbstractMySqlIntegrationTest 
         String toBeneficiary = "{\"from\":{\"address\":\"0xE5\"},\"to\":{\"address\":\"" + BENEFICIARY.toUpperCase().replace("0X", "0x")
                 + "\"},\"value\":\"1000000000\",\"erc20Token\":{\"symbol\":\"rVND\",\"decimals\":2}}";
         dataApiBody = "{\"transactions\":["
-                + indexed("0xABC", OPERATOR, "0x7c466f55", true, "") + ","
+                + indexed("0xABC", OPERATOR, "0x7c938cf0", true, "") + ","
                 + indexed("0x" + "11".repeat(32), GUARDIAN, "0x069a31ba", true, "") + ","
                 + indexed("0x" + "22".repeat(32), OPERATOR, "0x2197d12c", false, "") + ","
                 + indexed("0x" + "33".repeat(32), APPROVER, "0x2197d12c", true, toBeneficiary)

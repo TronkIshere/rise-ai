@@ -134,15 +134,21 @@ public class TransparencyServiceImpl implements TransparencyService {
             }
         }
         List<CampaignChainResponse.Disbursement> result = new ArrayList<>();
-        Map<UUID, Integer> holdsByMilestone = new HashMap<>();
+        Map<UUID, AvalancheGatewayClient.MilestoneBlocks> blocksByMilestone = new HashMap<>();
         for (DisbursementRequest request : disbursements.findByCampaignIdOrderByCreatedAtAsc(campaignId)) {
             Map<String, ChainCommand> flow = releaseFlow.getOrDefault(request.getId(), Map.of());
             String chainStatus = chainStatus(flow, request.getRequestStatus());
             Integer holds = null;
             if (HOLDABLE.contains(chainStatus)) {
-                holds = holdsByMilestone.computeIfAbsent(request.getMilestoneId(), milestone -> openHolds(campaignId, milestone));
-                if (holds != null && holds > 0 && !"RESERVED_ON_CHAIN".equals(chainStatus)) {
-                    chainStatus = "HELD_BY_GUARDIAN";
+                AvalancheGatewayClient.MilestoneBlocks blocks = blocksByMilestone.computeIfAbsent(request.getMilestoneId(),
+                        milestone -> milestoneBlocks(campaignId, milestone));
+                holds = blocks == null ? null : blocks.holds();
+                if (blocks != null && !"RESERVED_ON_CHAIN".equals(chainStatus)) {
+                    if (blocks.donorDisputes() > 0) {
+                        chainStatus = "BLOCKED_BY_DISPUTE";
+                    } else if (blocks.holds() > 0) {
+                        chainStatus = "HELD_BY_GUARDIAN";
+                    }
                 }
             }
             Instant releaseAt = Set.of("IN_OBJECTION_WINDOW", "BLOCKED_BY_DISPUTE", "HELD_BY_GUARDIAN").contains(chainStatus)
@@ -210,10 +216,12 @@ public class TransparencyServiceImpl implements TransparencyService {
         }
         BigDecimal held = vnd(r.currentHeld());
         if (!r.attested()) {
-            return new ReservesResponse(true, true, false, null, null, null, null, null, null, held, null);
+            return new ReservesResponse(true, true, false, null, null, null, null, null, null, held, null, null);
         }
-        return new ReservesResponse(true, true, true, r.period(), r.attestedAt() == null ? null : Instant.ofEpochSecond(r.attestedAt()), r.attester(),
-                vnd(r.bankBalance()), vnd(r.heldAtAttestation()), vnd(r.gap()), held, r.statementHash());
+        Instant attestedAt = r.attestedAt() == null ? null : Instant.ofEpochSecond(r.attestedAt());
+        boolean stale = attestedAt == null || attestedAt.plus(properties.reservesMaxAge()).isBefore(Instant.now());
+        return new ReservesResponse(true, true, true, r.period(), attestedAt, r.attester(),
+                vnd(r.bankBalance()), vnd(r.heldAtAttestation()), vnd(r.gap()), held, r.statementHash(), stale);
     }
 
     /** rVND has the ledger's two decimals, so base units are hundredths of a VND. */
@@ -221,9 +229,9 @@ public class TransparencyServiceImpl implements TransparencyService {
         return baseUnits == null ? null : new BigDecimal(baseUnits).movePointLeft(2);
     }
 
-    private Integer openHolds(UUID campaignId, UUID milestoneId) {
+    private AvalancheGatewayClient.MilestoneBlocks milestoneBlocks(UUID campaignId, UUID milestoneId) {
         try {
-            return gateway.openHolds(ChainValues.bytes32(campaignId), ChainValues.bytes32(milestoneId));
+            return gateway.milestoneBlocks(ChainValues.bytes32(campaignId), ChainValues.bytes32(milestoneId));
         } catch (RuntimeException ex) {
             return null;
         }

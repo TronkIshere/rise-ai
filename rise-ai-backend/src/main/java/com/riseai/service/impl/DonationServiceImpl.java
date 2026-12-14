@@ -2,10 +2,12 @@ package com.riseai.service.impl;
 
 import com.riseai.configuration.RiseProperties;
 import com.riseai.dto.request.CreateDonationRequest;
+import com.riseai.dto.request.OpenChainDisputeRequest;
 import com.riseai.dto.response.DonationResponse;
 import com.riseai.entity.Campaign;
 import com.riseai.entity.Donation;
 import com.riseai.entity.EscrowLedgerEntry;
+import com.riseai.entity.Milestone;
 import com.riseai.enums.CampaignStatus;
 import com.riseai.enums.DonationStatus;
 import com.riseai.enums.PaymentMethod;
@@ -14,6 +16,7 @@ import com.riseai.exception.ApplicationException;
 import com.riseai.exception.ErrorCode;
 import com.riseai.mapper.RiseEvents;
 import com.riseai.repository.DonationRepository;
+import com.riseai.repository.MilestoneRepository;
 import com.riseai.repository.UserRepository;
 import com.riseai.security.AuthUser;
 import com.riseai.service.AuditService;
@@ -22,6 +25,7 @@ import com.riseai.service.DomainEventPublisher;
 import com.riseai.service.DonationService;
 import com.riseai.service.EscrowEngine;
 import com.riseai.util.Codes;
+import com.riseai.util.DisputeProofs;
 import com.riseai.util.Money;
 import com.riseai.util.States;
 import lombok.RequiredArgsConstructor;
@@ -47,6 +51,7 @@ public class DonationServiceImpl implements DonationService {
     private static final String ENTITY = "DONATION";
 
     private final DonationRepository donationRepository;
+    private final MilestoneRepository milestoneRepository;
     private final UserRepository userRepository;
     private final CampaignService campaignService;
     private final EscrowEngine escrowEngine;
@@ -96,6 +101,7 @@ public class DonationServiceImpl implements DonationService {
         donation.setAnonymous(Boolean.TRUE.equals(request.anonymous()));
         donation.setDonorMessage(request.donorMessage());
         donation.setIdempotencyKey(idempotencyKey);
+        donation.setDisputeRoot(request.disputeRoot() == null ? null : request.disputeRoot().toLowerCase(java.util.Locale.ROOT));
         donationRepository.saveAndFlush(donation);
         auditService.transition(actor.id(), "DONATION_CREATED", ENTITY, donation.getId(), null, DonationStatus.PENDING,
                 "Amount " + amount.toPlainString() + " " + currency);
@@ -152,6 +158,30 @@ public class DonationServiceImpl implements DonationService {
         States.require(donation.getDonationStatus(), DonationStatus.PENDING);
         move(donation, DonationStatus.CANCELLED, actor.id(), "DONATION_CANCELLED", "Cancelled by donor");
         return DonationResponse.full(donation, donorName(donation.getDonorId()));
+    }
+
+    @Transactional
+    @Override
+    public void openChainDispute(AuthUser actor, UUID id, OpenChainDisputeRequest request) {
+        Donation donation = donationRepository.findById(id).orElseThrow(() -> ApplicationException.notFound("Donation"));
+        if (!AuthUser.require(actor).is(donation.getDonorId())) {
+            throw ApplicationException.notFound("Donation");
+        }
+        if (!DonationStatus.COUNTED.contains(donation.getDonationStatus()) || donation.refundableAmount().signum() <= 0) {
+            throw new ApplicationException(ErrorCode.INVALID_STATE_TRANSITION, "Only a confirmed donation that was not fully refunded can dispute");
+        }
+        if (donation.getDisputeRoot() == null) {
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST, "This donation was made without a dispute code");
+        }
+        Milestone milestone = milestoneRepository.findById(request.milestoneId())
+                .filter(m -> m.getCampaignId().equals(donation.getCampaignId()))
+                .orElseThrow(() -> ApplicationException.notFound("Milestone"));
+        if (!DisputeProofs.valid(donation.getDisputeRoot(), milestone.getId(), request.milestoneSecret(), request.leaves())) {
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST, "The dispute code does not match this donation");
+        }
+        escrowEngine.relayDonorDispute(donation.getCampaignId(), donation.getId(), milestone.getId(), request.milestoneSecret().toLowerCase(java.util.Locale.ROOT),
+                request.leaves().stream().map(l -> l.toLowerCase(java.util.Locale.ROOT)).toList(), actor.id());
+        auditService.record(actor.id(), "DONOR_CHAIN_DISPUTE_REQUESTED", ENTITY, donation.getId(), null, null, Map.of("milestoneId", milestone.getId().toString()));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

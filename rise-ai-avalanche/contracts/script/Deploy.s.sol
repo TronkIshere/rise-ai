@@ -102,7 +102,7 @@ contract Deploy is Script {
         vm.serializeAddress(key, "anchorer", anchorer);
         vm.serializeAddress(key, "guardian", guardian);
         vm.serializeUint(key, "minReleaseDelay", minReleaseDelay);
-        vm.serializeString(key, "contractVersion", "2");
+        vm.serializeString(key, "contractVersion", "3");
         string memory json = vm.serializeUint(key, "startBlock", startBlock);
         vm.writeJson(json, string.concat("./deployments/", environment, ".json"));
     }

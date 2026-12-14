@@ -64,6 +64,7 @@ rise:
     release-delay: ${RISE_AVALANCHE_RELEASE_DELAY:PT24H}
     data-api-url: ${RISE_AVALANCHE_DATA_API_URL:https://data-api.avax.network/v1}
     data-api-key: ${RISE_AVALANCHE_DATA_API_KEY:}
+    reserves-max-age: ${RISE_AVALANCHE_RESERVES_MAX_AGE:P7D}
   simulation:
     donation-confirmation-enabled: true
   seed:

@@ -18,6 +18,7 @@ What the contract enforces, even against the platform's own keys:
 | Value leaves only to the campaign's fixed beneficiary (release) or the treasury (refund) | `executeRelease`, refunds |
 | A milestone never releases more than its planned budget | `reserve` |
 | An **independent guardian** can hold a milestone's releases directly on-chain. The platform cannot lift the hold early (only the guardian can, or anyone after 14 days) and cannot revoke or appoint the guardian | `placeHold`, `liftHold`, `GUARDIAN_ROLE` |
+| A **donor** can block a milestone's releases for 7 days with the dispute code on their receipt, without a wallet. Anyone may submit the proof, so the platform cannot suppress it, and the platform cannot close it: only the guardian can close it early (contract version 3) | `openDonorDispute`, `closeDonorDispute` |
 | The guardian attests the escrow bank balance; a balance below `totalHeld` is a public reserve gap | `attestReserves` |
 | After a release, the platform records the bank transfer reference, and only the beneficiary's own wallet can confirm receiving it | `recordPayout`, `confirmReceipt` |
 | The ledger, audit log and monitoring history are anchored as chained Merkle roots; editing, deleting or back-dating a row shows as MISMATCH | `RiseAnchor`, `GET /api/v1/transparency/anchors` |
@@ -26,10 +27,21 @@ What the chain does **not** guarantee:
 
 - **That evidence is true.** A hash proves a file was not changed after anchoring, not that its content is real.
 - **That the bank balance is real** beyond the guardian's word. Proof of reserves is as good as the guardian's independence and the bank statement it hashes.
-- **That a donor's dispute reaches the chain.** Donors hold no wallet, so the backend relays disputes. The guardian is the counterweight: it can hold a milestone without the platform.
+- **That a dispute filed on the website reaches the chain.** Disputes filed through the platform's dispute form are relayed by the backend (`openDispute`), and the platform can close those. The donor's own on-chain dispute (`openDonorDispute`) is the counterweight: it needs only the receipt's dispute code, and the backend's relay is a convenience, not a gate.
+- **That a donation was recorded at all, or with the right dispute root.** The platform records contributions. A donor can check `getDisputeRoot` against the root shown on their receipt.
 - **Key custody.** Fuji uses operator-held keystores (ADR-009). Production needs KMS/HSM and a multisig approver (ADR-005), plus an external contract review (`docs/decisions-pending.md`, P6).
 
-Independent checks anyone can run without trusting the platform: read the verified contract on Snowtrace, call its views (`getCampaign`, `openHoldCount`, `getReserveAttestation`, `getPayout`), and compare `GET /api/v1/transparency/activity`, which lists the escrow's transactions as the **Avalanche Data API** indexed them and flags any successful platform-signed transaction the backend never recorded.
+Independent checks anyone can run without trusting the platform: read the verified contract on Snowtrace, call its views (`getCampaign`, `openHoldCount`, `openDonorDisputeCount`, `getDisputeRoot`, `getReserveAttestation`, `getPayout`), and compare `GET /api/v1/transparency/activity`, which lists the escrow's transactions as the **Avalanche Data API** indexed them and flags any successful platform-signed transaction the backend never recorded.
+
+### Donor disputes (contract version 3)
+
+The donor's browser picks a 32-byte random root secret `s` when the donation is created, and the platform never sees it. For every milestone `m` of the campaign it derives `milestoneSecret = sha256(s ++ m)` and `leaf = sha256(m ++ sha256(milestoneSecret))`; the `disputeRoot` sent with the donation is `sha256(leaf_1 ++ ... ++ leaf_n)`. When the admin confirms the donation, `recordContribution` stores that root.
+
+To dispute milestone `m`, anyone submits `openDonorDispute(campaign, donation, m, milestoneSecret, leaves)`. Revealing one milestone's secret says nothing about the others, so nobody (the platform included) can use a revealed secret to spend the donor's right on another milestone. Each donation can dispute each milestone once. A dispute blocks `queueRelease` and `executeRelease` on that milestone for `DONOR_DISPUTE_MAX` (7 days); the guardian may close it earlier, anyone after expiry. A fully refunded donation can no longer dispute.
+
+The backend relays a dispute only after checking the proof itself (`DisputeProofs`), so a wrong code never costs gas: `POST /api/v1/donations/{id}/chain-disputes`. A queue-release that reverts while a hold or donor dispute is open waits and retries instead of failing.
+
+Owner decisions (2026-12-13): 7-day expiry, only the guardian closes early, one dispute per milestone per donation, reserve attestations flagged stale after 7 days (`rise.avalanche.reserves-max-age`).
 
 ## Layout
 
@@ -109,6 +121,18 @@ The guardian and the beneficiary act from their own wallets, for example MetaMas
        AVALANCHE_DB_URL / USERNAME / PASSWORD: a local MySQL database named avalanche_gateway
 
 3. Start the backend with `RISE_ESCROW_ENGINE=avalanche`, `RISE_AVALANCHE_INTERNAL_API_KEY` (same key), `RISE_AVALANCHE_BENEFICIARY_ADDRESS` and `RISE_AVALANCHE_RELEASE_DELAY` (for example `PT2M` for a demo, `PT24H` otherwise).
+
+### Fuji deployment, contract version 3 (2026-12-14)
+
+Deployed by the owner from the deployer keystore at block 62,602,400, same operator, approver and guardian as version 2. All three contracts are source-verified on Snowtrace (Routescan). Manifest: `contracts/deployments/AVALANCHE_FUJI.json`; version 2's manifest is kept as `AVALANCHE_FUJI.v2.json`.
+
+| Contract | Address | Deploy tx |
+|---|---|---|
+| CampaignEscrow | [`0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF`](https://testnet.snowtrace.io/address/0x76c3D9aC1ee2EAbDe7F6391d23ba8f1Adbc56abF) | [`0x4568e46d…04ee`](https://testnet.snowtrace.io/tx/0x4568e46d399aeb4f1599b54194451490b0f36c39eaec861fa1bbd66b195004ee) |
+| RiseVND (rVND) | [`0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA`](https://testnet.snowtrace.io/address/0x1A5e4B7d3c35CEF7357c4aEa7aC47ec5cF47AFfA) | [`0xa2ba0656…2f55`](https://testnet.snowtrace.io/tx/0xa2ba0656fee2251154411b33bceb91f033aca7f55b1cf6aaa4804fca09462f55) |
+| RiseAnchor | [`0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e`](https://testnet.snowtrace.io/address/0xc26F76907Ad8e07080cE5659DecDbb2a1C81c65e) | [`0x5a9c29a9…2096`](https://testnet.snowtrace.io/tx/0x5a9c29a9a3e0fb368f4ad356b4c3965760b6c1c9e0edd668c08847ca013f2096) |
+
+Read back from the chain (`scripts/verify-fuji.sh`, 14/14 PASS on 2026-12-14): bytecode at all three, the escrow pins the deployed rVND, operator, approver, guardian and anchorer hold their roles, the platform admin does not hold `GUARDIAN_ROLE`, which is its own admin. `DONOR_DISPUTE_MAX` is 604,800 seconds (7 days), `GUARDIAN_HOLD_MAX` 1,209,600 (14 days). Nothing has run on version 3 yet: `totalHeld` 0, no anchors.
 
 ### Fuji deployment, contract version 2 (2026-11-14)
 

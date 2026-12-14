@@ -29,7 +29,10 @@ public final class CampaignEvents {
             "GuardianHoldLifted(bytes32,bytes32,bytes32,address,bool)",
             "ReservesAttested(uint64,address,uint256,uint256,bytes32)",
             "PayoutRecorded(bytes32,bytes32,bytes32)",
-            "ReceiptConfirmed(bytes32,bytes32,address)");
+            "ReceiptConfirmed(bytes32,bytes32,address)",
+            "DisputeRootRecorded(bytes32,bytes32,bytes32)",
+            "DonorDisputeOpened(bytes32,bytes32,bytes32,bytes32,uint64)",
+            "DonorDisputeClosed(bytes32,bytes32,bytes32,address,bool)");
 
     private CampaignEvents() {
     }

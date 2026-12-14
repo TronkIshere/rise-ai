@@ -25,6 +25,8 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     uint256 public constant MAX_MILESTONES = 64;
     /// @notice After this long anyone may lift a guardian hold, so a lost guardian key cannot freeze a milestone forever.
     uint64 public constant GUARDIAN_HOLD_MAX = 14 days;
+    /// @notice A donor's dispute blocks a milestone's releases this long unless the guardian closes it earlier.
+    uint64 public constant DONOR_DISPUTE_MAX = 7 days;
 
     enum EscrowStatus {
         None,
@@ -110,6 +112,15 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         bytes32 milestoneId;
     }
 
+    /// @dev Opened by a donor with a secret only they hold. The platform cannot close it; the guardian can, and anyone after expiry.
+    struct DonorDispute {
+        bool open;
+        bool exists;
+        bytes32 milestoneId;
+        bytes32 donationId;
+        uint64 openedAt;
+    }
+
     struct GuardianHold {
         bool open;
         bool exists;
@@ -137,6 +148,11 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     event CampaignOpened(bytes32 indexed campaignId, address indexed beneficiary, uint256 target, uint64 releaseDelay, uint256 milestoneCount);
     event EscrowStatusChanged(bytes32 indexed campaignId, EscrowStatus previous, EscrowStatus current);
     event ContributionConfirmed(bytes32 indexed campaignId, bytes32 indexed donationId, uint256 amount);
+    event DisputeRootRecorded(bytes32 indexed campaignId, bytes32 indexed donationId, bytes32 disputeRoot);
+    event DonorDisputeOpened(
+        bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed disputeId, bytes32 donationId, uint64 expiresAt
+    );
+    event DonorDisputeClosed(bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed disputeId, address by, bool expired);
     event FundsReserved(bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed requestId, uint256 amount);
     event ReservationCancelled(bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed requestId, uint256 amount);
     event ReleaseQueued(bytes32 indexed campaignId, bytes32 indexed milestoneId, bytes32 indexed requestId, uint256 amount, uint64 releaseAt);
@@ -184,6 +200,8 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     error HoldNotExpired(uint64 expiresAt);
     error GuardianConflict();
     error NotBeneficiary();
+    error BadDisputeProof();
+    error DisputeNotExpired(uint64 expiresAt);
 
     IERC20 public immutable token;
     address public immutable treasury;
@@ -206,6 +224,9 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     mapping(bytes32 campaignId => mapping(bytes32 holdId => GuardianHold)) private holds;
     mapping(bytes32 campaignId => mapping(bytes32 milestoneId => uint32)) private openHolds;
     mapping(bytes32 campaignId => mapping(bytes32 requestId => Payout)) private payouts;
+    mapping(bytes32 campaignId => mapping(bytes32 donationId => bytes32)) private disputeRoots;
+    mapping(bytes32 campaignId => mapping(bytes32 disputeId => DonorDispute)) private donorDisputes;
+    mapping(bytes32 campaignId => mapping(bytes32 milestoneId => uint32)) private openDonorDisputes;
 
     ReserveAttestation private latestReserves;
 
@@ -275,7 +296,9 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
     // Contributions: written when an admin confirms a donation, never when it is created
     // ---------------------------------------------------------------------------------------------------------------
 
-    function recordContribution(bytes32 campaignId, bytes32 donationId, uint256 amount)
+    /// @param disputeRoot sha256 over the donor's per-milestone leaves (see openDonorDispute), computed in the donor's browser.
+    /// Zero means the donor holds no on-chain dispute right for this donation.
+    function recordContribution(bytes32 campaignId, bytes32 donationId, uint256 amount, bytes32 disputeRoot)
         external
         onlyRole(OPERATOR_ROLE)
         whenNotPaused
@@ -291,6 +314,10 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         totalHeld += amount;
         _checkIdentity(c);
         emit ContributionConfirmed(campaignId, donationId, amount);
+        if (disputeRoot != bytes32(0)) {
+            disputeRoots[campaignId][donationId] = disputeRoot;
+            emit DisputeRootRecorded(campaignId, donationId, disputeRoot);
+        }
         token.safeTransferFrom(treasury, address(this), amount);
     }
 
@@ -405,7 +432,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         if (r.reservedBy == msg.sender) revert SameActor();
         Milestone storage m = milestones[campaignId][r.milestoneId];
         if (m.acceptedEvidence == 0) revert MissingAcceptedEvidence();
-        if (m.openDisputes != 0) revert MilestoneDisputed();
+        if (m.openDisputes != 0 || openDonorDisputes[campaignId][r.milestoneId] != 0) revert MilestoneDisputed();
         if (openHolds[campaignId][r.milestoneId] != 0) revert MilestoneHeld();
 
         r.status = ReservationStatus.Queued;
@@ -421,7 +448,7 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         if (r.status != ReservationStatus.Queued) revert InvalidRecordStatus();
         if (block.timestamp < r.releaseAt) revert ReleaseNotDue(r.releaseAt);
         Milestone storage m = milestones[campaignId][r.milestoneId];
-        if (m.openDisputes != 0) revert MilestoneDisputed();
+        if (m.openDisputes != 0 || openDonorDisputes[campaignId][r.milestoneId] != 0) revert MilestoneDisputed();
         if (openHolds[campaignId][r.milestoneId] != 0) revert MilestoneHeld();
 
         uint256 amount = r.amount;
@@ -435,6 +462,62 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
         _checkIdentity(c);
         emit FundsReleased(campaignId, r.milestoneId, requestId, amount, to);
         token.safeTransfer(to, amount);
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Donor disputes: a donor blocks a milestone without a wallet or the platform's cooperation
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /// @notice Anyone may submit; the proof is what authorises it. The donor's browser picks a root secret s, derives
+    /// milestoneSecret = sha256(s ++ milestoneId) and leaf = sha256(milestoneId ++ sha256(milestoneSecret)) per milestone, and the
+    /// disputeRoot is sha256 over all leaves. Revealing one milestoneSecret reveals nothing about the other milestones.
+    /// One dispute per donation and milestone, so a donor cannot block the same milestone twice.
+    function openDonorDispute(
+        bytes32 campaignId,
+        bytes32 donationId,
+        bytes32 milestoneId,
+        bytes32 milestoneSecret,
+        bytes32[] calldata leaves
+    ) external {
+        _campaign(campaignId);
+        _milestone(campaignId, milestoneId);
+        bytes32 root = disputeRoots[campaignId][donationId];
+        if (root == bytes32(0) || leaves.length > MAX_MILESTONES || sha256(abi.encodePacked(leaves)) != root) revert BadDisputeProof();
+        bytes32 leaf = sha256(abi.encodePacked(milestoneId, sha256(abi.encodePacked(milestoneSecret))));
+        bool found;
+        for (uint256 i; i < leaves.length && !found; ++i) {
+            found = leaves[i] == leaf;
+        }
+        if (!found) revert BadDisputeProof();
+        Contribution storage d = contributions[campaignId][donationId];
+        if (d.amount == d.refunded) revert InvalidRecordStatus();
+        bytes32 disputeId = donorDisputeId(donationId, milestoneId);
+        DonorDispute storage dd = donorDisputes[campaignId][disputeId];
+        if (dd.exists) revert AlreadyRecorded();
+        dd.exists = true;
+        dd.open = true;
+        dd.milestoneId = milestoneId;
+        dd.donationId = donationId;
+        dd.openedAt = uint64(block.timestamp);
+        openDonorDisputes[campaignId][milestoneId] += 1;
+        emit DonorDisputeOpened(campaignId, milestoneId, disputeId, donationId, dd.openedAt + DONOR_DISPUTE_MAX);
+    }
+
+    /// @notice The guardian may close a donor dispute at any time; anyone may close it once it has expired. The platform cannot.
+    function closeDonorDispute(bytes32 campaignId, bytes32 disputeId) external {
+        DonorDispute storage dd = donorDisputes[campaignId][disputeId];
+        if (!dd.exists) revert UnknownRecord();
+        if (!dd.open) revert InvalidRecordStatus();
+        uint64 expiresAt = dd.openedAt + DONOR_DISPUTE_MAX;
+        bool expired = block.timestamp >= expiresAt;
+        if (!expired && !hasRole(GUARDIAN_ROLE, msg.sender)) revert DisputeNotExpired(expiresAt);
+        dd.open = false;
+        openDonorDisputes[campaignId][dd.milestoneId] -= 1;
+        emit DonorDisputeClosed(campaignId, dd.milestoneId, disputeId, msg.sender, expired);
+    }
+
+    function donorDisputeId(bytes32 donationId, bytes32 milestoneId) public pure returns (bytes32) {
+        return keccak256(abi.encode(donationId, milestoneId));
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -659,6 +742,18 @@ contract CampaignEscrow is AccessControl, Pausable, ReentrancyGuard {
 
     function openHoldCount(bytes32 campaignId, bytes32 milestoneId) external view returns (uint32) {
         return openHolds[campaignId][milestoneId];
+    }
+
+    function getDonorDispute(bytes32 campaignId, bytes32 disputeId) external view returns (DonorDispute memory) {
+        return donorDisputes[campaignId][disputeId];
+    }
+
+    function openDonorDisputeCount(bytes32 campaignId, bytes32 milestoneId) external view returns (uint32) {
+        return openDonorDisputes[campaignId][milestoneId];
+    }
+
+    function getDisputeRoot(bytes32 campaignId, bytes32 donationId) external view returns (bytes32) {
+        return disputeRoots[campaignId][donationId];
     }
 
     function getPayout(bytes32 campaignId, bytes32 requestId) external view returns (Payout memory) {

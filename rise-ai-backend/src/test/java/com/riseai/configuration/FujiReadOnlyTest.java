@@ -33,7 +33,7 @@ class FujiReadOnlyTest {
 
     private AvalancheEscrowProperties properties(String url) {
         return new AvalancheEscrowProperties(URI.create(url), "unit-test-internal", null, null,
-                null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null, null);
     }
 
     @Test
