@@ -13,6 +13,9 @@ const endpoints = [
   ['/api/v1/campaigns/{campaignId}/donations','post'],
   ['/api/v1/donations/me','get'],
   ['/api/v1/donations/{id}/cancel','post'],
+  ['/api/v1/donations/{id}/chain-disputes','post'],
+  ['/api/v1/donations/{id}/chain-disputes/{milestoneId}','get'],
+  ['/api/v1/transparency/campaigns/{campaignId}','get'],
   ['/api/v1/donations/{donationId}/refunds','post'],
   ['/api/v1/refunds/me','get'],
   ['/api/v1/refunds/{id}/cancel','post'],
@@ -99,6 +102,9 @@ const endpoints = [
 for (const [path, method] of endpoints) {
   if (!spec.paths?.[path]?.[method]) errors.push(method + ' ' + path + ' missing');
 }
+if (!spec.paths?.['/api/v1/donations/{id}/chain-disputes']?.post?.responses?.[202]) {
+  errors.push('donor chain dispute must document HTTP 202');
+}
 for (const [schema, fields] of Object.entries({
   LoginRequest: ['email','password'],
   TokenResponse: ['accessToken','refreshToken','user'],
@@ -107,8 +113,11 @@ for (const [schema, fields] of Object.entries({
   FundingSummary: ['netRaised','totalDisbursed','progressPercent'],
   MilestoneResponse: ['id','sequenceNumber','milestoneStatus','plannedAmount','releasedAmount'],
   PageResponseCampaignResponse: ['data','currentPage','totalPages'],
-  CreateDonationRequest: ['amount','anonymous','currency','donorMessage','paymentMethod'],
-  DonationResponse: ['id','donationStatus','campaignId','amount','refundedAmount'],
+  CreateDonationRequest: ['amount','anonymous','currency','donorMessage','paymentMethod','disputeRoot'],
+  DonationResponse: ['id','donationStatus','campaignId','amount','refundedAmount','disputeRoot'],
+  DonorChainDisputeResponse: ['donationId','milestoneId','status','openedAt','expiresAt','observedAt','relayStatus','relayTxHash'],
+  OpenChainDisputeRequest: ['milestoneId','milestoneSecret','leaves'],
+  Transaction: ['action','referenceId','status','txHash','explorerUrl'],
   CreateRefundRequest: ['amount','reason'],
   RefundResponse: ['refundStatus','donationId','externalPaymentStatus'],
   OpenDisputeRequest: ['title','description','disputeType'],

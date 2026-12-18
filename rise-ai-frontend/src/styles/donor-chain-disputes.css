@@ -1,0 +1,168 @@
+/* U7 and U8 share the approved Donor receipt treatment. */
+.donor-dispute-card {
+  --dispute-stroke: var(--donor-art-ink, var(--color-brand-ink));
+  --dispute-shadow: var(--donor-art-color-174735, var(--color-brand-hover));
+  --dispute-title: color-mix(in srgb, var(--donor-art-color-4fe6ab) 36%, var(--donor-art-color-c1f3d6));
+  --dispute-surface: var(--color-soft-mint);
+  --dispute-text: var(--color-brand-ink);
+  min-width: 0;
+  border: 2.5px solid var(--dispute-stroke);
+  border-radius: 14px;
+  box-shadow: 4px 4px var(--dispute-shadow);
+  background: var(--dispute-surface);
+  color: var(--dispute-text);
+  font-family: "Rise AI Approved Be Vietnam Pro", var(--font-sans);
+}
+.donor-dispute-card[data-tone="amber"] {
+  --dispute-title: color-mix(in srgb, var(--donor-art-color-ffb96c) 55%, var(--donor-art-color-ffe1a7));
+  --dispute-surface: var(--donor-art-color-fff6e8);
+  --dispute-text: var(--donor-art-color-673410, var(--color-copy));
+}
+.donor-dispute-card[data-tone="cyan"] {
+  --dispute-title: color-mix(in srgb, var(--donor-art-sky) 67%, var(--donor-art-skybg));
+  --dispute-surface: var(--donor-art-skybg);
+}
+.donor-art-receipt .donor-dispute-card { margin: 16px 4px 4px 0; }
+.donor-dispute-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 8px 13px;
+  border-bottom: 2px solid var(--dispute-stroke);
+  border-radius: 11px 11px 0 0;
+  background: var(--dispute-title);
+}
+.donor-dispute-card .donor-dispute-head h3,
+.rise-dashboard.donor-dashboard.donor-art-scope .donor-dispute-head h3 {
+  margin: 0;
+  color: inherit;
+  font: 800 17px/1.4 "Rise AI Approved Be Vietnam Pro", var(--font-sans);
+}
+.donor-dispute-head .campaign-flow-checkbox {
+  align-items: center;
+  flex: 1;
+  min-height: 44px;
+  color: inherit;
+  font-size: 16px;
+  font-weight: 800;
+}
+.donor-dispute-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--dispute-stroke);
+  border-radius: 9px;
+  box-shadow: 1.5px 1.5px var(--dispute-shadow);
+  background: var(--color-surface);
+  color: var(--dispute-stroke);
+}
+.donor-dispute-body { display: grid; gap: 10px; padding: 12px 14px; }
+.donor-dispute-body p,
+.campaign-flow-success .donor-dispute-body p { margin: 0; color: inherit; font-size: 14px; line-height: 1.55; }
+.donor-dispute-body :is(h3, button, summary) { scroll-margin-block: 16px; }
+.donor-dispute-body > span:empty { display: none; }
+.rise-dashboard .dashboard-section .donor-dispute-form { display: grid; gap: 8px; margin: 7px 0 12px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.donor-dispute-proof-input { display: grid; gap: 8px; }
+.rise-dashboard.donor-dashboard.donor-art-scope .donor-dispute-form label { margin: 0; color: inherit; font-size: 14px; font-weight: 700; }
+.donor-dispute-card .donor-dispute-form :is(select, input) {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 11px;
+  border: 2px solid var(--dispute-stroke);
+  border-radius: 10px;
+  background: var(--color-surface);
+  font-size: 14px;
+}
+.donor-dispute-card .donor-dispute-form [aria-invalid="true"] { border-color: var(--color-danger); }
+.donor-dispute-code {
+  display: block;
+  padding: 8px 10px;
+  border: 1px solid var(--color-muted);
+  border-radius: 8px;
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.donor-dispute-actions { display: flex; flex-wrap: wrap; align-items: start; gap: 10px; }
+.donor-dispute-card .donor-dispute-button,
+.rise-dashboard.donor-dashboard.donor-art-scope .donor-dispute-form button.donor-dispute-button {
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--dispute-stroke);
+  border-radius: 10px;
+  box-shadow: 2.5px 2.5px var(--dispute-shadow);
+  background: var(--donor-art-color-c1f3d6, var(--color-soft-mint));
+  color: var(--dispute-stroke);
+  font-size: 13px;
+  font-weight: 800;
+}
+.donor-dispute-card .donor-dispute-button.bg-surface { background: var(--color-surface); }
+.donor-dispute-card .donor-dispute-button:not(:disabled):hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px var(--dispute-shadow);
+}
+.donor-dispute-card .donor-dispute-collapse {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 5px 6px;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+.donor-dispute-notice {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--donor-art-sky) 33%, var(--donor-art-skybg));
+  font-size: 14px;
+}
+.donor-dispute-notice svg { flex: none; }
+.donor-dispute-notice[data-tone="mint"] { background: var(--donor-art-color-c1f3d6); color: var(--donor-art-ink); }
+.donor-dispute-notice[data-tone="amber"] { background: var(--donor-art-color-ffe1a7); color: var(--donor-art-color-673410); }
+.donor-dispute-notice[data-tone="coral"] { background: var(--donor-art-color-ffd2cd); color: var(--donor-art-color-86372b); }
+.donor-dispute-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; }
+.donor-dispute-steps li { padding: 6px 3px; border: 1px solid var(--color-muted); border-radius: 7px; background: var(--color-surface); text-align: center; font-size: 11px; font-weight: 800; }
+.donor-dispute-steps [data-current="true"] { background: var(--dispute-title); }
+.donor-dispute-steps [data-done="true"] { background: var(--donor-art-color-c1f3d6); }
+.donor-dispute-evidence { margin-top: 9px; border-bottom: 1px dashed var(--color-border); }
+.donor-dispute-evidence summary { padding: 10px 0; color: var(--dispute-stroke); font-size: 13px; font-weight: 800; cursor: pointer; }
+.donor-dispute-card a { color: var(--color-brand-hover); text-decoration: underline; text-underline-offset: 3px; }
+.donor-dispute-card :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--color-brand-hover); outline-offset: 3px; }
+
+/* The more compact A.2.1 cards belong to Contribution only. */
+.campaign-contribution-flow .donor-dispute-card {
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: var(--contribution-button-shadow);
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="mint"] {
+  --dispute-title: var(--contribution-mint-band);
+  --dispute-surface: var(--donor-art-mintbg);
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="mint"]:not(:has(input:checked)) {
+  --dispute-title: var(--color-soft-mint);
+  box-shadow: none;
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="amber"] { --dispute-title: var(--contribution-amber-band); }
+.campaign-contribution-flow .donor-dispute-head { min-height: 44px; padding: 6px 11px; border-radius: 9px 9px 0 0; }
+.campaign-contribution-flow .donor-dispute-head .campaign-flow-checkbox { min-height: 32px; font-size: 14px; }
+.campaign-contribution-flow .donor-dispute-head h3 { font-size: 15px; }
+.campaign-contribution-flow .donor-dispute-body { padding: 11px 13px; }
+.campaign-contribution-flow .donor-dispute-body p { font-size: 12px; line-height: 1.6; }
+.campaign-contribution-flow .donor-dispute-code {
+  padding: 11px 12px;
+  border: 1.5px solid var(--donor-art-color-ae8155);
+  background: var(--donor-art-color-fffdf8);
+  font-size: 15px;
+  font-weight: 600;
+  user-select: all;
+}

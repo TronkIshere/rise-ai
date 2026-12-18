@@ -1,6 +1,7 @@
 package com.riseai.avalanche.contract;
 
 import com.riseai.avalanche.chain.ChainClient;
+import com.riseai.avalanche.chain.ChainClientException;
 import org.web3j.abi.FunctionEncoder;
 import org.web3j.abi.datatypes.Address;
 import org.web3j.abi.datatypes.Function;
@@ -61,6 +62,35 @@ public class CampaignReader {
         String hex = read(CampaignCalls.getReservation(campaignId, requestId), 5);
         return new Reservation(RESERVATION_STATUS.get(number(hex, 0).intValueExact()), "0x" + word(hex, 1), number(hex, 2), address(hex, 3),
                 number(hex, 4).longValueExact());
+    }
+
+    public record DonorDispute(boolean exists, boolean open, Long openedAt, Long expiresAt, long observedAt) {
+    }
+
+    public DonorDispute donorDispute(String campaignId, String donationId, String milestoneId) {
+        // abi.encode(bytes32, bytes32) is the concatenation of the two fixed-width words.
+        String disputeId = Hash.sha3(donationId + Numeric.cleanHexPrefix(milestoneId));
+        ChainClient.BlockSnapshot block = client.latestSnapshot();
+        String hex = readAtBlock(CampaignCalls.getDonorDispute(campaignId, disputeId), 5, block.number());
+        if (number(hex, 1).signum() == 0) {
+            return new DonorDispute(false, false, null, null, block.timestamp());
+        }
+        if (!("0x" + word(hex, 2)).equalsIgnoreCase(milestoneId) ||
+                !("0x" + word(hex, 3)).equalsIgnoreCase(donationId)) {
+            throw new ChainClientException("donor dispute did not match the requested pair");
+        }
+        long openedAt = number(hex, 4).longValueExact();
+        long duration = number(readAtBlock(CampaignCalls.donorDisputeMax(), 1, block.number()), 0).longValueExact();
+        return new DonorDispute(true, number(hex, 0).signum() != 0, openedAt, Math.addExact(openedAt, duration), block.timestamp());
+    }
+
+    private String readAtBlock(String data, int words, BigInteger blockNumber) {
+        ChainClient.CallResult result = client.callAtBlock(contract, data, blockNumber);
+        String hex = Numeric.cleanHexPrefix(result.data());
+        if (result.reverted() || hex.length() != words * 64) {
+            throw new ChainClientException("unexpected donor dispute answer");
+        }
+        return hex;
     }
 
     public int openDonorDisputeCount(String campaignId, String milestoneId) {

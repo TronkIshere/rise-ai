@@ -51,6 +51,14 @@ public final class CampaignCalls {
                 new DynamicArray<>(Bytes32.class, leaves.stream().map(CampaignCalls::b32).toList()));
     }
 
+    public static String getDonorDispute(String campaignId, String disputeId) {
+        return encode("getDonorDispute", b32(campaignId), b32(disputeId));
+    }
+
+    public static String donorDisputeMax() {
+        return encode("DONOR_DISPUTE_MAX");
+    }
+
     public static String openDonorDisputeCount(String campaignId, String milestoneId) {
         return encode("openDonorDisputeCount", b32(campaignId), b32(milestoneId));
     }

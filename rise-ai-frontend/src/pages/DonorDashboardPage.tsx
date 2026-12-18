@@ -7,6 +7,8 @@ import type { CreateRefundRequest, DisputeType, DonationResponse } from '@/api/c
 import { useAuth } from '@/auth/auth-context';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
+import { getChainConfig } from '@/api/transparency';
+import { DonorChainDispute } from '@/pages/DonorChainDispute';
 import { DonorReceiptCard } from '@/pages/DonorReceiptCard';
 import { Input } from '@/components/ui/Input';
 import { RecordPagination } from '@/components/ui/RecordPagination';
@@ -37,6 +39,7 @@ export function DonorDashboardPage() {
   const client = useQueryClient();
   const userKey = ['donor', user?.id] as const;
   const [tab, setTab] = useState<Tab>('donations');
+  const chain = useQuery({ queryKey: ['transparency', 'chain'], queryFn: getChainConfig, enabled: tab === 'donations' });
   const [donationPage, setDonationPage] = useState(0);
   const [refundPage, setRefundPage] = useState(0);
   const [disputePage, setDisputePage] = useState(0);
@@ -171,6 +174,8 @@ export function DonorDashboardPage() {
             {activeReceipt.donationStatus==='PENDING' && activeReceipt.id ? <Button variant="outline" loading={cancelPending.isPending} onClick={()=>{if(window.confirm('Hủy khoản đóng góp đang chờ xác nhận?'))cancelPending.mutate(activeReceipt.id!);}}>Hủy khoản PENDING</Button> : null}
             {canRefund(activeReceipt.donationStatus) && activeReceipt.id && refundableAmount(activeReceipt.amount,activeReceipt.refundedAmount)>0 ? <Button variant="outline" onClick={()=>{setSelectedDonation(activeReceipt);setRefundAmount(String(refundableAmount(activeReceipt.amount,activeReceipt.refundedAmount)));setRefundReason('');setFormError('');setTab('donations');}}>Yêu cầu hoàn tiền</Button> : null}
           </div>
+          {tab === 'donations' && chain.data && (chain.data.onChain || activeReceipt.disputeRoot) &&
+            <DonorChainDispute key={receiptKey(activeReceipt, 0)} donation={activeReceipt} config={chain.data}/>}
         </DonorReceiptCard></aside>:null}
       </div>
       {selectedDonation ? <form onSubmit={(event)=>void submitRefund(event)} className="donor-art-refund-form donor-art-sheet" data-refund-donation-id={selectedDonation.id}>

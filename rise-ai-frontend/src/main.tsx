@@ -17,6 +17,7 @@ import '@/styles/be-vietnam-pro.css';
 import '@/styles/transparency.css';
 import '@/styles/admin-escrow.css';
 import '@/styles/donor-dashboard.css';
+import '@/styles/donor-chain-disputes.css';
 import '@/styles/admin-rule-card.css';
 import '@/styles/functional-pages-desktop.css';
 import '@/styles/dashboards-desktop.css';

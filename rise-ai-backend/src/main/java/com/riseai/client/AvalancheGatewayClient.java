@@ -172,6 +172,34 @@ public class AvalancheGatewayClient {
         }
     }
 
+    public record DonorDispute(boolean exists, boolean open, Long openedAt, Long expiresAt, long observedAt) {
+    }
+
+    public DonorDispute donorDispute(String campaign, String donation, String milestone) {
+        JsonNode json = getJson(BASE + "/campaigns/" + campaign + "/donor-disputes/" + donation + "/" + milestone);
+        if (!campaign.equalsIgnoreCase(json.path("campaignId").asText()) ||
+                !donation.equalsIgnoreCase(json.path("donationId").asText()) ||
+                !milestone.equalsIgnoreCase(json.path("milestoneId").asText()) ||
+                !json.path("exists").isBoolean() || !json.path("open").isBoolean() ||
+                !json.path("observedAt").isIntegralNumber()) {
+            throw new IllegalStateException("Invalid Gateway dispute response");
+        }
+        long observedAt = json.path("observedAt").asLong();
+        if (!json.path("exists").asBoolean()) {
+            if (json.path("open").asBoolean() || observedAt <= 0) {
+                throw new IllegalStateException("Invalid Gateway dispute state");
+            }
+            return new DonorDispute(false, false, null, null, observedAt);
+        }
+        long openedAt = json.path("openedAt").asLong();
+        long expiresAt = json.path("expiresAt").asLong();
+        if (!json.path("openedAt").isIntegralNumber() || !json.path("expiresAt").isIntegralNumber() ||
+                openedAt <= 0 || expiresAt <= openedAt || observedAt < openedAt) {
+            throw new IllegalStateException("Invalid Gateway dispute timestamps");
+        }
+        return new DonorDispute(true, json.path("open").asBoolean(), openedAt, expiresAt, observedAt);
+    }
+
     public Result transaction(String operationKey) {
         return send(builder(BASE + "/transactions/" + operationKey).GET().build(), true);
     }

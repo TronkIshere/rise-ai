@@ -95,23 +95,15 @@ The backend APIs below already exist, are public (no login), are covered by test
 
 Once decided, record each in `docs/design/DESIGN_DECISION_LOG.md` with the date and approver, then implement screen by screen with its acceptance checks (`npm run verify`).
 
-## Donor disputes and stale reserves (contract version 3, proposed 2026-12-14)
+## Donor disputes and stale reserves (contract v3/v4)
 
-**Status: PROPOSED, nothing approved.** The backend and contract parts are done (`rise-ai-avalanche/README.md`, "Donor disputes"). These screens need owner instruction and a decision log entry like U1–U6. No new dependency: hashing uses the browser's `crypto.subtle.digest("SHA-256")` and `crypto.getRandomValues`.
+### U7. Donation form and code recovery
 
-### U7. Donation form: dispute code
+**Approved and implemented on the UI-01B branch through UI-01C.** A.1 keeps opting in and saving the code in the contribution flow. The browser derives one SHA‑256 leaf per milestone in Backend order and only sends `disputeRoot` when creating a donation. The original code stays in memory. Each submitted payload retains its own idempotency key and code. If the result is uncertain, the donor can copy or download that code even after submitting a different payload. Leaving with unsaved codes prompts the donor. The frontend uses Web Crypto and needs no hash library.
 
-- When the donor submits a donation, the browser picks a 32-byte random root secret, derives one leaf per milestone of the campaign in the order `GET /campaigns/{id}` lists them, and sends only `disputeRoot` with `POST /campaigns/{id}/donations`. The secret never reaches the backend.
-- After the response, show the dispute code once (hex, 66 characters) with "Sao chép" and "Tải về (.txt)". The app cannot keep it: tokens and secrets stay in memory only (`AGENTS.md`), so the text says plainly that losing the code loses the on-chain dispute right, and that the platform cannot recover it.
-- Label: "Mã tranh chấp on-chain". Short explanation: "Nếu tiền bị giải ngân sai, bạn dùng mã này để chặn giải ngân cột mốc đó trong 7 ngày. Nền tảng không gỡ được."
-- Optional for the donor; a donation without a code still works and simply has no on-chain dispute right.
+### U8. Donor receipt and on-chain status
 
-### U8. Donor donation detail: open an on-chain dispute
-
-- Shown on `/donor` for a confirmed donation that has a `disputeRoot` and is not fully refunded, when the escrow runs on chain.
-- The donor picks a milestone and pastes the code. The browser derives that milestone's secret and all leaves, checks locally that they hash to the donation's `disputeRoot` (wrong code: inline error, nothing sent), then calls `POST /donations/{id}/chain-disputes`. Answer 202: "Đã gửi lên chain"; the milestone then shows "Đang bị tranh chấp" through U2's `BLOCKED_BY_DISPUTE`.
-- Also show `disputeRoot` with a link to the escrow's `getDisputeRoot` on Snowtrace, so the donor can check the platform recorded the right root.
-- An "Tự gửi bằng ví" disclosure explains that anyone can submit the same proof on Snowtrace "Write Contract" (`openDonorDispute`) if the platform does not relay it.
+The A.1 panel stays inside the existing receipt. The browser checks the pasted code and submits only the derived milestone proof to `POST /api/v1/donations/{id}/chain-disputes`. HTTP 202 means the Backend received the request. Donor-only `GET /api/v1/donations/{id}/chain-disputes/{milestoneId}` validates ownership and milestone membership, then reads `getDonorDispute()` and the expiry constant at one Gateway block snapshot. The resulting state is unconfirmed, open, expired but still open, closed, or unverifiable. Direct contract submissions are visible without any platform relay. Relay status is separate. The receipt keeps the public commitment and the Snowtrace disclosure where configured.
 
 ### U9. `/transparency`: stale reserve attestation
 
@@ -119,5 +111,5 @@ Once decided, record each in `docs/design/DESIGN_DECISION_LOG.md` with the date 
 
 | # | Decision | Proposed default |
 |---|---|---|
-| UI-8 | Approve U7–U9 placements and wording | as above |
-| UI-9 | How the donor keeps the code | copy plus a `.txt` download; no email, no storage in the app |
+| UI-8 | U7–U8 placement and wording approved in A.1 | U9 remains proposed |
+| UI-9 | How the donor keeps the code | Copy or download a `.txt` file. Unsaved codes remain in memory only. |

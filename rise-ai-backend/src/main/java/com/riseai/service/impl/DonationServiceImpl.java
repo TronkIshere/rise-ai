@@ -1,9 +1,12 @@
 package com.riseai.service.impl;
 
+import com.riseai.client.AvalancheGatewayClient;
 import com.riseai.configuration.RiseProperties;
 import com.riseai.dto.request.CreateDonationRequest;
 import com.riseai.dto.request.OpenChainDisputeRequest;
 import com.riseai.dto.response.DonationResponse;
+import com.riseai.dto.response.DonorChainDisputeResponse;
+import com.riseai.dto.response.DonorChainDisputeResponse.Status;
 import com.riseai.entity.Campaign;
 import com.riseai.entity.Donation;
 import com.riseai.entity.EscrowLedgerEntry;
@@ -15,6 +18,7 @@ import com.riseai.enums.Role;
 import com.riseai.exception.ApplicationException;
 import com.riseai.exception.ErrorCode;
 import com.riseai.mapper.RiseEvents;
+import com.riseai.repository.ChainCommandRepository;
 import com.riseai.repository.DonationRepository;
 import com.riseai.repository.MilestoneRepository;
 import com.riseai.repository.UserRepository;
@@ -24,11 +28,13 @@ import com.riseai.service.CampaignService;
 import com.riseai.service.DomainEventPublisher;
 import com.riseai.service.DonationService;
 import com.riseai.service.EscrowEngine;
+import com.riseai.util.ChainValues;
 import com.riseai.util.Codes;
 import com.riseai.util.DisputeProofs;
 import com.riseai.util.Money;
 import com.riseai.util.States;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -58,6 +64,8 @@ public class DonationServiceImpl implements DonationService {
     private final AuditService auditService;
     private final DomainEventPublisher domainEvents;
     private final RiseProperties properties;
+    private final ObjectProvider<AvalancheGatewayClient> gateway;
+    private final ChainCommandRepository chainCommands;
 
     @Transactional
     @Override
@@ -160,28 +168,60 @@ public class DonationServiceImpl implements DonationService {
         return DonationResponse.full(donation, donorName(donation.getDonorId()));
     }
 
+    @Transactional(readOnly = true)
+    @Override
+    public DonorChainDisputeResponse chainDispute(AuthUser actor, UUID id, UUID milestoneId) {
+        Donation donation = ownedDonation(actor, id);
+        disputeMilestone(donation, milestoneId);
+        UUID reference = ChainValues.donorDisputeReference(id, milestoneId);
+        var relay = chainCommands.findLatestByReferenceAndAction(reference.toString(), ChainActions.DONOR_DISPUTE).orElse(null);
+        var relayStatus = relay == null ? null : relay.getStatus();
+        var relayTxHash = relay == null ? null : relay.getTxHash();
+        AvalancheGatewayClient client = gateway.getIfAvailable();
+        if (client != null) {
+            try {
+                var dispute = client.donorDispute(ChainValues.bytes32(donation.getCampaignId()), ChainValues.bytes32(id), ChainValues.bytes32(milestoneId));
+                Status status = !dispute.exists() ? Status.UNCONFIRMED : !dispute.open() ? Status.CLOSED
+                        : dispute.observedAt() >= dispute.expiresAt() ? Status.EXPIRED_OPEN : Status.OPEN;
+                return new DonorChainDisputeResponse(id, milestoneId, status,
+                        dispute.exists() ? Instant.ofEpochSecond(dispute.openedAt()) : null,
+                        dispute.exists() ? Instant.ofEpochSecond(dispute.expiresAt()) : null,
+                        Instant.ofEpochSecond(dispute.observedAt()), relayStatus, relayTxHash);
+            } catch (IllegalStateException | java.time.DateTimeException unavailable) {
+                // A transport failure or unusable snapshot says nothing about whether the dispute exists.
+            }
+        }
+        return new DonorChainDisputeResponse(id, milestoneId, Status.UNVERIFIABLE, null, null, null, relayStatus, relayTxHash);
+    }
+
     @Transactional
     @Override
     public void openChainDispute(AuthUser actor, UUID id, OpenChainDisputeRequest request) {
-        Donation donation = donationRepository.findById(id).orElseThrow(() -> ApplicationException.notFound("Donation"));
-        if (!AuthUser.require(actor).is(donation.getDonorId())) {
-            throw ApplicationException.notFound("Donation");
-        }
+        Donation donation = ownedDonation(actor, id);
         if (!DonationStatus.COUNTED.contains(donation.getDonationStatus()) || donation.refundableAmount().signum() <= 0) {
             throw new ApplicationException(ErrorCode.INVALID_STATE_TRANSITION, "Only a confirmed donation that was not fully refunded can dispute");
         }
         if (donation.getDisputeRoot() == null) {
             throw new ApplicationException(ErrorCode.INVALID_REQUEST, "This donation was made without a dispute code");
         }
-        Milestone milestone = milestoneRepository.findById(request.milestoneId())
-                .filter(m -> m.getCampaignId().equals(donation.getCampaignId()))
-                .orElseThrow(() -> ApplicationException.notFound("Milestone"));
+        Milestone milestone = disputeMilestone(donation, request.milestoneId());
         if (!DisputeProofs.valid(donation.getDisputeRoot(), milestone.getId(), request.milestoneSecret(), request.leaves())) {
             throw new ApplicationException(ErrorCode.INVALID_REQUEST, "The dispute code does not match this donation");
         }
         escrowEngine.relayDonorDispute(donation.getCampaignId(), donation.getId(), milestone.getId(), request.milestoneSecret().toLowerCase(java.util.Locale.ROOT),
                 request.leaves().stream().map(l -> l.toLowerCase(java.util.Locale.ROOT)).toList(), actor.id());
         auditService.record(actor.id(), "DONOR_CHAIN_DISPUTE_REQUESTED", ENTITY, donation.getId(), null, null, Map.of("milestoneId", milestone.getId().toString()));
+    }
+
+    private Donation ownedDonation(AuthUser actor, UUID id) {
+        AuthUser donor = AuthUser.require(actor);
+        return donationRepository.findById(id).filter(donation -> donor.is(donation.getDonorId()))
+                .orElseThrow(() -> ApplicationException.notFound("Donation"));
+    }
+
+    private Milestone disputeMilestone(Donation donation, UUID milestoneId) {
+        return milestoneRepository.findById(milestoneId).filter(milestone -> milestone.getCampaignId().equals(donation.getCampaignId()))
+                .orElseThrow(() -> ApplicationException.notFound("Milestone"));
     }
 
     @Transactional(propagation = Propagation.MANDATORY)

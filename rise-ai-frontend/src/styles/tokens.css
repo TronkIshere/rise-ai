@@ -298,61 +298,69 @@
 --escrow-art-color-fffdf7:#fffdf7;
 }
 
+.rise-dashboard.donor-dashboard.donor-art-scope,
+.campaign-contribution-flow {
+  --font-rise-approved:"Rise AI Approved Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
+  --donor-art-sky:#72d4fa;
+  --donor-art-skybg:#eef9ff;
+  --donor-art-mintbg:#f0fff5;
+  --donor-art-color-86372b:#86372b;
+  --donor-art-color-a36c1d:#a36c1d;
+  --donor-art-color-ffd2cd:#ffd2cd;
+  --donor-art-color-fffdf8:#fffdf8;
+  --donor-art-color-476a56:#476a56;
+  --donor-art-color-ae8155:#ae8155;
+  --donor-art-color-f7f7ee:#f7f7ee;
+  --donor-art-ink:#123d30;
+  --donor-art-color-174735:#174735;
+  --donor-art-color-4fe6ab:#4fe6ab;
+  --donor-art-color-673410:#673410;
+  --donor-art-color-c1f3d6:#c1f3d6;
+  --donor-art-color-ffb96c:#ffb96c;
+  --donor-art-color-ffe1a7:#ffe1a7;
+  --donor-art-color-fff6e8:#fff6e8;
+}
+
 /* G3.3 - Approved U3 Cartoon Pastel V2; Be Vietnam Pro only in U3 scope. */
 .rise-dashboard.donor-dashboard.donor-art-scope{
---font-rise-approved:"Rise AI Approved Be Vietnam Pro","Segoe UI",system-ui,sans-serif;
---donor-art-ink:#123d30;--donor-art-mintbg:#f0fff5;--donor-art-orangebg:#fff6e8;--donor-art-sky:#72d4fa;--donor-art-skybg:#eef9ff;
+--donor-art-orangebg:#fff6e8;
 --donor-art-color-123d30:#123d30;
 --donor-art-color-14633f:#14633f;
 --donor-art-color-148358:#148358;
 --donor-art-color-164a32:#164a32;
 --donor-art-color-173f32:#173f32;
---donor-art-color-174735:#174735;
 --donor-art-color-214937:#214937;
 --donor-art-color-285b43:#285b43;
 --donor-art-color-315643:#315643;
 --donor-art-color-315f48:#315f48;
 --donor-art-color-466754:#466754;
---donor-art-color-476a56:#476a56;
---donor-art-color-4fe6ab:#4fe6ab;
 --donor-art-color-503015:#503015;
 --donor-art-color-593313:#593313;
 --donor-art-color-617767:#617767;
---donor-art-color-673410:#673410;
 --donor-art-color-6f420b:#6f420b;
 --donor-art-color-70421c:#70421c;
 --donor-art-color-71400f:#71400f;
 --donor-art-color-72d4fa:#72d4fa;
 --donor-art-color-79502a:#79502a;
 --donor-art-color-7b3b12:#7b3b12;
---donor-art-color-86372b:#86372b;
 --donor-art-color-90551c:#90551c;
 --donor-art-color-9aaea0:#9aaea0;
 --donor-art-color-9d5824:#9d5824;
 --donor-art-color-a24e42:#a24e42;
---donor-art-color-a36c1d:#a36c1d;
 --donor-art-color-a6cbb0:#a6cbb0;
---donor-art-color-ae8155:#ae8155;
 --donor-art-color-aff3ce:#aff3ce;
 --donor-art-color-bc5b21:#bc5b21;
 --donor-art-color-bd6b2a:#bd6b2a;
---donor-art-color-c1f3d6:#c1f3d6;
 --donor-art-color-e3ffed:#e3ffed;
 --donor-art-color-e7aa61:#e7aa61;
 --donor-art-color-eef9ff:#eef9ff;
 --donor-art-color-f0fff5:#f0fff5;
---donor-art-color-f7f7ee:#f7f7ee;
 --donor-art-color-ffa38d:#ffa38d;
---donor-art-color-ffb96c:#ffb96c;
---donor-art-color-ffd2cd:#ffd2cd;
 --donor-art-color-ffdfaa:#ffdfaa;
---donor-art-color-ffe1a7:#ffe1a7;
 --donor-art-color-ffe4b8:#ffe4b8;
 --donor-art-color-fff0ea:#fff0ea;
---donor-art-color-fff6e8:#fff6e8;
 --donor-art-color-fffdf6:#fffdf6;
 --donor-art-color-fffdf7:#fffdf7;
---donor-art-color-fffdf8:#fffdf8;
 --donor-art-color-fffefa:#fffefa;
 --donor-art-color-fffefb:#fffefb;
 }

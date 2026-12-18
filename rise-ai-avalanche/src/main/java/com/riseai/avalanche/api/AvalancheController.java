@@ -85,6 +85,18 @@ public class AvalancheController {
                 service.reader().openDonorDisputeCount(id, milestone));
     }
 
+    @GetMapping("/campaigns/{campaignId}/donor-disputes/{donationId}/{milestoneId}")
+    public Dtos.DonorDisputeResponse donorDispute(@PathVariable("campaignId") String campaignId,
+                                                   @PathVariable("donationId") String donationId,
+                                                   @PathVariable("milestoneId") String milestoneId) {
+        String campaign = CampaignCommandService.requireId(campaignId, "campaignId");
+        String donation = CampaignCommandService.requireId(donationId, "donationId");
+        String milestone = CampaignCommandService.requireId(milestoneId, "milestoneId");
+        CampaignReader.DonorDispute dispute = service.reader().donorDispute(campaign, donation, milestone);
+        return new Dtos.DonorDisputeResponse(envName(), true, chainId(), campaign, donation, milestone,
+                dispute.exists(), dispute.open(), dispute.openedAt(), dispute.expiresAt(), dispute.observedAt());
+    }
+
     @GetMapping("/campaigns/{campaignId}/payouts/{requestId}")
     public Dtos.PayoutResponse payout(@PathVariable("campaignId") String campaignId, @PathVariable("requestId") String requestId) {
         String id = CampaignCommandService.requireId(campaignId, "campaignId");

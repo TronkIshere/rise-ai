@@ -138,3 +138,11 @@ The historical v0.7.0 Master stays archived as **ASSEMBLED — PENDING VISUAL AP
 **Non-negotiable:** the [Homepage Composition Baseline v0.7.1b](./COMPOSITION_BASELINE_V071B.md) stays locked. Preserve 8 first-level categories, A+C card proportions, Story→Transparency transition, keyboard disclosure and page landmark semantics; do not change application runtime CSS, Backend or deployed UI.
 
 **Still pending owner approval:** final brand palette, category HEX values, font choice and scales, images/artwork, icon design, shape, visual textures, radii, shadows, motion, High-Fidelity, React, mobile design and deployment. The token registry's pending values are unchanged.
+
+## 2026-12-18 — Owner approval for UI-01A.1 and state completion
+
+The Owner approved option A.1 for U7/U8. Contribution keeps the optional, inline code card and one-time save panel. The selected Donor Receipt keeps its existing composition and expands the Cartoon Pastel dispute panel inline. U9 and Co-Signer visuals are outside this decision.
+
+UI-01C retains codes for unresolved submissions in memory so a later contribution can complete without erasing an earlier code. React uses Web Crypto SHA‑256 and browser randomness. Gateway reads the exact contribution and milestone via CampaignEscrow at the same block used to determine expiry. A relay acknowledgment is separate from contract state, and expiry alone never means closed. The read also covers disputes opened directly from a wallet. See [the on-chain UI backlog](../../rise-ai-frontend/docs/ONCHAIN_UI_PENDING.md).
+
+UI-01D.2 implements the approved A.2.1 visual direction for the full U7 contribution and confirmation body. The request identifier uses cyan and the pending Backend status uses amber. Mint signals submission only. The existing opt-in, consent, recovery and code-save behavior remains in place. U8 keeps the approved A.1 receipt design. Desktop integration and its responsive variants await Owner visual acceptance.
