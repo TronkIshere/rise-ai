@@ -21,7 +21,6 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -102,7 +101,7 @@ public class AvalancheEscrowEngine implements EscrowEngine {
     /** One dispute per donation and milestone, as on-chain; a FAILED attempt may be retried. */
     @Override
     public void relayDonorDispute(UUID campaignId, UUID donationId, UUID milestoneId, String milestoneSecret, List<String> leaves, UUID actorId) {
-        UUID reference = UUID.nameUUIDFromBytes(("donor-dispute|" + donationId + "|" + milestoneId).getBytes(StandardCharsets.UTF_8));
+        UUID reference = ChainValues.donorDisputeReference(donationId, milestoneId);
         if (chainCommands.existsByReferenceIdAndActionInAndStatusIn(reference, List.of(ChainActions.DONOR_DISPUTE),
                 List.of(ChainCommandStatus.PENDING, ChainCommandStatus.SUBMITTED, ChainCommandStatus.CONFIRMED))) {
             throw new ApplicationException(ErrorCode.DUPLICATE_OPERATION, "This donation already disputed this milestone");

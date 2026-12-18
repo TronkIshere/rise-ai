@@ -137,13 +137,29 @@ public class ChainClient {
         return call(null, to, data);
     }
 
+    public record BlockSnapshot(BigInteger number, long timestamp) {
+    }
+
+    public BlockSnapshot latestSnapshot() {
+        EthBlock.Block latest = block(DefaultBlockParameterName.LATEST);
+        return new BlockSnapshot(latest.getNumber(), latest.getTimestamp().longValueExact());
+    }
+
+    public CallResult callAtBlock(String to, String data, BigInteger blockNumber) {
+        return call(null, to, data, DefaultBlockParameter.valueOf(blockNumber));
+    }
+
     /** Same, simulated as coming from {@code from}: needed to reproduce the revert reason of a sender-dependent failure. */
     public CallResult call(String from, String to, String data) {
+        return call(from, to, data, DefaultBlockParameterName.LATEST);
+    }
+
+    private CallResult call(String from, String to, String data, DefaultBlockParameter block) {
         if (readOnly) log.info("Read-only RPC method=eth_call");
         pacer.await();
         EthCall response;
         try {
-            response = web3j.ethCall(Transaction.createEthCallTransaction(from, to, data), DefaultBlockParameterName.LATEST).send();
+            response = web3j.ethCall(Transaction.createEthCallTransaction(from, to, data), block).send();
         } catch (IOException | RuntimeException e) {
             throw new ChainClientException("eth_call failed: " + e.getClass().getSimpleName(), e);
         }

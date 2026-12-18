@@ -4,6 +4,7 @@ import com.riseai.dto.request.OpenChainDisputeRequest;
 
 import com.riseai.dto.request.CreateDonationRequest;
 import com.riseai.dto.response.DonationResponse;
+import com.riseai.dto.response.DonorChainDisputeResponse;
 import com.riseai.enums.DonationStatus;
 import com.riseai.security.AuthUser;
 import org.springframework.data.domain.Page;
@@ -21,6 +22,8 @@ public interface DonationService {
     DonationResponse cancel(AuthUser actor, UUID id);
 
     /** Relays the donor's own on-chain dispute on one milestone of the donated campaign. */
+    DonorChainDisputeResponse chainDispute(AuthUser actor, UUID id, UUID milestoneId);
+
     void openChainDispute(AuthUser actor, UUID id, OpenChainDisputeRequest request);
 
     int failPendingAfterFundraisingClose(UUID campaignId);

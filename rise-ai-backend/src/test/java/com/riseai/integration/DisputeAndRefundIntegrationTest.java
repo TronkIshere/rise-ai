@@ -3,6 +3,7 @@ package com.riseai.integration;
 import com.riseai.dto.request.CreateRefundRequest;
 import com.riseai.dto.request.OpenDisputeRequest;
 import com.riseai.dto.request.ResolveDisputeRequest;
+import com.riseai.dto.response.DonorChainDisputeResponse;
 import com.riseai.dto.response.EscrowSummary;
 import com.riseai.enums.DisbursementStatus;
 import com.riseai.enums.DisputeType;
@@ -49,6 +50,18 @@ class DisputeAndRefundIntegrationTest extends AbstractMySqlIntegrationTest {
         milestoneService.start(creator, m1);
         acceptedEvidence(creator, admin, m1);
         return new Fixture(campaign.id(), m1, approvedRequest(creator, admin, m1, 4_000_000));
+    }
+
+    @Test
+    void chainDisputeReadIsScopedToOwnerAndCampaignMilestone() {
+        ActiveCampaign campaign = activeCampaign(creator, admin, 10_000_000);
+        UUID donation = confirmedDonation(donor, admin, campaign.id(), 10_000_000);
+        UUID milestone = campaign.milestones().getFirst();
+        assertThat(donationService.chainDispute(donor, donation, milestone).status())
+                .isEqualTo(DonorChainDisputeResponse.Status.UNVERIFIABLE);
+        assertError(() -> donationService.chainDispute(user(Role.DONOR), donation, milestone), ErrorCode.RESOURCE_NOT_FOUND);
+        ActiveCampaign other = activeCampaign(creator, admin, 10_000_000);
+        assertError(() -> donationService.chainDispute(donor, donation, other.milestones().getFirst()), ErrorCode.RESOURCE_NOT_FOUND);
     }
 
     @Test

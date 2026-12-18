@@ -29,6 +29,7 @@ type ApiPath =
   | `/api/v1/campaigns/${string}`
   | `/api/v1/donations/me?${string}`
   | `/api/v1/donations/${string}/chain-disputes`
+  | `/api/v1/donations/${string}/chain-disputes/${string}`
   | `/api/v1/donations/${string}/cancel`
   | `/api/v1/donations/${string}/refunds`
   | `/api/v1/refunds/me?${string}`

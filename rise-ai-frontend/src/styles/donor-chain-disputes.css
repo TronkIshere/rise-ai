@@ -126,6 +126,7 @@
   font-size: 14px;
 }
 .donor-dispute-notice svg { flex: none; }
+.donor-dispute-notice[data-tone="mint"] { background: var(--donor-art-color-c1f3d6); color: var(--donor-art-ink); }
 .donor-dispute-notice[data-tone="amber"] { background: var(--donor-art-color-ffe1a7); color: var(--donor-art-color-673410); }
 .donor-dispute-notice[data-tone="coral"] { background: var(--donor-art-color-ffd2cd); color: var(--donor-art-color-86372b); }
 .donor-dispute-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 0; list-style: none; }

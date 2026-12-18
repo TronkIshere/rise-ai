@@ -103,6 +103,16 @@ export interface DonationResponse {
   donorMessage?: string; paymentMethod?: PaymentMethod; anonymous?: boolean;
   refundedAmount?: number; createdAt?: string; confirmedAt?: string; simulatedReference?: string; disputeRoot?: string | null;
 }
+export interface DonorChainDisputeResponse {
+  donationId: string;
+  milestoneId: string;
+  status: 'UNCONFIRMED' | 'OPEN' | 'EXPIRED_OPEN' | 'CLOSED' | 'UNVERIFIABLE';
+  openedAt?: string | null;
+  expiresAt?: string | null;
+  observedAt?: string | null;
+  relayStatus?: 'PENDING' | 'SUBMITTED' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | null;
+  relayTxHash?: string | null;
+}
 export interface OpenChainDisputeRequest { milestoneId: string; milestoneSecret: string; leaves: string[] }
 export type RefundStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'RECORDED';
 export interface CreateRefundRequest { amount: number; reason: string }

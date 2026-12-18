@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowUpRight, CheckCircle2, HeartHandshake, LockKeyhole, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link, useBeforeUnload, useBlocker, useParams } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { ApiError } from '@/api/client';
 import { createDonation } from '@/api/donor';
@@ -18,6 +18,10 @@ import { StatusMessage } from '@/components/ui/StatusMessage';
 import { amountLabel, categoryLabel } from '@/lib/campaign-display';
 import { donationLabel, paymentMethods } from '@/lib/donor-display';
 
+type DisputeCode = Awaited<ReturnType<typeof newDisputeCode>>;
+type RecoveryCode = { key: string; code: string; amount: string; verified: boolean };
+const leaveMessage = 'Bạn còn mã tranh chấp chưa lưu. Rise AI không thể cấp lại mã sau khi rời trang. Bạn vẫn muốn rời đi?';
+
 function ContributionFlow({ slug }: { slug: string }) {
   const { user } = useAuth();
   const cache = useQueryClient();
@@ -31,12 +35,26 @@ function ContributionFlow({ slug }: { slug: string }) {
   const [acknowledged, setAcknowledged] = useState(false);
   const [result, setResult] = useState<DonationResponse | null>(null);
   const [wantCode, setWantCode] = useState(false);
-  const [codeToSave, setCodeToSave] = useState<string>();
+  const [recoveryCodes, setRecoveryCodes] = useState<RecoveryCode[]>([]);
+  const [savedKeys, setSavedKeys] = useState<Set<string>>(() => new Set());
+  const unsaved = recoveryCodes.some(item => !savedKeys.has(item.key));
+  const { state, proceed, reset } = useBlocker(unsaved);
+  useEffect(() => {
+    if (state !== 'blocked') return;
+    if (window.confirm(leaveMessage)) proceed();
+    else reset();
+  }, [state, proceed, reset]);
+  useBeforeUnload(event => {
+    if (unsaved) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
   const [codeUnavailable, setCodeUnavailable] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [validation, setValidation] = useState('');
   // Keep keys for submitted payloads while the outcome is uncertain, even if the donor edits and reverts.
-  const pendingKeys = useRef(new Map<string, { key: string; code?: ReturnType<typeof newDisputeCode> }>());
+  const pendingKeys = useRef(new Map<string, { key: string; code?: DisputeCode }>());
   const submitting = useRef(false);
   const create = useMutation({
     mutationFn: ({ campaignId, payload, key }: { campaignId: string; payload: CreateDonationRequest; key: string }) =>
@@ -58,7 +76,7 @@ function ContributionFlow({ slug }: { slug: string }) {
 
   function updateForm(callback: () => void) {
     setValidation('');
-    if (create.isError) create.reset();
+    if (create.isError && !submitting.current) create.reset();
     callback();
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -95,7 +113,7 @@ function ContributionFlow({ slug }: { slug: string }) {
               setValidation('Chưa có danh sách cột mốc hợp lệ để tạo mã tranh chấp.');
               return;
             }
-            attempt = { key: crypto.randomUUID(), code: newDisputeCode(ids) };
+            attempt = { key: crypto.randomUUID(), code: await newDisputeCode(ids) };
           } catch {
             setValidation('Không thể chuẩn bị mã tranh chấp. Hãy thử lại hoặc bỏ chọn tạo mã.');
             return;
@@ -105,21 +123,36 @@ function ContributionFlow({ slug }: { slug: string }) {
         }
         pendingKeys.current.set(signature, attempt);
       }
-      const root = attempt.code?.root;
-      const data = await create.mutateAsync({
-        campaignId: current.id, payload: root ? { ...payload, disputeRoot: root } : payload, key: attempt.key,
-      });
-      if (attempt.code) {
-        if (data.disputeRoot?.toLowerCase() === root && data.campaignId === current.id) setCodeToSave(attempt.code.code);
-        else setCodeUnavailable(true);
+      const { key, code } = attempt;
+      const root = code?.root;
+      if (code) {
+        const recoverable = { key, code: code.code, amount: amountLabel(value, payload.currency), verified: false };
+        setRecoveryCodes(previous => previous.some(item => item.key === key) ? previous : [...previous, recoverable]);
       }
-      pendingKeys.current.clear();
+      const data = await create.mutateAsync({
+        campaignId: current.id, payload: root ? { ...payload, disputeRoot: root } : payload, key,
+      });
+      if (code) {
+        if (data.disputeRoot?.toLowerCase() === root && data.campaignId === current.id) {
+          setRecoveryCodes(previous => previous.map(item => item.key === key ? { ...item, verified: true } : item));
+        } else {
+          setCodeUnavailable(true);
+        }
+      }
+      pendingKeys.current.delete(signature);
     } catch { /* Keep the original key and commitment if the response is lost. */ }
     finally {
       setPreparing(false);
       submitting.current = false;
     }
   }
+
+  const codes = recoveryCodes.map((item, index) => [
+    item,
+    <ContributionDisputeCode key={item.key} code={item.code}
+      pendingLabel={item.verified ? undefined : 'Yêu cầu ' + (index + 1) + ' · ' + item.amount}
+      onSaved={() => setSavedKeys(previous => new Set(previous).add(item.key))}/>,
+  ] as const);
 
   return <div className="campaign-flow campaign-contribution-flow">
     <div className="campaign-flow-topband"><Container>
@@ -151,8 +184,8 @@ function ContributionFlow({ slug }: { slug: string }) {
               <p>Mã yêu cầu: <strong>{result.donationCode ?? result.id ?? 'Chưa cập nhật'}</strong></p>
               <p>Trạng thái Backend: <strong>{donationLabel(result.donationStatus)}</strong></p>
               <p>Yêu cầu không đồng nghĩa đã xác nhận. Chỉ quản trị viên được xử lý và xác nhận trên Backend.</p>
-              {codeToSave && <ContributionDisputeCode code={codeToSave}/>}
-              {codeUnavailable && <p role="alert">Không thể đối chiếu cam kết của yêu cầu này. Không có mã để lưu.</p>}
+              {codeUnavailable && <p role="alert">Không thể đối chiếu cam kết của yêu cầu vừa gửi.</p>}
+              {[...codes].sort(([a], [b]) => Number(b.verified) - Number(a.verified)).map(([, card]) => card)}
               <div className="campaign-flow-actions"><Link to="/donor">Xem lịch sử đóng góp <ArrowUpRight size={16} aria-hidden="true"/></Link>
                 <Link to={'/campaigns/' + encodeURIComponent(slug)}>Về hồ sơ chiến dịch</Link></div>
             </div> : null}
@@ -196,6 +229,7 @@ function ContributionFlow({ slug }: { slug: string }) {
                   ? 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.'
                   : create.error.message}</p>
                 <p>Bạn có thể thử lại với cùng mã yêu cầu để tránh tạo trùng.</p></div> : null}
+              {!create.isPending && !preparing && codes.filter(([item]) => !item.verified).map(([, card]) => card)}
               <Button type="submit" className="campaign-flow-submit"
                 loading={preparing || create.isPending} disabled={!user?.roles?.includes('DONOR') || !acknowledged || Boolean(result)}>
                 <LockKeyhole size={17} aria-hidden="true"/> Gửi yêu cầu mô phỏng

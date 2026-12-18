@@ -37,6 +37,11 @@ public final class Dtos {
                                    Long attestedAt, String attester, String bankBalance, String heldAtAttestation, String gap, String statementHash) {
     }
 
+    public record DonorDisputeResponse(String environment, boolean isSimulated, long chainId, String campaignId,
+                                       String donationId, String milestoneId, boolean exists, boolean open,
+                                       Long openedAt, Long expiresAt, long observedAt) {
+    }
+
     public record ReservationResponse(String environment, boolean isSimulated, String campaignId, String requestId, String status, String milestoneId,
                                       String amount, long releaseAt, String coSigner, Long coSignedAt) {
     }

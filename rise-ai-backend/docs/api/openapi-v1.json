@@ -1042,6 +1042,42 @@
         },
         "type" : "object"
       },
+      "DonorChainDisputeResponse" : {
+        "properties" : {
+          "donationId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "milestoneId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "observedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "openedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "relayStatus" : {
+            "enum" : [ "PENDING", "SUBMITTED", "CONFIRMED", "FAILED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "relayTxHash" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "UNCONFIRMED", "OPEN", "EXPIRED_OPEN", "CLOSED", "UNVERIFIABLE" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "EscrowSummary" : {
         "properties" : {
           "availableBalance" : {
@@ -2763,6 +2799,21 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/DonationResponse"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResponseAPIDonorChainDisputeResponse" : {
+        "properties" : {
+          "code" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/DonorChainDisputeResponse"
           },
           "message" : {
             "type" : "string"
@@ -7126,6 +7177,41 @@
               }
             },
             "description" : "Accepted"
+          }
+        },
+        "tags" : [ "Donations (simulated)" ]
+      }
+    },
+    "/api/v1/donations/{id}/chain-disputes/{milestoneId}" : {
+      "get" : {
+        "operationId" : "chainDispute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "milestoneId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResponseAPIDonorChainDisputeResponse"
+                }
+              }
+            },
+            "description" : "OK"
           }
         },
         "tags" : [ "Donations (simulated)" ]

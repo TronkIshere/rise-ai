@@ -16,6 +16,10 @@ public final class ChainValues {
         return "0x" + "0".repeat(32) + id.toString().replace("-", "");
     }
 
+    public static UUID donorDisputeReference(UUID donationId, UUID milestoneId) {
+        return UUID.nameUUIDFromBytes(("donor-dispute|" + donationId + "|" + milestoneId).getBytes(StandardCharsets.UTF_8));
+    }
+
     public static String baseUnits(BigDecimal amount) {
         return amount.movePointRight(2).toBigIntegerExact().toString();
     }

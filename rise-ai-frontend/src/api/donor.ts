@@ -1,7 +1,7 @@
 import { apiRequest } from './client';
 import type {
   CampaignResponse, CreateDonationRequest, CreateRefundRequest, DisputeMessageResponse,
-  DisputeResponse, DonationResponse, OpenChainDisputeRequest, OpenDisputeRequest, PageResponse, RefundResponse,
+  DisputeResponse, DonationResponse, DonorChainDisputeResponse, OpenChainDisputeRequest, OpenDisputeRequest, PageResponse, RefundResponse,
 } from './contracts';
 
 const pageParams = (page: number, size = 10) =>
@@ -14,6 +14,11 @@ export function createDonation(campaignId: string, payload: CreateDonationReques
   return apiRequest<DonationResponse>(`/api/v1/campaigns/${encodeURIComponent(campaignId)}/donations`, {
     method: 'POST', headers: { 'Idempotency-Key': key }, body: JSON.stringify(payload),
   });
+}
+export function getDonationChainDispute(donationId: string, milestoneId: string) {
+  return apiRequest<DonorChainDisputeResponse>(
+    `/api/v1/donations/${encodeURIComponent(donationId)}/chain-disputes/${encodeURIComponent(milestoneId)}`,
+  );
 }
 export function openChainDispute(id: string, proof: OpenChainDisputeRequest) {
   return apiRequest<void>(`/api/v1/donations/${encodeURIComponent(id)}/chain-disputes`, {
