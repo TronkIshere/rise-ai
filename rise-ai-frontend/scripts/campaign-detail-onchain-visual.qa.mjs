@@ -58,7 +58,7 @@ function mockFuji(id){
    ],
    transactions:[{action:'RESERVE',referenceId:'00000000-0000-4000-8000-000000000001',status:'CONFIRMED',txHash:tx,explorerUrl:explorer+tx,recordedAt:new Date().toISOString()},
     {action:'QUEUE_RELEASE',referenceId:'00000000-0000-4000-8000-000000000001',status:'CONFIRMED',txHash:tx2,explorerUrl:explorer+tx2,recordedAt:new Date().toISOString()}]};
- const reserves={onChain:true,available:true,attested:true,period:9,attestedAt:new Date().toISOString(),attester:'0x'+'5'.repeat(40),bankBalance:940000,heldAtAttestation:950000,gap:10000,currentHeld:940000,statementHash:'0x'+'6'.repeat(64)};
+ const reserves={onChain:true,available:true,attested:true,stale:false,period:9,attestedAt:new Date().toISOString(),attester:'0x'+'5'.repeat(40),bankBalance:940000,heldAtAttestation:950000,gap:10000,currentHeld:940000,statementHash:'0x'+'6'.repeat(64)};
  const anchors={onChain:true,anchorContract:chain.anchorContract,anchors:[
   {kind:'LEDGER',status:'CONSISTENT',anchoredRecordCount:14,currentRecordCount:14,anchoredAt:new Date().toISOString(),txHash:tx,explorerUrl:explorer+tx},
   {kind:'AUDIT',status:'MISMATCH',anchoredRecordCount:10,currentRecordCount:12,anchoredAt:new Date().toISOString(),txHash:tx2,explorerUrl:explorer+tx2},

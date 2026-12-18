@@ -16,6 +16,7 @@ const endpoints = [
   ['/api/v1/donations/{id}/chain-disputes','post'],
   ['/api/v1/donations/{id}/chain-disputes/{milestoneId}','get'],
   ['/api/v1/transparency/campaigns/{campaignId}','get'],
+  ['/api/v1/transparency/reserves','get'],
   ['/api/v1/donations/{donationId}/refunds','post'],
   ['/api/v1/refunds/me','get'],
   ['/api/v1/refunds/{id}/cancel','post'],
@@ -118,6 +119,7 @@ for (const [schema, fields] of Object.entries({
   DonorChainDisputeResponse: ['donationId','milestoneId','status','openedAt','expiresAt','observedAt','relayStatus','relayTxHash'],
   OpenChainDisputeRequest: ['milestoneId','milestoneSecret','leaves'],
   Transaction: ['action','referenceId','status','txHash','explorerUrl'],
+  ReservesResponse: ['onChain','available','attested','stale','attestedAt','bankBalance','heldAtAttestation','gap'],
   CreateRefundRequest: ['amount','reason'],
   RefundResponse: ['refundStatus','donationId','externalPaymentStatus'],
   OpenDisputeRequest: ['title','description','disputeType'],
@@ -156,6 +158,9 @@ for (const [schema, fields] of Object.entries({
 })) {
   const props = spec.components?.schemas?.[schema]?.properties;
   for (const field of fields) if (!props?.[field]) errors.push(schema + '.' + field + ' missing');
+}
+if (spec.components?.schemas?.ReservesResponse?.properties?.stale?.type !== 'boolean') {
+  errors.push('ReservesResponse.stale must be boolean');
 }
 const roles = spec.components?.schemas?.UserResponse?.properties?.roles?.items?.enum ?? [];
 for (const role of ['ADMIN','DONOR','CAMPAIGN_CREATOR']) {

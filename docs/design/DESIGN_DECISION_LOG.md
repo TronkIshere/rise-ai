@@ -146,3 +146,11 @@ The Owner approved option A.1 for U7/U8. Contribution keeps the optional, inline
 UI-01C retains codes for unresolved submissions in memory so a later contribution can complete without erasing an earlier code. React uses Web Crypto SHA‑256 and browser randomness. Gateway reads the exact contribution and milestone via CampaignEscrow at the same block used to determine expiry. A relay acknowledgment is separate from contract state, and expiry alone never means closed. The read also covers disputes opened directly from a wallet. See [the on-chain UI backlog](../../rise-ai-frontend/docs/ONCHAIN_UI_PENDING.md).
 
 UI-01D.2 implements the approved A.2.1 visual direction for the full U7 contribution and confirmation body. The request identifier uses cyan and the pending Backend status uses amber. Mint signals submission only. The existing opt-in, consent, recovery and code-save behavior remains in place. U8 keeps the approved A.1 receipt design. Desktop integration and its responsive variants await Owner visual acceptance.
+
+## 2026-12-18 — Owner approval UI-02A / U9 A.1
+
+**APPROVED:** “APPROVE UI-02A — U9 A.1. Tiến hành UI-02B React Integration theo prototype đã duyệt.” The standalone review artifact `RISER_AI_UI02A_U9_A1.html` (Library revision 0, SHA-256 `13cfb0517ab6627d28e06a51f6b86d77b0fa96a8ea606ed798f19d0f65c38025`) is the input; its review controls, condensed preview header and mock responses are excluded from React. U4 original V1.1 remains the visual baseline; U7 A.2.1 and U8 A.1 are frozen by PR #58.
+
+**Scoped change:** existing U4 reserve card 02 only: amber clock notice, cyan unknown notice, independent positive-gap explanation, no invented confirmation or funds. Keep existing layout and labels, reuse the U4 scoped palette (no new color tokens), preserve the existing 30-second refresh. Backend `stale` is authoritative; missing date/flag, unavailable, off-chain, absent, loading and error are distinct. No permission, payment, on-chain, Backend/Gateway, contract or other route changes. Target desktop 1440px with responsive regression checks, not a mobile redesign.
+
+**UI-02B:** implementation and test PR; owner visual acceptance, exact-head CI, merge and post-merge verification are separate gates. No deployment authorized.
