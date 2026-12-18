@@ -137,3 +137,32 @@
 .donor-dispute-evidence summary { padding: 10px 0; color: var(--dispute-stroke); font-size: 13px; font-weight: 800; cursor: pointer; }
 .donor-dispute-card a { color: var(--color-brand-hover); text-decoration: underline; text-underline-offset: 3px; }
 .donor-dispute-card :is(button, input, select, summary, a):focus-visible { outline: 2px solid var(--color-brand-hover); outline-offset: 3px; }
+
+/* The more compact A.2.1 cards belong to Contribution only. */
+.campaign-contribution-flow .donor-dispute-card {
+  border-width: 2px;
+  border-radius: 12px;
+  box-shadow: var(--contribution-button-shadow);
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="mint"] {
+  --dispute-title: var(--contribution-mint-band);
+  --dispute-surface: var(--donor-art-mintbg);
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="mint"]:not(:has(input:checked)) {
+  --dispute-title: var(--color-soft-mint);
+  box-shadow: none;
+}
+.campaign-contribution-flow .donor-dispute-card[data-tone="amber"] { --dispute-title: var(--contribution-amber-band); }
+.campaign-contribution-flow .donor-dispute-head { min-height: 44px; padding: 6px 11px; border-radius: 9px 9px 0 0; }
+.campaign-contribution-flow .donor-dispute-head .campaign-flow-checkbox { min-height: 32px; font-size: 14px; }
+.campaign-contribution-flow .donor-dispute-head h3 { font-size: 15px; }
+.campaign-contribution-flow .donor-dispute-body { padding: 11px 13px; }
+.campaign-contribution-flow .donor-dispute-body p { font-size: 12px; line-height: 1.6; }
+.campaign-contribution-flow .donor-dispute-code {
+  padding: 11px 12px;
+  border: 1.5px solid var(--donor-art-color-ae8155);
+  background: var(--donor-art-color-fffdf8);
+  font-size: 15px;
+  font-weight: 600;
+  user-select: all;
+}

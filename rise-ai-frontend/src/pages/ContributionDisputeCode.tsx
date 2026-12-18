@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { KeyRound } from 'lucide-react';
+import { Copy, Download, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export function ContributionDisputeCode({ code, pendingLabel, onSaved }:
@@ -39,8 +39,8 @@ export function ContributionDisputeCode({ code, pendingLabel, onSaved }:
       <p>Mã chỉ hiện ở đây. Nếu mất mã, bạn mất quyền dùng mã cho khoản đóng góp này. Rise AI không thể cấp lại.</p>
       <code className="donor-dispute-code" ref={codeText}>{code}</code>
       <div className="donor-dispute-actions">
-        <Button type="button" variant="outline" className="donor-dispute-button" onClick={() => void copy()}>Sao chép mã</Button>
-        <Button type="button" className="donor-dispute-button" onClick={download}>Tải mã (.txt)</Button>
+        <Button type="button" variant="outline" className="donor-dispute-button" onClick={() => void copy()}><Copy size={16} aria-hidden="true"/> Sao chép mã</Button>
+        <Button type="button" className="donor-dispute-button" onClick={download}><Download size={16} aria-hidden="true"/> Tải mã (.txt)</Button>
       </div>
       <span role="status">{notice}</span>
     </div>

@@ -152,50 +152,276 @@
   background:#f0f6e9;
 }
 .campaign-flow-actions{display:flex;flex-wrap:wrap;gap:12px;}
-/* Contribution — warm paper stepper with a consistent forest CTA. */
-.campaign-flow-contribution-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:30px;align-items:start;margin-top:32px;}
-.campaign-flow-donation-paper{
-  position:relative;min-width:0;padding:34px 38px 38px;
-  background:#fffaf0;border:1px solid #e1d9c8;border-radius:23px;
-  box-shadow:0 18px 30px #21483011;
+/* U7 A.2.1 uses the Donor receipt palette without changing the shared shell. */
+.campaign-contribution-flow {
+  --contribution-mint-band: color-mix(in srgb, var(--donor-art-color-4fe6ab) 36%, var(--donor-art-color-c1f3d6));
+  --contribution-cyan-band: color-mix(in srgb, var(--donor-art-sky) 67%, var(--donor-art-skybg));
+  --contribution-amber-band: color-mix(in srgb, var(--donor-art-color-ffb96c) 55%, var(--donor-art-color-ffe1a7));
+  --contribution-warm-surface: color-mix(in srgb, var(--donor-art-color-ffe1a7) 40%, var(--donor-art-color-fff6e8));
+  --contribution-outline: 2px solid var(--donor-art-ink);
+  --contribution-button-shadow: 3px 3px var(--donor-art-color-174735);
+  color: var(--donor-art-ink);
+  background: var(--donor-art-color-f7f7ee);
+  font-family: var(--font-rise-approved);
 }
-.campaign-flow-donation-paper::before{
-  content:'';position:absolute;top:0;left:34px;width:88px;height:9px;
-  background:#edd7a4;transform:rotate(-2deg);border-radius:1px;
+.campaign-contribution-flow .campaign-flow-topband { background: var(--color-soft-mint); }
+.campaign-contribution-flow .campaign-flow-topband::before { content: none; }
+.campaign-contribution-flow .campaign-flow-back { min-height: 47px; color: inherit; }
+.campaign-contribution-flow .campaign-flow-container { padding-block: 32px 56px; }
+.campaign-contribution-flow .campaign-flow-status-tags { margin-bottom: 12px; }
+.campaign-contribution-flow :is(.campaign-flow-status-tags span, .campaign-flow-category) {
+  padding: 4px 9px;
+  border: 1.5px solid var(--donor-art-ink);
+  background: var(--donor-art-mintbg);
+  color: inherit;
+  font-weight: 800;
+  letter-spacing: .05em;
 }
-.campaign-flow-contribution-heading{margin:18px 0 23px;padding-bottom:22px;border-bottom:1px dashed #cfddc9;}
-.campaign-flow-contribution-heading h2{font-size:24px;line-height:1.27;font-weight:900;letter-spacing:-.025em;color:#0e4936;margin-top:13px;overflow-wrap:anywhere;}
-.campaign-flow-contribution-heading p{color:#547265;font-size:13px;margin-top:13px;}
-.campaign-flow-donation-form{display:grid;gap:20px;margin-top:20px;}
-.campaign-flow-label{display:block;margin-bottom:9px;color:#214f3c;font-size:13px;font-weight:850;}
-.campaign-flow-field{width:100%;min-height:46px;border:1px solid #bfceb9;border-radius:12px;background:#fffef8;padding:11px 13px;color:#193e2f;font-size:14px;}
-.campaign-flow-field:focus-visible{border-color:#1d7650;}
-.campaign-flow-field-help{color:#617b68;font-size:11px;line-height:1.6;margin-top:6px;}
-.campaign-flow-checkbox{display:flex;align-items:flex-start;gap:12px;font-size:13px;line-height:1.6;color:#3b5c48;}
-.campaign-flow-checkbox input{height:18px;width:18px;flex-shrink:0;margin-top:1px;accent-color:#145d40;}
-.campaign-flow-consent{border:1px solid #d9cea9;border-radius:13px;background:#fbf0d9;padding:14px;font-weight:700;color:#705124;}
-.campaign-flow-submit{width:100%;min-height:52px;font-size:15px;font-weight:900;background:#0f553c!important;}
-.campaign-flow-submit:disabled{cursor:not-allowed;opacity:.56;}
-.campaign-flow-error{padding:12px 14px;border:1px solid #e6b6ac;border-radius:10px;color:#933f36;background:#fff0eb;font-size:12px;line-height:1.7;}
-.campaign-flow-success{display:grid;gap:14px;margin-top:22px;padding:26px;border:1px solid #b2d0b7;border-radius:18px;background:#edf6e8;}
-.campaign-flow-success>svg{color:#19704b;}
-.campaign-flow-success h2{font-size:22px;color:#125039;font-weight:900;}
-.campaign-flow-success p{font-size:13px;line-height:1.7;color:#365f49;}
-.campaign-flow-contribution-aside{position:sticky;top:105px;background:linear-gradient(145deg,#f2f7e9,#fff7e4);}
-.campaign-flow-contribution-aside .campaign-flow-heading-icon{margin-bottom:10px;}
-.campaign-flow-aside-progress{padding:20px 0;border-top:1px solid #d7e3ce;border-bottom:1px solid #d7e3ce;}
-.campaign-flow-safety{display:flex;gap:12px;align-items:flex-start;margin-top:20px;border-radius:14px;padding:15px;background:#f7ebd3;color:#78531f;}
-.campaign-flow-safety svg{flex-shrink:0;}
-.campaign-flow-safety p{font-size:12px;line-height:1.8;}
+.campaign-contribution-flow .campaign-flow-status-tags .campaign-flow-tag-warm {
+  border-color: var(--donor-art-color-a36c1d);
+  background: var(--donor-art-color-ffe1a7);
+  color: var(--donor-art-color-673410);
+}
+.campaign-contribution-flow .campaign-flow-title {
+  color: inherit;
+  font-size: clamp(30px, 4vw, 40px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.campaign-contribution-flow .campaign-flow-intro {
+  max-width: 860px;
+  margin-top: 10px;
+  color: var(--donor-art-color-476a56);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.campaign-flow-contribution-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(265px, 26vw, 318px);
+  align-items: start;
+  gap: 25px;
+  margin-top: 24px;
+}
+.campaign-flow-donation-paper, .campaign-flow-contribution-aside {
+  min-width: 0;
+  padding: 0;
+  border: 2.5px solid var(--donor-art-ink);
+  border-radius: 17px;
+  background: var(--donor-art-color-fffdf8);
+  box-shadow: 5px 6px var(--donor-art-color-174735);
+}
+.campaign-flow-contribution-band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: var(--contribution-outline);
+  border-radius: 14px 14px 0 0;
+  background: var(--contribution-mint-band);
+  font-size: 15px;
+  font-weight: 800;
+}
+.campaign-flow-contribution-band > :is(span, h2) { display: flex; align-items: center; gap: 10px; }
+.campaign-flow-contribution-band .donor-dispute-icon {
+  --dispute-stroke: var(--donor-art-ink);
+  --dispute-shadow: var(--donor-art-color-174735);
+}
+.campaign-flow-contribution-band small { flex: none; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+.campaign-flow-donation-body { padding: 20px 25px 24px; }
+.campaign-flow-contribution-heading { padding-bottom: 18px; border-bottom: 2px dashed var(--color-border); }
+.campaign-flow-contribution-heading h2 {
+  margin: 9px 0 4px;
+  font-size: 25px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.028em;
+  overflow-wrap: anywhere;
+}
+.campaign-flow-contribution-heading p { color: var(--donor-art-color-476a56); font-size: 13px; }
+.campaign-flow-donation-form { display: grid; gap: 13px; margin-top: 18px; }
+.campaign-flow-form-step { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; }
+.campaign-flow-form-step span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--donor-art-ink);
+  border-radius: 7px;
+  background: var(--donor-art-color-ffe1a7);
+  color: var(--donor-art-color-673410);
+  font-size: 11px;
+}
+.campaign-flow-donation-form label:not(.campaign-flow-checkbox) {
+  display: block;
+  margin-bottom: 5px;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+.campaign-flow-donation-form .campaign-flow-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.8px solid var(--donor-art-ink);
+  border-radius: 9px;
+  background: var(--donor-art-color-fffdf8);
+  font-size: 14px;
+}
+.campaign-flow-donation-form textarea { display: block; min-height: 70px; resize: vertical; }
+.campaign-flow-field-help { margin-top: 5px; color: var(--donor-art-color-476a56); font-size: 11px; line-height: 1.5; }
+.campaign-flow-counter { text-align: right; }
+.campaign-flow-checkbox { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; font-weight: 600; line-height: 1.55; }
+.campaign-flow-checkbox input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: var(--color-brand); }
+.campaign-flow-consent, .campaign-flow-safety {
+  padding: 11px 12px;
+  border: 1.5px solid var(--donor-art-color-a36c1d);
+  border-radius: 9px;
+  background: var(--contribution-warm-surface);
+  color: var(--donor-art-color-673410);
+}
+.campaign-flow-consent { font-weight: 700; }
+.campaign-contribution-flow :is(.campaign-flow-submit, .campaign-flow-actions a, .campaign-flow-sidebar-body .campaign-flow-cta-secondary) {
+  border: var(--contribution-outline);
+  border-radius: 10px;
+  box-shadow: var(--contribution-button-shadow);
+  color: var(--donor-art-ink);
+  font-weight: 800;
+  line-height: 1.35;
+}
+.campaign-contribution-flow .campaign-flow-submit {
+  width: 100%;
+  min-height: 49px;
+  background: var(--donor-art-color-4fe6ab);
+  font-size: 15px;
+  box-shadow: 4px 4px var(--donor-art-color-174735);
+}
+.campaign-contribution-flow .campaign-flow-submit:disabled { cursor: not-allowed; opacity: .54; box-shadow: none; }
+.campaign-flow-error {
+  padding: 10px 12px;
+  border: 1px solid var(--donor-art-color-86372b);
+  border-radius: 9px;
+  background: var(--donor-art-color-ffd2cd);
+  color: var(--donor-art-color-86372b);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.campaign-flow-success { display: grid; gap: 15px; padding-top: 17px; }
+.campaign-flow-success > p:not(.campaign-flow-error), .campaign-flow-confirmation-title p {
+  color: var(--donor-art-color-476a56);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.campaign-flow-confirmation-title { display: flex; align-items: flex-start; gap: 12px; }
+.campaign-flow-confirmation-title > span {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border: var(--contribution-outline);
+  border-radius: 11px;
+  background: var(--donor-art-color-c1f3d6);
+}
+.campaign-flow-confirmation-title h2 { margin-bottom: 5px; font-size: 22px; line-height: 1.25; font-weight: 800; }
+.campaign-flow-request-info {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 13px;
+  margin: 2px 4px 4px 0;
+}
+.campaign-flow-request-card {
+  --request-band: var(--contribution-cyan-band);
+  --request-surface: var(--donor-art-skybg);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  overflow: hidden;
+  border: var(--contribution-outline);
+  border-radius: 11px;
+  box-shadow: var(--contribution-button-shadow);
+  background: var(--request-surface);
+}
+.campaign-flow-request-card[data-pending="true"] {
+  --request-band: var(--contribution-amber-band);
+  --request-surface: var(--donor-art-color-ffe1a7);
+  color: var(--donor-art-color-673410);
+}
+.campaign-flow-request-card :is(dt, dd) { display: flex; align-items: center; gap: 8px; }
+.campaign-flow-request-card dt {
+  min-height: 35px;
+  padding: 8px 11px;
+  border-bottom: var(--contribution-outline);
+  background: var(--request-band);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.campaign-flow-request-card dd {
+  min-height: 53px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.campaign-flow-request-card svg { flex: none; }
+.campaign-contribution-flow .campaign-flow-actions a:first-child { background: var(--donor-art-color-c1f3d6); }
+.campaign-contribution-flow .campaign-flow-actions a, .campaign-flow-sidebar-body .campaign-flow-cta-secondary {
+  background: var(--donor-art-color-fffdf8);
+  font-size: 12px;
+}
+.campaign-flow-contribution-aside { position: sticky; top: 105px; background: var(--donor-art-skybg); }
+.campaign-flow-contribution-aside .campaign-flow-contribution-band { padding: 12px 14px; background: var(--contribution-cyan-band); }
+.campaign-flow-contribution-aside .campaign-flow-contribution-band h2 { max-width: 235px; margin: 0; font-size: 13px; line-height: 1.35; }
+.campaign-flow-sidebar-body { padding: 18px 16px; }
+.campaign-flow-aside-progress .funding-progress {
+  height: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--donor-art-ink);
+  border-radius: 5px;
+  background: var(--donor-art-color-fffdf8);
+}
+.campaign-flow-aside-progress .funding-progress::-webkit-progress-bar { background: var(--donor-art-color-fffdf8); }
+.campaign-flow-aside-progress .funding-progress::-webkit-progress-value { background: var(--donor-art-color-4fe6ab); }
+.campaign-flow-aside-progress .funding-progress::-moz-progress-bar { background: var(--donor-art-color-4fe6ab); }
+.campaign-flow-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  border-left-width: 4px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.campaign-flow-safety svg { flex: none; margin-top: 1px; }
+.campaign-flow-sidebar-body .campaign-flow-cta-secondary { min-height: 43px; margin-top: 14px; padding: 8px 12px; }
+.campaign-contribution-flow :is(.campaign-flow-submit, .campaign-flow-sidebar-body .campaign-flow-cta-secondary, .campaign-flow-actions a):not(:disabled):hover {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px var(--donor-art-color-174735);
+}
 @media(max-width:1000px){
-  .campaign-flow-columns,.campaign-flow-contribution-grid{grid-template-columns:minmax(0,1fr);}
-  .campaign-flow-aside,.campaign-flow-contribution-aside{position:static;}
+  .campaign-flow-columns{grid-template-columns:minmax(0,1fr);}
+  .campaign-flow-aside{position:static;}
+}
+@media(max-width:920px){
+  .campaign-flow-contribution-grid { gap: 18px; }
+  .campaign-flow-donation-body { padding: 18px; }
+}
+@media(max-width:760px){
+  .campaign-contribution-flow .campaign-flow-container { padding-block: 22px 35px; }
+  .campaign-flow-contribution-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .campaign-flow-contribution-aside { position: static; }
+  .campaign-flow-request-info { grid-template-columns: minmax(0, 1fr); }
+  .campaign-flow-donation-body { padding: 16px; }
+  .campaign-flow-contribution-band { padding-inline: 12px; }
+  .campaign-flow-contribution-heading h2 { font-size: 22px; }
 }
 @media(max-width:640px){
   .campaign-flow-container{padding-top:29px;padding-bottom:50px;}
   .campaign-flow-cover-image{height:250px;}
   .campaign-flow-story,.campaign-flow-gallery,.campaign-flow-milestones{padding:25px 22px;}
-  .campaign-flow-donation-paper{padding:30px 21px;}
   .campaign-flow-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .campaign-flow-gallery-image{height:120px;}
 }
