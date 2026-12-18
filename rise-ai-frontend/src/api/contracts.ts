@@ -96,13 +96,14 @@ export interface ApiErrorBody {
 
 export type DonationStatus = 'PENDING' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | 'REFUND_PENDING' | 'PARTIALLY_REFUNDED' | 'REFUNDED';
 export type PaymentMethod = 'SIMULATED_BANK_TRANSFER' | 'SIMULATED_CARD' | 'SIMULATED_E_WALLET';
-export interface CreateDonationRequest { amount: number; anonymous: boolean; currency: string; donorMessage?: string; paymentMethod: PaymentMethod }
+export interface CreateDonationRequest { amount: number; anonymous: boolean; currency: string; donorMessage?: string; paymentMethod: PaymentMethod; disputeRoot?: string }
 export interface DonationResponse {
   id?: string; donationCode?: string; campaignId?: string; donorId?: string;
   amount?: number; currency?: string; donationStatus?: DonationStatus;
   donorMessage?: string; paymentMethod?: PaymentMethod; anonymous?: boolean;
-  refundedAmount?: number; createdAt?: string; confirmedAt?: string; simulatedReference?: string;
+  refundedAmount?: number; createdAt?: string; confirmedAt?: string; simulatedReference?: string; disputeRoot?: string | null;
 }
+export interface OpenChainDisputeRequest { milestoneId: string; milestoneSecret: string; leaves: string[] }
 export type RefundStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'RECORDED';
 export interface CreateRefundRequest { amount: number; reason: string }
 export interface RefundResponse {

@@ -28,6 +28,7 @@ type ApiPath =
   | `/api/v1/campaigns/${string}/disputes`
   | `/api/v1/campaigns/${string}`
   | `/api/v1/donations/me?${string}`
+  | `/api/v1/donations/${string}/chain-disputes`
   | `/api/v1/donations/${string}/cancel`
   | `/api/v1/donations/${string}/refunds`
   | `/api/v1/refunds/me?${string}`
@@ -69,7 +70,7 @@ type ApiPath =
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}): Promise<T> {
+export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}, acceptEmpty202 = false): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set('Accept', 'application/json');
   if (init.body != null && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
@@ -91,6 +92,10 @@ export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}): Prom
   if (!response.ok) {
     const error = (payload ?? {}) as ApiErrorBody;
     throw new ApiError(response.status, error.message ?? 'Yêu cầu thất bại.', error.code, error.correlationId);
+  }
+  if (acceptEmpty202) {
+    if (response.status !== 202) throw new ApiError(response.status, 'Backend không trả trạng thái tiếp nhận yêu cầu.');
+    return undefined as T;
   }
   if (response.status === 204) return undefined as T;
   if (!payload || typeof payload !== 'object' || !('data' in payload)) {
