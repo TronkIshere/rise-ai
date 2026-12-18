@@ -1,17 +1,24 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArrowLeft, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Clock3, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
 import {
   getChainActivity, getChainAnchors, getChainConfig, getChainReserves,
   isFuji, safeSnowtrace, viChain,
 } from '@/api/transparency';
+import { reserveAttestationView } from '@/lib/reserve-attestation';
 import '../components/ui/onchain-views.css';
 
 const REFRESH_MS=30_000;
 const short=(text:string|null|undefined)=>text?(text.length>30?text.slice(0,16)+'…'+text.slice(-10):text):'Chưa có dữ liệu';
 const date=(value:string|null|undefined)=>value?new Date(value).toLocaleString('vi-VN'):'Chưa có dữ liệu';
 const vnd=(amount:number|null|undefined)=>amount==null?'Chưa có dữ liệu':new Intl.NumberFormat('vi-VN').format(amount)+' VND mô phỏng';
+const reserveVnd=(amount:number|null|undefined)=>vnd(typeof amount==='number'&&Number.isFinite(amount)?amount:null);
+function ReserveNotice({title,detail,unknown=false}:{title:string;detail:string;unknown?:boolean}){
+  return <aside className="transparency-art-reserve-notice" data-tone={unknown?'unknown':'warning'} role="status">
+    <Clock3 size={23} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div>
+  </aside>;
+}
 function Explorer({url}:{url:string|null|undefined}){
   const link=safeSnowtrace(url);
   return link?<a className="chain-link" href={link} target="_blank" rel="noopener noreferrer">Xem Snowtrace <ExternalLink size={14} aria-hidden="true"/></a>:null;
@@ -22,7 +29,9 @@ export function TransparencyPage(){
   const chain=useQuery({queryKey:['transparency','chain'],queryFn:getChainConfig,refetchInterval:REFRESH_MS});
   const enabled=isFuji(chain.data);
   const anchors=useQuery({queryKey:['transparency','anchors'],queryFn:getChainAnchors,enabled,refetchInterval:REFRESH_MS});
-  const reserves=useQuery({queryKey:['transparency','reserves'],queryFn:getChainReserves,enabled,refetchInterval:REFRESH_MS});
+  const reserveEnabled=enabled&&!chain.isError;
+  const reserves=useQuery({queryKey:['transparency','reserves'],queryFn:getChainReserves,enabled:reserveEnabled,refetchInterval:REFRESH_MS});
+  const reserveView=reserveAttestationView(reserves.status,reserves.data);
   const activity=useQuery({queryKey:['transparency','activity',token],queryFn:()=>getChainActivity(token),enabled,refetchInterval:REFRESH_MS});
   return <div className="chain-public-page transparency-art-scope"><div className="chain-container">
     <Link to="/campaigns" className="chain-link"><ArrowLeft size={15} aria-hidden="true"/> Trở về chiến dịch</Link>
@@ -56,18 +65,27 @@ export function TransparencyPage(){
           <p className="chain-public-foot">Guardian và người nhận xác nhận qua công cụ ngoài ứng dụng. Rise AI không thao tác ví.</p>
         </div>
       </section>
-      <section className="chain-panel transparency-art-card transparency-art-apricot">
+      <section className="chain-panel transparency-art-card transparency-art-apricot transparency-art-reserves" aria-labelledby="reserve-attestation-title">
         <div className="transparency-art-card-band"><span>02 / RECORD · DỰ TRỮ</span><span aria-hidden="true">◇</span></div>
-        <div className="transparency-art-card-body"><h2>Chứng thực số dư</h2>
-        {!enabled?<div className="transparency-art-infobox"><strong>{chain.isPending?'Đang xác minh kết nối…':chain.isError||chain.data?.onChain?'Chưa thể xác minh chứng thực':'Chưa có chứng thực số dư'}</strong><p>Chỉ hiển thị khi Backend xác minh đang hoạt động trên Fuji.</p></div>:null}
-        {enabled&&reserves.isPending?<p>Đang lấy dữ liệu Backend…</p>:null}
-        {enabled&&reserves.isError?<p className="chain-error" role="alert">{reserves.error.message}</p>:null}
-        {enabled&&reserves.data&&!reserves.data.available?<p className="chain-muted">Chưa thể lấy dữ liệu chứng thực.</p>:null}
-        {enabled&&reserves.data?.available&&!reserves.data.attested?<p className="chain-muted">Chưa có chứng thực số dư từ Guardian.</p>:null}
-        {enabled&&reserves.data?.attested?<><div className="chain-public-row"><strong>Ngân hàng theo chứng thực</strong><span>{vnd(reserves.data.bankBalance)}</span></div>
-          <div className="chain-public-row"><strong>Ký quỹ tại thời điểm chứng thực</strong><span>{vnd(reserves.data.heldAtAttestation)}</span></div>
-          <div className="chain-public-row"><strong>Chênh lệch</strong><span>{vnd(reserves.data.gap)}</span></div>
-          <div className="chain-public-row"><strong>Ngày xác nhận</strong><span>{date(reserves.data.attestedAt)}</span></div>
+        <div className="transparency-art-card-body"><h2 id="reserve-attestation-title">Chứng thực số dư</h2>
+        {!reserveEnabled?<div className="transparency-art-infobox"><strong>{chain.isPending?'Đang xác minh kết nối…':chain.isError||chain.data?.onChain?'Chưa thể xác minh chứng thực':'Chưa có chứng thực số dư'}</strong><p>Chỉ hiển thị khi Backend xác minh đang hoạt động trên Fuji.</p></div>:null}
+        {reserveEnabled&&reserveView.kind==='loading'?<p role="status">Đang lấy dữ liệu Backend…</p>:null}
+        {reserveEnabled&&reserveView.kind==='error'?<div className="chain-error" role="alert">
+          <p>Không thể tải dữ liệu chứng thực.</p>
+          <button className="transparency-art-reserve-retry" type="button" disabled={reserves.isFetching} onClick={()=>void reserves.refetch()}>Thử lại</button>
+        </div>:null}
+        {reserveEnabled&&reserveView.kind==='offchain'?<div className="transparency-art-infobox"><strong>Chưa có chứng thực số dư</strong><p>Backend hiện sử dụng ký quỹ mô phỏng (off-chain).</p></div>:null}
+        {reserveEnabled&&reserveView.kind==='unavailable'?<p className="chain-muted">Chưa thể lấy dữ liệu chứng thực.</p>:null}
+        {reserveEnabled&&reserveView.kind==='absent'?<p className="chain-muted">Chưa có chứng thực số dư từ Guardian.</p>:null}
+        {reserveEnabled&&reserveView.kind==='attested'?<>
+          {reserveView.freshness==='stale'?<ReserveNotice title="Xác nhận dự trữ đã quá 7 ngày" detail="Số liệu bên dưới là tại thời điểm chứng thực, không phải số dư ngân hàng hiện tại."/>:null}
+          {reserveView.freshness==='missing-date'?<ReserveNotice title="Không xác định được thời điểm xác nhận dự trữ" detail="Backend báo chứng thực cần cập nhật nhưng chưa có thời điểm xác nhận."/>:null}
+          {reserveView.freshness==='unknown'?<ReserveNotice unknown title="Chưa thể xác định độ mới của chứng thực" detail="Không có trạng thái độ mới hoặc thời điểm hợp lệ từ Backend; không mặc định chứng thực còn hạn."/>:null}
+          <div className="chain-public-row"><strong>Ngân hàng theo chứng thực</strong><span>{reserveVnd(reserves.data?.bankBalance)}</span></div>
+          <div className="chain-public-row"><strong>Ký quỹ tại thời điểm chứng thực</strong><span>{reserveVnd(reserves.data?.heldAtAttestation)}</span></div>
+          <div className="chain-public-row"><strong>Chênh lệch</strong><span>{reserveVnd(reserves.data?.gap)}</span></div>
+          {reserveView.positiveGap?<p className="transparency-art-reserve-gap">Số dư ngân hàng tại kỳ chứng thực thấp hơn số ký quỹ: cần xem xét.</p>:null}
+          <div className="chain-public-row"><strong>Ngày xác nhận</strong><span>{date(reserveView.attestedAt)}</span></div>
         </>:null}
         </div>
       </section>

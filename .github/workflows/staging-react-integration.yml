@@ -101,6 +101,11 @@ jobs:
         env:
           RISE_STAGING_BASE_URL: http://127.0.0.1:5174
         run: node scripts/campaign-detail-onchain-visual.qa.mjs
+      - name: Verify U9 reserve attestation states in actual React Chromium
+        working-directory: rise-ai-frontend
+        env:
+          RISE_STAGING_BASE_URL: http://127.0.0.1:5174
+        run: node scripts/reserve-attestation.qa.mjs
       - name: Seed clearly labeled one-time finding in disposable QA MySQL
         run: |
           mysql_id=$(docker ps --filter ancestor=mysql:8.4 --format '{{.ID}}' | head -1)

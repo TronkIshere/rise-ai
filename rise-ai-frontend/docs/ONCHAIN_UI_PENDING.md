@@ -107,9 +107,13 @@ The A.1 panel stays inside the existing receipt. The browser checks the pasted c
 
 ### U9. `/transparency`: stale reserve attestation
 
-- `GET /transparency/reserves` now has `stale`. When true, show a warning next to the attestation: "Xác nhận dự trữ đã quá 7 ngày". Not attested keeps the existing absent state.
+**UI-02A — Owner-approved A.1 (2026-12-18). UI-02B implemented in the integration PR; visual/CI acceptance and merge remain separate gates.**
+
+- Keep U4 card 02 and existing four historical data rows. Show the amber inline warning “Xác nhận dự trữ đã quá 7 ngày” only when the available, attested Backend response has `stale: true` and a valid attestation date. No browser-clock freshness calculation.
+- If `stale: true` lacks a valid date, disclose that the time is undetermined. Missing/null freshness is unknown, not fresh. Off-chain, unavailable, not attested, loading and error take precedence over any cached or contradictory amounts. A failed read offers retry.
+- Positive `gap` is independently explained as the historical bank balance being below held funds, not proof of wrongdoing. Keep all amounts labeled VND mô phỏng. Read-only, no wallet/action or Backend/Gateway/contract changes.
 
 | # | Decision | Proposed default |
 |---|---|---|
-| UI-8 | U7–U8 placement and wording approved in A.1 | U9 remains proposed |
+| UI-8 | U7–U8 placement and wording approved in A.1 | U9 A.1 approved; integration pending acceptance |
 | UI-9 | How the donor keeps the code | Copy or download a `.txt` file. Unsaved codes remain in memory only. |

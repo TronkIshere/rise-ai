@@ -35,6 +35,7 @@ export interface ChainReserves {
   period?: number | null; attestedAt?: string | null; attester?: string | null;
   bankBalance?: number | null; heldAtAttestation?: number | null;
   gap?: number | null; currentHeld?: number | null; statementHash?: string | null;
+  stale?: boolean | null;
 }
 export interface ChainActivityItem {
   txHash: string; method: string; signer: string; from: string; timestamp: string;
