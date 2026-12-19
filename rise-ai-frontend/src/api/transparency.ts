@@ -4,6 +4,7 @@ export interface ChainConfig {
   onChain: boolean; available: boolean; network?: string | null; chainId?: number | null;
   escrowContract?: string | null; tokenContract?: string | null; anchorContract?: string | null;
   contractVersion?: string | null; paused?: boolean | null; tokenKind?: string | null;
+  coSignerAddress?: string | null;
   guardianAddress?: string | null; guardianHoldMaxSeconds?: number | null;
   explorerTxUrl?: string | null; explorerAddressUrl?: string | null;
 }
@@ -12,6 +13,7 @@ export interface ChainDisbursement {
   chainStatus: string; releaseAt?: string | null; reserveTxHash?: string | null;
   queueTxHash?: string | null; releaseTxHash?: string | null;
   openGuardianHolds?: number | null; payoutTxHash?: string | null;
+  coSignedAt?: string | null;
   receiptConfirmedAt?: string | null;
 }
 export interface ChainTransaction {
@@ -65,6 +67,7 @@ export function safeSnowtrace(raw:string|null|undefined):string|null {
 }
 export const isFuji=(config:ChainConfig|undefined)=>Boolean(config?.onChain && config.available && config.chainId===43113);
 const chainStatusVi:Record<string,string>={
+  AWAITING_CO_SIGN:'Chờ xác nhận đồng thuận',
   NOT_ON_CHAIN:'Chưa ghi lên blockchain', PENDING:'Đang chờ gửi lệnh',
   SUBMITTED:'Đã gửi lệnh lên chain', CONFIRMED:'Đã xác nhận trên chain',
   FAILED:'Lệnh không thành công', RESERVING:'Đang khóa ký quỹ',
@@ -79,14 +82,15 @@ const chainStatusVi:Record<string,string>={
   INDEPENDENT:'Giao dịch bên ngoài hệ thống', REVERTED:'Giao dịch thất bại',
 };
 export const viChain=(status:string|null|undefined)=>status?chainStatusVi[status]??status:'Chưa có trạng thái';
-export function remaining(releaseAt:string|undefined|null,now:number):string|null{
+export function remaining(releaseAt:string|undefined|null,now:number,blocked=false):string|null{
   if (!releaseAt) return null;
   const time=Date.parse(releaseAt);
   if (!Number.isFinite(time)) return null;
   const seconds=Math.max(0,Math.ceil((time-now)/1000));
-  if(!seconds)return 'Đã hết thời gian chờ; chờ Backend xác nhận thực thi';
+  if(!seconds)return blocked?'Cửa sổ phản đối đã hết. Đề nghị vẫn đang tạm dừng.':'Đã hết thời gian chờ; chờ Backend xác nhận thực thi';
   // Round up once on the total, so 59m01s reads "1 giờ 0 phút" and never "60 phút".
   const totalMinutes=Math.ceil(seconds/60);
   const days=Math.floor(totalMinutes/1440),hours=Math.floor((totalMinutes%1440)/60),minutes=totalMinutes%60;
-  return 'Còn '+(days?days+' ngày ':'')+(hours?hours+' giờ ':'')+minutes+' phút đến thời điểm có thể giải ngân';
+  const duration=(days?days+' ngày ':'')+(hours?hours+' giờ ':'')+minutes+' phút';
+  return blocked?'Cửa sổ phản đối còn '+duration+'. Đề nghị vẫn đang tạm dừng.':'Còn '+duration+' đến thời điểm có thể giải ngân';
 }

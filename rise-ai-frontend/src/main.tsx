@@ -21,6 +21,7 @@ import '@/styles/donor-chain-disputes.css';
 import '@/styles/admin-rule-card.css';
 import '@/styles/functional-pages-desktop.css';
 import '@/styles/dashboards-desktop.css';
+import '@/styles/co-signer.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
