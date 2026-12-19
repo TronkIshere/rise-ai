@@ -1,12 +1,15 @@
+import { useState } from 'react';
+import { TransparencyOverview } from './TransparencyOverview';
+import { overview } from '@/lib/transparency-overview';
 import { StatusGuide } from './StatusGuide';
 import { HistoryAnchors } from './HistoryAnchors';
 import { ActivityJournal } from './ActivityJournal';
 import { EscrowStatus } from './EscrowStatus';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArrowLeft, Clock3, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Clock3 } from 'lucide-react';
 import {
-  getChainConfig, getChainReserves,
+  getChainConfig, getChainReserves, getChainAnchors, getChainActivity,
   isFuji,
 } from '@/api/transparency';
 import { reserveAttestationView } from '@/lib/reserve-attestation';
@@ -27,18 +30,15 @@ export function TransparencyPage(){
   const chainMode=chain.isError?'error':chain.isPending?'loading':enabled?null:chain.data?.onChain===false?'offchain':'unavailable';
   const reserveEnabled=enabled&&!chain.isError;
   const reserves=useQuery({queryKey:['transparency','reserves'],queryFn:getChainReserves,enabled:reserveEnabled,refetchInterval:REFRESH_MS});
+  const [tokens,setTokens]=useState<(string|null)[]>([null]);
+  if(chainMode && tokens.length>1) setTokens([null]);
+  const token=tokens[tokens.length-1]??null;
+  const anchors=useQuery({queryKey:['transparency','anchors'],queryFn:getChainAnchors,enabled:chainMode===null,refetchInterval:REFRESH_MS});
+  const activity=useQuery({queryKey:['transparency','activity',token],queryFn:()=>getChainActivity(token),enabled:chainMode===null,refetchInterval:REFRESH_MS});
   const reserveView=reserveAttestationView(reserves.status,reserves.data);
   return <div className="chain-public-page transparency-art-scope"><div className="chain-container">
     <Link to="/campaigns" className="chain-link"><ArrowLeft size={15} aria-hidden="true"/> Trở về chiến dịch</Link>
-    <header className="chain-public-hero">
-      <div className="transparency-art-hero-copy">
-      <div className="transparency-art-kicker">✦ 04 / MINH BẠCH VÀ ĐỐI CHIẾU</div>
-      <h1>Mỗi dữ liệu,<br/><em>một cơ sở xác minh.</em></h1>
-      <p>Tra cứu tình trạng ký quỹ, chứng thực số dư, dấu ghi lịch sử và kết quả đối chiếu. Phân biệt dữ liệu đã xác minh với thông tin chưa khả dụng.</p>
-      <span className="chain-badge"><ShieldCheck size={16} aria-hidden="true"/> Chỉ đọc · Không kết nối ví trong ứng dụng</span>
-      </div>
-      <div className="transparency-art-hero-art"><img src="/page-art/transparency-hero.svg" width="230" height="210" alt="Minh họa sổ ghi chép và khiên xác minh"/></div>
-    </header>
+    <TransparencyOverview items={overview(chain,reserves,anchors,activity,tokens.length)} blocked={chainMode!==null}/>
     {chain.isSuccess&&chain.data&&!enabled?<div className={'chain-panel transparency-art-state-banner'+(chain.data.onChain?' transparency-art-state-warn':'')} role="status"><span className="transparency-art-state-icon" aria-hidden="true">▤</span><div><h2>Chưa thể công bố dữ liệu Fuji</h2>
       <p>Backend hiện {chain.data.onChain?'không kết nối được Fuji hoặc đang chạy mạng khác':'sử dụng ký quỹ mô phỏng (off-chain)'}. Không tạo dữ liệu blockchain hoặc liên kết Snowtrace giả.</p>
     </div></div>:null}
@@ -69,10 +69,10 @@ export function TransparencyPage(){
         </>:null}
         </div>
       </section>
-      <HistoryAnchors mode={chainMode} retry={()=>void chain.refetch()}/>
+      <HistoryAnchors query={anchors} mode={chainMode} retry={()=>void chain.refetch()}/>
       <StatusGuide />
     </div>
-    <ActivityJournal
+    <ActivityJournal activity={activity} tokens={tokens} setTokens={setTokens}
       mode={chainMode}
       retry={()=>void chain.refetch()}/>
   </div></div>;
