@@ -27,3 +27,9 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - Local frontend verify passed including 77 tests (18 new), contract checks against 118 paths, production build and release checks.
 - Chromium component smoke with mocked API responses covered the 20 prototype fixtures on three surfaces at 1440 and 375 px. Checked panel overflow and selected status, timer and admin counter assertions. This excludes live backend flows and whole-page visual acceptance.
 - Awaiting owner review of React, pull request CI and subsequent merge decision.
+
+## 2026-12-19 — UI-04B / U11 A.1 — React review
+
+- Campaign detail now presents the read-only reconciliation panel below U2. U10 and U11 suppress conflicting receipt evidence.
+- Local npm run verify passed including 96 tests (19 new), contract, architecture, production build and release gates.
+- Chromium campaign route with intercepted API responses passed 13 scenarios at 1440, 768 and 375 px including retry and contradictory records. No live Fuji transactions. Owner React review and merge remain pending.
