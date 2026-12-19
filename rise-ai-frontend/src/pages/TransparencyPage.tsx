@@ -1,3 +1,4 @@
+import { CoSignerRole } from '@/components/ui/CoSignerRole';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
@@ -61,6 +62,7 @@ export function TransparencyPage(){
           <div className="chain-public-row"><strong>Token mô phỏng</strong><span>{short(chain.data.tokenContract)}</span></div>
           <div className="chain-public-row"><strong>Hợp đồng ghi dấu</strong><span>{short(chain.data.anchorContract)}</span></div>
           <div className="chain-public-row"><strong>Trạng thái hợp đồng</strong><span>{chain.data.paused===true?'Đang tạm dừng':chain.data.paused===false?'Đang hoạt động':'Chưa có dữ liệu'}</span></div>
+          {chain.isSuccess && <CoSignerRole address={chain.data.coSignerAddress}/>}
         </>:null}
           <p className="chain-public-foot">Guardian và người nhận xác nhận qua công cụ ngoài ứng dụng. Rise AI không thao tác ví.</p>
         </div>

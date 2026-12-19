@@ -154,3 +154,9 @@ UI-01D.2 implements the approved A.2.1 visual direction for the full U7 contribu
 **Scoped change:** existing U4 reserve card 02 only: amber clock notice, cyan unknown notice, independent positive-gap explanation, no invented confirmation or funds. Keep existing layout and labels, reuse the U4 scoped palette (no new color tokens), preserve the existing 30-second refresh. Backend `stale` is authoritative; missing date/flag, unavailable, off-chain, absent, loading and error are distinct. No permission, payment, on-chain, Backend/Gateway, contract or other route changes. Target desktop 1440px with responsive regression checks, not a mobile redesign.
 
 **UI-02B:** implementation and test PR; owner visual acceptance, exact-head CI, merge and post-merge verification are separate gates. No deployment authorized.
+
+## 2026-12-19 — UI-03A / U10 A.3.4 and shared icons
+
+Owner approved `RISER_AI_UI03A_U10_COSIGNER_A34.html` (SHA-256 `ac422a5a4d57102565b4eb6978d2cb2ecacc3fce2ffef29e0641b4be453cdf14`) and selected its icon direction for future UI. Use the typed `RiseIcon` collection for new work. Add missing artwork there, with a rounded ink outline, saturated semantic fills, coordinated shadows on its container and a visible text label. Migrate legacy icons in their own page scopes. Preserve approved page compositions.
+
+UI-03B integrates the read-only U10 states into U2, U4 and U5. Keep the green gradient, shield, high-contrast labels and cyan treatment on the existing campaign guidance. The preview controls, sample campaign copy, fixed clock and fixtures stay outside production. No signer action, wallet connection, automatic release, new endpoint or change to permissions. React acceptance, CI, merge and post-merge checks remain distinct.

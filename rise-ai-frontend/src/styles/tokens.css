@@ -421,3 +421,57 @@
     --admin-pastel-coral-ink: #a64331;
   }
 }
+
+/* Approved U10 A.3.4 icon palette and scoped operational surfaces. */
+:root {
+  --rise-icon-cream: #fff8df;
+  --rise-icon-amber: #ffbc54;
+  --rise-icon-mint: #48deaa;
+  --rise-icon-cyan: #78d8ff;
+  --rise-icon-coral: #ff926d;
+  --rise-icon-grey: #d9e1d9;
+  --rise-icon-teal: #147e66;
+  --rise-icon-blue: #167a9e;
+  --rise-icon-gold: #ffca68;
+  --rise-icon-sky: #73d6f8;
+}
+:root {
+  --u10-082f27: #082f27;
+  --u10-104b3b: #104b3b;
+  --u10-14634f: #14634f;
+  --u10-103c30: #103c30;
+  --u10-174735: #174735;
+  --u10-3ed69c: #3ed69c;
+  --u10-178359: #178359;
+  --u10-8ddaf6: #8ddaf6;
+  --u10-167a9e: #167a9e;
+  --u10-0b2537: #0b2537;
+  --u10-b7cbb7: #b7cbb7;
+  --u10-fffdf5: #fffdf5;
+  --u10-e0f5d0: #e0f5d0;
+  --u10-092c20: #092c20;
+  --u10-81e2b6: #81e2b6;
+  --u10-ffae44: #ffae44;
+  --u10-b96917: #b96917;
+  --u10-2c1908: #2c1908;
+  --u10-65360b: #65360b;
+  --u10-ffc76c: #ffc76c;
+  --u10-4cc9ef: #4cc9ef;
+  --u10-092d40: #092d40;
+  --u10-124d69: #124d69;
+  --u10-9bddf2: #9bddf2;
+  --u10-bbd078: #bbd078;
+  --u10-768d36: #768d36;
+  --u10-26300f: #26300f;
+  --u10-3c5546: #3c5546;
+  --u10-ef8e41: #ef8e41;
+  --u10-a64e19: #a64e19;
+  --u10-201207: #201207;
+  --u10-14231d: #14231d;
+  --u10-fff9e9: #fff9e9;
+  --u10-c5eed6: #c5eed6;
+  --u10-cdeef9: #cdeef9;
+  --u10-80262a: #80262a;
+  --u10-552c08: #552c08;
+  --u10-57796b: #57796b;
+}

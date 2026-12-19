@@ -20,3 +20,10 @@ The source tree was reviewed against Rise AI master and the separate Advanced-We
 The [independent acceptance report on ce9360b](https://github.com/TronkIshere/rise-ai/pull/7#issuecomment-6561117140) reproduced a missing Creator request form: the real milestone response omitted optional `evidenceCount` although the evidence endpoint returned one record. The form now uses the selected milestone's evidence query, waits for a successful load/refetch, and blocks on missing/error data. Missing totals remain unknown instead of displaying an invented zero. Evidence submission awaits query invalidation and returns to page one; successful requests refresh the first history page. Campaign/milestone eligibility, amount validation, idempotency and Backend authorization remain unchanged.
 
 Local evidence before commit: `npm run verify` and production build passed (23 tests, including 7 new executable evidence-state regressions). Targeted Chromium against Docker/Nginx, isolated MySQL 8.4 and Java 21 Backend passed 9/9 scenarios, including a pure CAMPAIGN_CREATOR evidence POST 201 → form → request POST 201/SUBMITTED → history update. Six negative/latency cases were explicitly API-mocked. Additional malformed/null-data guards are included in the same correction. Exact-commit full E2E, final checks and CI results will be posted to PR #7 after commit; these local results alone do not mark FE-06 accepted. Keep PR Draft; no merge or public production deployment.
+
+## 2026-12-19 — UI-03B / U10 — in review
+
+- Integrated the A.3.4 read-only co-signer states into campaign, transparency and admin views with shared RiseIcon artwork.
+- Local frontend verify passed including 77 tests (18 new), contract checks against 118 paths, production build and release checks.
+- Chromium component smoke with mocked API responses covered the 20 prototype fixtures on three surfaces at 1440 and 375 px. Checked panel overflow and selected status, timer and admin counter assertions. This excludes live backend flows and whole-page visual acceptance.
+- Awaiting owner review of React, pull request CI and subsequent merge decision.
