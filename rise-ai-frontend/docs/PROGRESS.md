@@ -67,3 +67,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed with 159 tests (12 new), architecture, 118-path contract check, lint, types, production build and release check. Vite still reports a large chunk.
 - Chromium production preview using intercepted API responses passed 16 scenarios at 1440, 768, 375 and 320 px (64 total). Checked filter counts, navigation, dialogs, request counts and pagination. U13 passed 56/56, U14 passed 63/63 and U15 passed 52/52 plus 3 refresh checks.
 - Pending owner React review and overall CI. No merge or deployment.
+
+## UI-10B — U17 A.1 campaign milestones · 2026-12-19
+
+- Integrated the approved journey in the existing campaign detail column. The public milestone query supplies status, timing, evidence count, conditions and simulated budgets. Comparison reuses the list and omits incomplete column totals. No backend changes.
+- npm run verify passed (168 tests including nine new budget cases, 118 contract paths, architecture, lint, types, build and release). Vite retains its chunk-size warning.
+- Production preview in Chromium with intercepted API fixtures passed 21 cases at each of 1440, 1024, 768, 375 and 320 px (105/105), including unknown status, sparse amounts, overrun, loading, empty, error/retry, long titles, one and eight milestones. Discovery → detail → simulated contribution passed 20 checks with updated selectors and mocked transparency reads.
+- Pending owner review and overall CI. No merge or deployment.
