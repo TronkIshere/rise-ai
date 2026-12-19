@@ -1,15 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowUpRight, CalendarDays, CheckCircle2, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
 import { ApiError } from '@/api/client';
-import { getCampaignBySlug, listCampaignMilestones } from '@/api/campaigns';
+import { getCampaignBySlug } from '@/api/campaigns';
 import type { CampaignResponse } from '@/api/contracts';
+import { MilestoneJourney } from './MilestoneJourney';
 import { Container } from '@/components/layout/Container';
 import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { FundingProgress } from '@/components/ui/FundingProgress';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { amountLabel, categoryLabel, dateLabel, milestoneLabel, progressLabel, progressValue, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
+import { amountLabel, categoryLabel, dateLabel, progressLabel, progressValue, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
 
 function datePeriod(start?: string, end?: string) {
   if (start && end) return dateLabel(start) + ' – ' + dateLabel(end);
@@ -35,49 +36,6 @@ function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
     <div className="campaign-flow-gallery-grid">
       {images.map((src, i) => <CampaignMedia key={src} src={src} alt={'Hình ảnh chiến dịch ' + (i + 1)} className="campaign-flow-gallery-image" />)}
     </div>
-  </section>;
-}
-
-function DetailMilestones({ campaign }: { campaign: CampaignResponse }) {
-  const campaignId = campaign.id;
-  const milestones = useQuery({
-    queryKey: ['campaign-milestones', campaignId],
-    queryFn: () => listCampaignMilestones(campaignId!),
-    enabled: Boolean(campaignId),
-  });
-  const entries = [...(milestones.data ?? [])].sort((a, b) => (a.sequenceNumber ?? 0) - (b.sequenceNumber ?? 0));
-  const isFood = campaign.category === 'FOOD_SECURITY';
-  const genericArt = campaign.category === 'EDUCATION' ? '/home-art/campaign-learning.jpg' : '/home-art/story-scene-community.jpg';
-  return <section className="campaign-flow-milestones" data-illustration={isFood ? 'kitchen' : 'community'} aria-labelledby="detail-milestones-heading">
-    <div className="campaign-flow-heading-row">
-      <span className="campaign-flow-heading-icon" aria-hidden="true"><CheckCircle2 size={22}/></span>
-      <div><h2 id="detail-milestones-heading"><span className="detail-milestone-count hidden xl:inline">{entries.length || ''} </span>Hành trình theo cột mốc</h2>
-        <p>Thông tin tiến độ được đồng bộ từ Backend, không phải minh chứng đã được xác thực độc lập.</p></div>
-    </div>
-    {!campaignId ? <StatusMessage title="Chưa công bố cột mốc" detail="Hồ sơ chưa có mã chiến dịch." /> : null}
-    {campaignId && milestones.isPending ? <StatusMessage title="Đang tải cột mốc…" /> : null}
-    {campaignId && milestones.isError ? <div className="campaign-flow-status"><StatusMessage error title="Không thể tải cột mốc" detail={milestones.error.message}/>
-      <button type="button" onClick={() => void milestones.refetch()}>Thử tải lại cột mốc</button></div> : null}
-    {campaignId && milestones.isSuccess && entries.length === 0 ? <StatusMessage title="Chưa có cột mốc" detail="Chưa có lộ trình công khai trong hệ thống." /> : null}
-    {campaignId && milestones.isSuccess && entries.length > 0 ? <ol className="campaign-flow-milestone-list">
-      {entries.map((item, index) => <li key={item.id ?? index} className="campaign-flow-milestone">
-        <span className="campaign-flow-milestone-number">{String(item.sequenceNumber ?? index + 1).padStart(2, '0')}</span>
-        <figure className="detail-milestone-art hidden xl:block">
-          <img loading="lazy" alt="" src={isFood ? '/campaign-detail/milestone-' + (index % 3 + 1) + '.webp' : genericArt} />
-          <figcaption>Ảnh minh họa</figcaption>
-        </figure>
-        <div className="campaign-flow-milestone-body">
-          <div className="campaign-flow-milestone-head"><h3>{item.title ?? 'Cột mốc đang cập nhật'}</h3>
-            <span>{milestoneLabel(item.milestoneStatus)}</span></div>
-          {item.description ? <p className="campaign-flow-milestone-description">{item.description}</p> : null}
-          <div className="campaign-flow-milestone-details">
-            <span>Kinh phí dự kiến: {amountLabel(item.plannedAmount, campaign.currency)}</span>
-            <span>Giải ngân mô phỏng: {amountLabel(item.releasedAmount, campaign.currency)}</span>
-            {item.startAt || item.dueAt ? <span><CalendarDays size={13} aria-hidden="true"/> Dự kiến: {datePeriod(item.startAt, item.dueAt)}</span> : null}
-          </div>
-        </div>
-      </li>)}
-    </ol> : null}
   </section>;
 }
 
@@ -140,7 +98,7 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
             ? <p className="campaign-flow-muted">Nội dung chi tiết đang được cập nhật từ Backend.</p> : null}
         </div>
         <DetailGallery campaign={campaign} />
-        <DetailMilestones campaign={campaign} />
+        <MilestoneJourney key={campaign.id} campaign={campaign} />
         {campaign.id ? <CampaignChainPanel campaignId={campaign.id} /> : null}
       </div>
       <aside className="campaign-flow-aside" aria-label="Tiến độ và hành động">

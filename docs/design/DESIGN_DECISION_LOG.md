@@ -190,3 +190,7 @@ Owner approved RISER_AI_UI08A_U15_A1.html (SHA-256 0afce5878be0f235b0b4270737e8b
 ## 2026-12-19 — UI-09A / U16 A.1 owner approval
 
 Owner approved RISER_AI_UI09A_U16_A1.html (SHA-256 f9687dabbc4dc4a49fe9275eb352c76d809e9c30a3a99c556c4552803e8a349f) for React integration. Replace the /transparency introduction with the five-section overview, filters and explanatory dialog. Preserve sections 01–05 and the homepage. Reuse RiseIcon and approved tokens, adding missing A.1 colors to tokens.css. Share the existing queries and the selected journal page. Only the guide uses educational content. Omit prototype fixtures and controls.
+
+## 2026-12-19 — UI-10A / U17 A.1 owner approval
+
+Owner approved RISER_AI_UI10A_U17_A1.html (SHA-256 9e8883ca621f553cde2b2a679916d5951c9a2b08b5fad0c938d44f6b9f8e7a9a) for React. Replace only the campaign detail milestone list at ed1b51 with the interactive journey and comparison dialog. Fit A.1 to the existing column. Preserve the sidebar, gallery, homepage and API. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. Omit sample controls and data. Keep disbursement explicitly simulated and separate from work status.

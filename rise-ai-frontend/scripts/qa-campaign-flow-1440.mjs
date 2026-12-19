@@ -56,6 +56,7 @@ try{
   page.on('pageerror',e=>report.errors.push('JS: '+String(e)));
   page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('503'))report.errors.push('Console: '+m.text())});
   page.on('requestfailed',req=>{if(req.url().includes('/api/'))report.errors.push('RequestFailed: '+req.url())});
+  await page.route('**/api/v1/transparency/**',route=>route.fulfill({json:{data:{onChain:false,available:false}}}));
   await page.route('**/api/v1/campaigns?**',route=>{
     const u=new URL(route.request().url());
     report.requests.push({type:'list',params:Object.fromEntries(u.searchParams)});
@@ -106,18 +107,18 @@ try{
     await page.locator('#lead-section').isVisible(),report.requests.filter(r=>r.type==='list'));
   await page.getByRole('link',{name:/Đọc hồ sơ đầy đủ/}).click();
   await page.waitForURL('**/campaigns/'+active.slug);
-  await page.getByRole('heading',{name:active.title,exact:true}).waitFor();
+  await page.getByRole('heading',{name:active.title,exact:true,level:1}).waitFor();
   check('Real React detail route navigates from discovery',page.url().endsWith('/campaigns/'+active.slug),page.url());
   await page.getByRole('heading',{name:'Hành trình theo cột mốc'}).waitFor();
-  await page.getByRole('heading',{name:'Khảo sát nhu cầu'}).waitFor();
-  const order=await page.locator('.campaign-flow-milestone-head h3').allTextContents();
+  await page.getByRole('button',{name:/Khảo sát nhu cầu/}).waitFor();
+  const order=await page.locator('.u17 .stagebody b').allTextContents();
   check('Backend milestones appear in sequence order',order[0]==='Khảo sát nhu cầu'&&order[1]==='Trao tặng sách',order);
   check('Detail includes narrative, organization and funding simulation disclosure',
-    await page.getByRole('heading',{name:'Vấn đề cần giải quyết'}).isVisible() &&
+    await page.getByRole('heading',{name:'Vấn đề'}).isVisible() &&
     await page.getByRole('heading',{name:'Đơn vị giáo dục QA'}).isVisible() &&
-    await page.getByText('Đây là hệ thống mô phỏng.',{exact:false}).count()>0,null);
+    await page.getByText('Không nhận hoặc chuyển tiền thật.',{exact:false}).count()>0,null);
   check('A missing cover is labeled as unavailable',
-    await page.getByText('CHƯA CÓ ẢNH ĐẠI DIỆN',{exact:true}).isVisible(),null);
+    await page.getByText('ẢNH MINH HỌA · KHÔNG PHẢI ẢNH THẬT CỦA CHIẾN DỊCH',{exact:true}).isVisible(),null);
   check('Detail Desktop 1440 has no horizontal scroll',
     await page.evaluate(()=>document.documentElement.scrollWidth<=1440),null);
   await page.evaluate(()=>window.scrollTo(0,0));
@@ -125,8 +126,9 @@ try{
 
   await page.getByRole('link',{name:/Ghi nhận đóng góp mô phỏng/}).click();
   await page.waitForURL('**/login');
+  await page.locator('#email').waitFor();
   check('Unauthorized donor is redirected to Login while preserving contribution path',
-    await page.getByRole('heading',{name:'Đăng nhập Rise AI'}).isVisible(),page.url());
+    await page.getByRole('heading',{name:'Chào mừng trở lại'}).isVisible(),page.url());
   await page.locator('#email').fill('qa@example.test');
   await page.locator('#password').fill('qa-safe-password');
   await page.getByRole('button',{name:'Đăng nhập'}).click();
@@ -188,7 +190,7 @@ try{
       body:JSON.stringify(found?{data:found}:{message:'No such campaign'})});
   });
   await fresh.goto(base+'/campaigns/'+closed.slug);
-  await fresh.getByRole('heading',{name:closed.title}).waitFor();
+  await fresh.getByRole('heading',{name:closed.title,level:1}).waitFor();
   check('Paused campaign detail correctly blocks contribution CTA',
     await fresh.getByText('Chiến dịch hiện chưa tiếp nhận đóng góp.').isVisible()&&
     await fresh.getByRole('link',{name:/Ghi nhận đóng góp mô phỏng/}).count()===0,null);
