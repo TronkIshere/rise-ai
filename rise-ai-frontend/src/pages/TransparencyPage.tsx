@@ -1,3 +1,4 @@
+import { StatusGuide } from './StatusGuide';
 import { HistoryAnchors } from './HistoryAnchors';
 import { ActivityJournal } from './ActivityJournal';
 import { CoSignerRole } from '@/components/ui/CoSignerRole';
@@ -86,17 +87,7 @@ export function TransparencyPage(){
         </div>
       </section>
       <HistoryAnchors mode={chainMode} retry={()=>void chain.refetch()}/>
-      <section className="chain-panel transparency-art-card transparency-art-sage">
-        <div className="transparency-art-card-band"><span>04 / REVIEW · XÁC MINH</span><span aria-hidden="true">✳</span></div>
-        <div className="transparency-art-card-body"><h2>Hiểu đúng các trạng thái</h2>
-        <div className="transparency-art-rules">
-        <div className="transparency-art-rule"><span className="transparency-art-tag">Khớp</span><div><strong>Đã đối chiếu</strong><p>Chỉ dùng khi hash và dữ liệu Backend khớp.</p></div></div>
-        <div className="transparency-art-rule"><span className="transparency-art-tag transparency-art-tag-amber">Xem xét</span><div><strong>Cần xem xét</strong><p>MISMATCH hoặc giao dịch PLATFORM không có trong sổ.</p></div></div>
-        <div className="transparency-art-rule"><span className="transparency-art-tag transparency-art-tag-sky">Chưa rõ</span><div><strong>Không thể xác minh</strong><p>Khi Data API hoặc Gateway không khả dụng.</p></div></div>
-        </div>
-        <p className="chain-public-foot transparency-art-rules-foot">Không coi dữ liệu không khả dụng là bằng chứng sai phạm.</p>
-        </div>
-      </section>
+      <StatusGuide />
     </div>
     <ActivityJournal
       mode={chainMode}

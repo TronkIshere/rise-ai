@@ -46,3 +46,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed locally including 128 tests (17 new), contract checks across 118 paths, production build and release gate.
 - Chromium production preview with intercepted API data passed 14 cases at 1440, 768, 375 and 320 px (56 total). Included accessible dialog close, safe explorer visibility, retry and U9/U10/U12 smoke. No live Fuji verification. Staging QA now selects AUDIT before checking its warning.
 - Pending owner React visual review and CI. No merge or deployment.
+
+## UI-07B — U14 A.1 status guide · 2026-12-19
+
+- Integrated the approved section 04 guide with RiseIcon, three topics, 15 labeled simulations and local true/false feedback. No API, wallet or transaction changes.
+- npm run verify passed locally with 131 tests (3 new), contract checks across 118 paths, production build and release gate.
+- Chromium production preview with intercepted API data passed 15 examples at 1440, 768, 375 and 320 px (60 total), including both answers, selection memory and overflow checks. Three additional checks passed with anchor failure, off-chain mode and unavailable configuration.
+- Pending React review and overall CI. No merge or deployment.

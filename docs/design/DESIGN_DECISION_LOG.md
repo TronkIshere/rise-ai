@@ -178,3 +178,7 @@ Counts and filters apply only to the current API page. Distinguish execution, th
 Owner approved `RISER_AI_UI06A_U13_A1.html` (SHA-256 `b9ba2d57ed627557d50e12fdae6407362a7a0aba45433141860ed5c345c7e525`) and authorized React integration. Replace the former anchors listing with the full-width section 03 on the transparency page, followed by the existing explanation in section 04. Retain the approved RiseIcon set, status colors, scope of comparison and native evidence dialog. Omit sample records and scenario controls.
 
 Only compare the recorded prefix of LEDGER, AUDIT and FINDINGS. Additional rows are outside the anchored prefix. Missing totals are unknown. Treat contradictory evidence separately from a backend mismatch. No browser-side recomputation of history, new endpoints, wallet activity or changes to permissions. Keep the existing 30-second refresh and guarded Snowtrace access. React visual review and merge are separate gates.
+
+## 2026-12-19 — UI-07A / U14 A.1 owner approval
+
+Owner approved RISER_AI_UI07A_U14_A1.html (SHA-256 d61224758eff034f5065c0ad7849c39777a4703fb37c265c9419ab1390b6e03a) for React. Replace only the static section 04 of /transparency with the interactive guide. Reuse RiseIcon and the approved U13 gradient and tone tokens, adding only missing A.1 colors to tokens.css. Preserve adjacent sections and the homepage. Examples are explicitly simulated, independent of API state. Omit standalone prototype navigation.
