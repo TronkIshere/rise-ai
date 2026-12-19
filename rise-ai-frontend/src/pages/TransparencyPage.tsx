@@ -1,11 +1,12 @@
+import { HistoryAnchors } from './HistoryAnchors';
 import { ActivityJournal } from './ActivityJournal';
 import { CoSignerRole } from '@/components/ui/CoSignerRole';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArrowLeft, Clock3, ExternalLink, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Clock3, ShieldCheck } from 'lucide-react';
 import {
-  getChainAnchors, getChainConfig, getChainReserves,
-  isFuji, safeSnowtrace, viChain,
+  getChainConfig, getChainReserves,
+  isFuji,
 } from '@/api/transparency';
 import { reserveAttestationView } from '@/lib/reserve-attestation';
 import '../components/ui/onchain-views.css';
@@ -20,14 +21,10 @@ function ReserveNotice({title,detail,unknown=false}:{title:string;detail:string;
     <Clock3 size={23} aria-hidden="true"/><div><strong>{title}</strong><p>{detail}</p></div>
   </aside>;
 }
-function Explorer({url}:{url:string|null|undefined}){
-  const link=safeSnowtrace(url);
-  return link?<a className="chain-link" href={link} target="_blank" rel="noopener noreferrer">Xem Snowtrace <ExternalLink size={14} aria-hidden="true"/></a>:null;
-}
 export function TransparencyPage(){
   const chain=useQuery({queryKey:['transparency','chain'],queryFn:getChainConfig,refetchInterval:REFRESH_MS});
   const enabled=isFuji(chain.data);
-  const anchors=useQuery({queryKey:['transparency','anchors'],queryFn:getChainAnchors,enabled,refetchInterval:REFRESH_MS});
+  const chainMode=chain.isError?'error':chain.isPending?'loading':enabled?null:chain.data?.onChain===false?'offchain':'unavailable';
   const reserveEnabled=enabled&&!chain.isError;
   const reserves=useQuery({queryKey:['transparency','reserves'],queryFn:getChainReserves,enabled:reserveEnabled,refetchInterval:REFRESH_MS});
   const reserveView=reserveAttestationView(reserves.status,reserves.data);
@@ -88,21 +85,7 @@ export function TransparencyPage(){
         </>:null}
         </div>
       </section>
-      <section className="chain-panel transparency-art-card transparency-art-sky">
-        <div className="transparency-art-card-band"><span>03 / REVIEW · BẰNG CHỨNG</span><span aria-hidden="true">♧</span></div>
-        <div className="transparency-art-card-body"><h2>Dấu ghi lịch sử</h2>
-        {enabled&&anchors.isPending?<p className="chain-muted">Đang đối chiếu với Backend…</p>:null}
-        {enabled&&anchors.isError?<p className="chain-error" role="alert">{anchors.error.message}</p>:null}
-        {enabled&&anchors.data&&!anchors.data.anchors?.length?<p className="chain-muted">Chưa có mốc ghi dấu để đối chiếu.</p>:null}
-        {enabled&&anchors.data?.anchors?.map(a=><div className="chain-public-row transparency-art-anchor-row" key={a.kind}>
-          <div className="transparency-art-anchor-summary"><strong>{a.kind} · {a.anchoredRecordCount??0}/{a.currentRecordCount??0} bản ghi</strong>
-          <span className={'transparency-art-tag'+(a.status==='CONSISTENT'?'':a.status==='MISMATCH'?' transparency-art-tag-coral':a.status==='NOT_ANCHORED'?' transparency-art-tag-amber':' transparency-art-tag-sky')}>{viChain(a.status)}</span></div>
-          <p>{a.anchoredRecordCount??0} bản ghi được ghi dấu / {a.currentRecordCount??0} hiện tại</p>
-          <p>{a.anchoredAt?date(a.anchoredAt):'Chưa ghi dấu'}</p><Explorer url={a.explorerUrl}/>
-        </div>)}
-        {!enabled?<div className="transparency-art-infobox"><strong>{chain.isPending?'Đang xác minh kết nối…':chain.isError||chain.data?.onChain?'Chưa thể xác minh dấu ghi':'Chưa có dấu ghi on-chain'}</strong><p>{chain.isPending||chain.isError||chain.data?.onChain?'Chưa thể đối chiếu với Backend.':'Chưa có đối chiếu on-chain khi chạy mô phỏng.'}</p></div>:null}
-        </div>
-      </section>
+      <HistoryAnchors mode={chainMode} retry={()=>void chain.refetch()}/>
       <section className="chain-panel transparency-art-card transparency-art-sage">
         <div className="transparency-art-card-band"><span>04 / REVIEW · XÁC MINH</span><span aria-hidden="true">✳</span></div>
         <div className="transparency-art-card-body"><h2>Hiểu đúng các trạng thái</h2>
@@ -116,7 +99,7 @@ export function TransparencyPage(){
       </section>
     </div>
     <ActivityJournal
-      mode={chain.isError?'error':chain.isPending?'loading':enabled?null:chain.data?.onChain===false?'offchain':'unavailable'}
+      mode={chainMode}
       retry={()=>void chain.refetch()}/>
   </div></div>;
 }
