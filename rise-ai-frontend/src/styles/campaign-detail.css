@@ -3,6 +3,10 @@
    Route-scoped: NO changes to Contribution, Discovery, Donor, Admin, Footer or global tokens.
    Design tokens are taken from src/styles/tokens.css; do not add a second palette. */
 
+.desktop-shell-shell:has(.campaign-detail-flow) .desktop-shell-header .nav-cta {
+  background-color: var(--campaign-detail-cta);
+}
+
 .campaign-detail-flow {
   --detail-paper: var(--color-soft-sand);
   --detail-ink: var(--color-brand-ink);
