@@ -422,6 +422,11 @@
   }
 }
 
+/* Campaign detail navigation on the desktop shell. */
+.desktop-shell-header {
+  --campaign-detail-cta: #ac502b;
+}
+
 /* Approved U10 A.3.4 icon palette and scoped operational surfaces. */
 :root {
   --rise-icon-cream: #fff8df;

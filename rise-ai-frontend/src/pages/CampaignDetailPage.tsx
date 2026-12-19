@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
@@ -39,10 +40,29 @@ function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
   </section>;
 }
 
+// Match the single-column breakpoint in CampaignFunding.css.
+const singleColumnQuery = '(max-width: 1000px)';
+
+function subscribeToColumns(onChange: () => void) {
+  const media = window.matchMedia(singleColumnQuery);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function isSingleColumn() {
+  return window.matchMedia(singleColumnQuery).matches;
+}
+
 function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: string }) {
   const title = campaign.title?.trim() || 'Hồ sơ chiến dịch chưa có tiêu đề';
   const isFood = campaign.category === 'FOOD_SECURITY';
   const schedule = datePeriod(campaign.startAt, campaign.endAt);
+  const singleColumn = useSyncExternalStore(subscribeToColumns, isSingleColumn);
+  const funding = (
+    <div className="campaign-flow-summary-track">
+      <CampaignFunding campaign={campaign} slug={slug} title={title} schedule={schedule} />
+    </div>
+  );
   return <>
     <div className="detail-hero-copy">
     <div className="campaign-flow-status-tags">
@@ -94,13 +114,12 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
             ? <p className="campaign-flow-muted">Nội dung chi tiết đang được cập nhật từ Backend.</p> : null}
         </div>
         <DetailGallery campaign={campaign} />
+        {singleColumn && funding}
         <MilestoneJourney key={campaign.id} campaign={campaign} />
         {campaign.id ? <CampaignChainPanel campaignId={campaign.id} /> : null}
       </div>
       <aside className="campaign-flow-aside" aria-label="Tiến độ và hành động">
-        <div className="campaign-flow-summary-track">
-          <CampaignFunding campaign={campaign} slug={slug} title={title} schedule={schedule} />
-        </div>
+        {!singleColumn && funding}
         {campaign.organization?.name ? <section className="campaign-flow-organization">
           <p className="campaign-flow-eyebrow">ĐƠN VỊ TRIỂN KHAI</p>
           <h2>{campaign.organization.name}</h2>
