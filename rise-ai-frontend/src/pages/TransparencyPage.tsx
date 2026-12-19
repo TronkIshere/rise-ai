@@ -1,7 +1,7 @@
 import { StatusGuide } from './StatusGuide';
 import { HistoryAnchors } from './HistoryAnchors';
 import { ActivityJournal } from './ActivityJournal';
-import { CoSignerRole } from '@/components/ui/CoSignerRole';
+import { EscrowStatus } from './EscrowStatus';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { ArrowLeft, Clock3, ShieldCheck } from 'lucide-react';
@@ -13,7 +13,6 @@ import { reserveAttestationView } from '@/lib/reserve-attestation';
 import '../components/ui/onchain-views.css';
 
 const REFRESH_MS=30_000;
-const short=(text:string|null|undefined)=>text?(text.length>30?text.slice(0,16)+'…'+text.slice(-10):text):'Chưa có dữ liệu';
 const date=(value:string|null|undefined)=>value?new Date(value).toLocaleString('vi-VN'):'Chưa có dữ liệu';
 const vnd=(amount:number|null|undefined)=>amount==null?'Chưa có dữ liệu':new Intl.NumberFormat('vi-VN').format(amount)+' VND mô phỏng';
 const reserveVnd=(amount:number|null|undefined)=>vnd(typeof amount==='number'&&Number.isFinite(amount)?amount:null);
@@ -40,28 +39,12 @@ export function TransparencyPage(){
       </div>
       <div className="transparency-art-hero-art"><img src="/page-art/transparency-hero.svg" width="230" height="210" alt="Minh họa sổ ghi chép và khiên xác minh"/></div>
     </header>
-    {chain.isPending?<div className="chain-panel transparency-art-state-banner" role="status"><span className="transparency-art-state-icon" aria-hidden="true">▤</span><p>Đang xác minh kết nối chain với Backend…</p></div>:null}
-    {chain.isError?<div className="chain-panel chain-error transparency-art-state-banner transparency-art-state-error" role="alert"><span className="transparency-art-state-icon" aria-hidden="true">!</span><div>Không tải được cấu hình chain: {chain.error.message}
-      <button type="button" onClick={()=>void chain.refetch()}>Thử lại</button></div></div>:null}
-    {chain.data&&!enabled?<div className={'chain-panel transparency-art-state-banner'+(chain.data.onChain?' transparency-art-state-warn':'')} role="status"><span className="transparency-art-state-icon" aria-hidden="true">▤</span><div><h2>Chưa thể công bố dữ liệu Fuji</h2>
+    {chain.isSuccess&&chain.data&&!enabled?<div className={'chain-panel transparency-art-state-banner'+(chain.data.onChain?' transparency-art-state-warn':'')} role="status"><span className="transparency-art-state-icon" aria-hidden="true">▤</span><div><h2>Chưa thể công bố dữ liệu Fuji</h2>
       <p>Backend hiện {chain.data.onChain?'không kết nối được Fuji hoặc đang chạy mạng khác':'sử dụng ký quỹ mô phỏng (off-chain)'}. Không tạo dữ liệu blockchain hoặc liên kết Snowtrace giả.</p>
     </div></div>:null}
     <div className="transparency-art-section-label">01—04 / NGUỒN DỮ LIỆU VÀ QUY TẮC</div>
     <div className="chain-public-grid">
-      <section className="chain-panel transparency-art-card transparency-art-mint">
-        <div className="transparency-art-card-band"><span>01 / PLAN · HỢP ĐỒNG</span><span aria-hidden="true">▧</span></div>
-        <div className="transparency-art-card-body"><h2>Trạng thái ký quỹ</h2>
-        {!enabled?<div className="transparency-art-infobox"><strong>{chain.isPending?'Đang tải…':chain.isError?'Không thể xác minh Fuji':'Chưa xác minh Fuji'}</strong><p>{chain.isPending?'Đang xác minh kết nối chain với Backend…':chain.isError?'Không tải được cấu hình chain. Chưa thể xác minh hợp đồng và mạng blockchain.':'Hợp đồng và mạng blockchain chưa được công bố ở trạng thái hiện tại.'}</p></div>:null}
-        {enabled?<p className="chain-public-value">Avalanche Fuji · Chain ID 43113</p>:null}
-        {enabled&&chain.data?<><div className="chain-public-row"><strong>Hợp đồng ký quỹ</strong><span>{short(chain.data.escrowContract)}</span></div>
-          <div className="chain-public-row"><strong>Token mô phỏng</strong><span>{short(chain.data.tokenContract)}</span></div>
-          <div className="chain-public-row"><strong>Hợp đồng ghi dấu</strong><span>{short(chain.data.anchorContract)}</span></div>
-          <div className="chain-public-row"><strong>Trạng thái hợp đồng</strong><span>{chain.data.paused===true?'Đang tạm dừng':chain.data.paused===false?'Đang hoạt động':'Chưa có dữ liệu'}</span></div>
-          {chain.isSuccess && <CoSignerRole address={chain.data.coSignerAddress}/>}
-        </>:null}
-          <p className="chain-public-foot">Guardian và người nhận xác nhận qua công cụ ngoài ứng dụng. Rise AI không thao tác ví.</p>
-        </div>
-      </section>
+      <EscrowStatus config={chain.data} status={chain.status} fetching={chain.isFetching} retry={()=>void chain.refetch()}/>
       <section className="chain-panel transparency-art-card transparency-art-apricot transparency-art-reserves" aria-labelledby="reserve-attestation-title">
         <div className="transparency-art-card-band"><span>02 / RECORD · DỰ TRỮ</span><span aria-hidden="true">◇</span></div>
         <div className="transparency-art-card-body"><h2 id="reserve-attestation-title">Chứng thực số dư</h2>

@@ -53,3 +53,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed locally with 131 tests (3 new), contract checks across 118 paths, production build and release gate.
 - Chromium production preview with intercepted API data passed 15 examples at 1440, 768, 375 and 320 px (60 total), including both answers, selection memory and overflow checks. Three additional checks passed with anchor failure, off-chain mode and unavailable configuration.
 - Pending React review and overall CI. No merge or deployment.
+
+## UI-08B — U15 A.1 escrow status · 2026-12-19
+
+- Integrated section 01 on /transparency using existing chain configuration, five address types, shared RiseIcon and local-only comparison. Preserved independent co-signer guidance and moved reserves to the next grid row.
+- npm run verify passed with 147 tests (16 new), architecture, 118-path OpenAPI check, lint, types, build and release gate. Vite reported the large chunk advisory.
+- Chromium production preview with intercepted API responses passed 13 cases at 1440, 768, 375 and 320 px (52 total). Also passed configuration change, failed refetch and retry checks. U13 regression 56/56 and U14 regression 63/63.
+- Pending owner React review and overall CI. No merge or deployment.
