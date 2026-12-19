@@ -1,0 +1,413 @@
+.u18 {
+  container: funding / inline-size;
+  --ink: var(--u10-103c30);
+  --paper: var(--u10-fffdf5);
+  --line: 2px solid var(--ink);
+  --u18-ring-track: var(--u18-dce9df);
+  --u18-ring-fill: var(--u11-48deaa);
+  color: var(--u11-102d25);
+  font:
+    500 14px/1.55 'Rise AI Approved Be Vietnam Pro',
+    sans-serif;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+body:has(.u18 dialog[open]) {
+  overflow: hidden;
+}
+@media (min-width: 1280px) {
+  .campaign-detail-flow .u18 {
+    position: sticky;
+    top: var(--detail-sidebar-top);
+    max-height: calc(100dvh - var(--detail-sidebar-top) - 1rem);
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 0 6px 8px 0;
+  }
+}
+@media (max-width: 1000px) {
+  .campaign-detail-flow .campaign-flow-columns > .min-w-0,
+  .campaign-detail-flow .campaign-flow-aside {
+    display: contents;
+  }
+  .campaign-detail-flow .campaign-flow-summary-track {
+    min-width: 0;
+    padding-right: 5px;
+  }
+  .campaign-detail-flow .campaign-flow-columns .u17,
+  .campaign-detail-flow .campaign-flow-onchain {
+    order: 1;
+  }
+  .campaign-detail-flow .campaign-flow-organization,
+  .campaign-detail-flow .campaign-flow-ai-note {
+    order: 2;
+  }
+}
+.u18 .fund {
+  border: var(--line);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 5px 6px var(--u18-127253);
+}
+.u18 .cap {
+  background: linear-gradient(120deg, var(--u10-082f27), var(--u18-12634c));
+  color: var(--paper);
+  padding: 20px;
+  border-bottom: var(--line);
+}
+.u18 .cap h2 {
+  font-size: 21px;
+}
+.u18 .cap .label {
+  margin: 0;
+  color: var(--u18-a4fbd9);
+  font-size: 10px;
+}
+.u18 .cap .tile {
+  background: var(--u11-ffb449);
+  box-shadow: 2px 3px var(--u10-b96917);
+}
+.u18 .fbody {
+  padding: 19px;
+}
+.u18 .fund small {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--u18-2d5144);
+  display: block;
+}
+.u18 .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--fill);
+  color: var(--u18-0d3024);
+  border: var(--line);
+  padding: 5px 10px;
+  font-weight: 800;
+  border-radius: 9px;
+  font-size: 12px;
+  box-shadow: 2px 2px var(--shade);
+}
+.u18 .state svg {
+  width: 19px;
+  height: 19px;
+}
+.u18 .mainval {
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: -1px;
+}
+.u18 .goal {
+  font-size: 12px;
+  font-weight: 600;
+}
+.u18 .totals {
+  margin: 16px 0 12px;
+  gap: 5px;
+}
+.u18 .funding-ring {
+  position: relative;
+  width: 88px;
+  flex: none;
+}
+.u18 .funding-ring svg {
+  width: 100%;
+}
+.u18 .funding-ring text {
+  font-size: 20px;
+  font-weight: 900;
+}
+.u18 .remaining {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--u18-114b39);
+  background: var(--u18-dbf8e9);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.u18 .stat {
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--u18-97ad9e);
+  gap: 10px;
+}
+.u18 .stat .tile {
+  background: var(--fill);
+  width: 37px;
+  height: 37px;
+  border-radius: 10px;
+}
+.u18 .stat svg {
+  width: 23px;
+}
+.u18 .stat strong {
+  font-size: 17px;
+  letter-spacing: -0.4px;
+}
+.u18 .info {
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+  background: none;
+  color: var(--u18-10533e);
+  font-size: 12px;
+  margin-left: auto;
+}
+.u18 .fund .action {
+  margin: 19px 0 14px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--u11-ffb449);
+  color: var(--u11-102d25);
+  box-shadow: 3px 4px var(--u18-a85d15);
+  font-size: 14px;
+  padding: 12px;
+}
+.u18 .fund .action:hover {
+  background: var(--u11-ffca68);
+  transform: translateY(-1px);
+}
+.u18 .action svg {
+  width: 22px;
+  height: 22px;
+}
+.u18 .notice {
+  padding: 12px;
+  background: var(--u18-e1f6ed);
+  border: 1px solid var(--u18-16654e);
+  box-shadow: 2px 3px var(--u18-96c7b2);
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--u18-12392e);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+.u18 .notice strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--u18-0b4937);
+}
+.u18 .notice svg {
+  width: 24px;
+}
+.u18 .closed {
+  margin: 17px 0 12px;
+  background: var(--u16-fff0ce);
+  padding: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 9px;
+}
+.u18 dialog {
+  max-width: 480px;
+}
+.u18 dialog p {
+  margin-bottom: 14px;
+}
+.u18 dialog .inside {
+  padding: 22px;
+}
+.u18 dialog h2 {
+  font-size: 18px;
+}
+.u18 .row,
+.u18 .bar,
+.u18 .tile,
+.u18 summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.u18 .bar {
+  justify-content: space-between;
+}
+.u18 .tile {
+  flex: none;
+  width: 43px;
+  height: 43px;
+  border: var(--line);
+  border-radius: 12px;
+  justify-content: center;
+  box-shadow: 2px 2px var(--shade);
+}
+.u18 svg {
+  flex: none;
+  display: block;
+}
+.u18 .mint {
+  --fill: var(--u11-57dfac);
+  --shade: var(--u10-178359);
+}
+.u18 .gold {
+  --fill: var(--u11-ffb449);
+  --shade: var(--u10-b96917);
+}
+.u18 .blue {
+  --fill: var(--u10-8ddaf6);
+  --shade: var(--u10-167a9e);
+}
+.u18 .sage {
+  --fill: var(--u11-d5dece);
+  --shade: var(--u11-748878);
+}
+.u18 .label {
+  letter-spacing: 1.3px;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.u18 h2 {
+  font-weight: 700;
+  letter-spacing: -0.55px;
+}
+.u18 strong {
+  font-weight: 800;
+}
+.u18 .stat {
+  flex-wrap: wrap;
+}
+.u18 .info {
+  flex: none;
+  cursor: pointer;
+}
+.u18 .action,
+.u18 dialog header button {
+  font-weight: 700;
+  border: var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.u18 .action {
+  font-size: 13px;
+  gap: 8px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+}
+.u18 .action:active {
+  transform: translateY(2px);
+}
+.u18 details {
+  margin-top: 15px;
+  border-top: 1px dashed var(--u17-90a89c);
+  padding-top: 12px;
+}
+.u18 summary {
+  font-weight: 800;
+  cursor: pointer;
+}
+.u18 summary svg {
+  width: 23px;
+  height: 23px;
+}
+.u18 summary::-webkit-details-marker {
+  display: none;
+}
+.u18 summary:after {
+  content: '+';
+  margin-left: auto;
+  font-size: 22px;
+  line-height: 1;
+}
+.u18 details[open] summary:after {
+  content: '−';
+}
+.u18 details p,
+.u18 details a {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+}
+.u18 details a {
+  text-decoration: underline;
+  font-weight: 700;
+}
+.u18 dialog {
+  margin: auto;
+  width: 92vw;
+  max-height: 86dvh;
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--line);
+  border-radius: 16px;
+  box-shadow: 4px 5px var(--u10-167a9e);
+  padding: 0;
+}
+.u18 dialog::backdrop {
+  background: var(--u17-03251fcc);
+}
+.u18 dialog header {
+  background: var(--u10-8ddaf6);
+  padding: 15px 20px;
+  border-bottom: var(--line);
+}
+.u18 dialog header button {
+  background: var(--paper);
+  font-size: 22px;
+  line-height: 1;
+  padding: 6px 9px;
+}
+.u18 :focus-visible {
+  outline: 3px solid var(--u17-00568a);
+  outline-offset: 3px;
+}
+@container funding (max-width:360px) {
+  .u18 .cap,
+  .u18 .fbody {
+    padding: 15px;
+  }
+  .u18 .funding-ring {
+    width: 74px;
+  }
+  .u18 .mainval {
+    font-size: 21px;
+  }
+  .u18 .goal {
+    font-size: 11px;
+  }
+  .u18 .cap h2 {
+    font-size: 19px;
+  }
+  .u18 .fund .action {
+    font-size: 13px;
+  }
+  .u18 .stat strong {
+    font-size: 15px;
+  }
+  .u18 .stat {
+    gap: 8px;
+  }
+  .u18 .stat .tile {
+    width: 31px;
+    height: 31px;
+  }
+  .u18 .info {
+    font-size: 11px;
+  }
+  .u18 .stat small {
+    font-size: 11px;
+  }
+}
+@container funding (max-width:308px) {
+  .u18 .mainval {
+    font-size: 19px;
+  }
+  .u18 .funding-ring {
+    width: 64px;
+  }
+  .u18 .cap .tile {
+    width: 35px;
+    height: 35px;
+  }
+  .u18 .cap h2 {
+    font-size: 17px;
+  }
+  .u18 .fund .action {
+    padding: 10px 6px;
+  }
+}

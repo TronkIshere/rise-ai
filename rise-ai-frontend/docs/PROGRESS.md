@@ -74,3 +74,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed (168 tests including nine new budget cases, 118 contract paths, architecture, lint, types, build and release). Vite retains its chunk-size warning.
 - Production preview in Chromium with intercepted API fixtures passed 21 cases at each of 1440, 1024, 768, 375 and 320 px (105/105), including unknown status, sparse amounts, overrun, loading, empty, error/retry, long titles, one and eight milestones. Discovery → detail → simulated contribution passed 20 checks with updated selectors and mocked transparency reads.
 - Pending owner review and overall CI. No merge or deployment.
+
+## UI-11B — U18 A.1 campaign funding · 2026-12-19
+
+- Replaced the campaign summary with the approved progress ring, simulated funding and disbursement values, explanation dialog and campaign details. Kept the existing contribution link gated by ACTIVE and explicit backend acceptance. Retained discovery navigation inside the details. No new requests or backend changes.
+- npm run verify passed (180 tests including 12 new cases, architecture, 118 contract paths, lint, types, production build and release gate). Vite retains a large chunk warning.
+- Chromium production preview with intercepted API data passed 102/102 U18 checks (17 scenarios at 320, 375, 768, 1024, 1200 and 1440 px), including missing data, retry, 404, unknown intake, overfunding and long titles. U17 regression passed 105/105. Discovery through simulated contribution passed 23/23 with fixtures.
+- Pending owner React approval and overall CI. No merge or deployment.

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowUpRight, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
 import { ApiError } from '@/api/client';
 import { getCampaignBySlug } from '@/api/campaigns';
 import type { CampaignResponse } from '@/api/contracts';
@@ -8,9 +8,9 @@ import { MilestoneJourney } from './MilestoneJourney';
 import { Container } from '@/components/layout/Container';
 import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
-import { FundingProgress } from '@/components/ui/FundingProgress';
+import { CampaignFunding } from './CampaignFunding';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { amountLabel, categoryLabel, dateLabel, progressLabel, progressValue, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
+import { categoryLabel, dateLabel, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
 
 function datePeriod(start?: string, end?: string) {
   if (start && end) return dateLabel(start) + ' – ' + dateLabel(end);
@@ -40,13 +40,9 @@ function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
 }
 
 function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: string }) {
-  const active = campaign.campaignStatus === 'ACTIVE' && campaign.acceptingDonations === true;
   const title = campaign.title?.trim() || 'Hồ sơ chiến dịch chưa có tiêu đề';
   const isFood = campaign.category === 'FOOD_SECURITY';
   const schedule = datePeriod(campaign.startAt, campaign.endAt);
-  const raised = campaign.funding?.netRaised;
-  const progress = progressValue(raised, campaign.targetAmount);
-  const share = progressLabel(raised, campaign.targetAmount);
   return <>
     <div className="detail-hero-copy">
     <div className="campaign-flow-status-tags">
@@ -103,42 +99,7 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
       </div>
       <aside className="campaign-flow-aside" aria-label="Tiến độ và hành động">
         <div className="campaign-flow-summary-track">
-          <div className="campaign-flow-summary">
-            <h2>Tiến độ chiến dịch</h2>
-            <div className="detail-funding">
-              <FundingProgress raised={raised} target={campaign.targetAmount} currency={campaign.currency} />
-              {share.endsWith('%') ? <div className="detail-funding-ring hidden xl:grid" aria-hidden="true">
-                <svg viewBox="0 0 92 92" fill="none" aria-hidden="true">
-                  <circle cx="46" cy="46" r="38" pathLength="100" />
-                  <circle cx="46" cy="46" r="38" pathLength="100" strokeDasharray={progress + ' 100'} />
-                </svg>
-                <span>{share}</span>
-              </div> : null}
-            </div>
-            <div className="campaign-flow-summary-stats">
-              <div><small>Đã giải ngân (mô phỏng)</small><strong>{amountLabel(campaign.funding?.totalDisbursed, campaign.currency)}</strong></div>
-              <div><small>Người thụ hưởng dự kiến</small>
-                <strong>{campaign.beneficiaryCount == null ? 'Chưa cập nhật' : new Intl.NumberFormat('vi-VN').format(campaign.beneficiaryCount)}</strong></div>
-            </div>
-            {active ? <Link className="campaign-flow-cta" to={'/campaigns/' + encodeURIComponent(slug) + '/contribute'}>
-              Ghi nhận đóng góp mô phỏng <ArrowUpRight size={18} aria-hidden="true"/>
-            </Link> : <p className="campaign-flow-unavailable" role="status">Chiến dịch hiện chưa tiếp nhận đóng góp.</p>}
-            <div className="campaign-flow-disclaimer">
-              <strong>DEMO / MÔ PHỎNG</strong>
-              <p>Không nhận hoặc chuyển tiền thật. Khoản đóng góp chờ Admin xác nhận trên Backend.</p>
-            </div>
-            <Link className="campaign-flow-cta-secondary" to="/campaigns">Khám phá chiến dịch khác</Link>
-            {schedule || campaign.publishedAt || campaign.location ? <dl className="campaign-flow-summary-context hidden xl:grid">
-              {schedule || campaign.publishedAt ? <div>
-                <dt><CalendarDays size={15} aria-hidden="true"/> {schedule ? 'Thời gian dự kiến' : 'Công bố'}</dt>
-                <dd>{schedule ?? dateLabel(campaign.publishedAt)}</dd>
-              </div> : null}
-              {campaign.location ? <div>
-                <dt><MapPin size={15} aria-hidden="true"/> Địa điểm</dt>
-                <dd>{campaign.location}</dd>
-              </div> : null}
-            </dl> : null}
-          </div>
+          <CampaignFunding campaign={campaign} slug={slug} title={title} schedule={schedule} />
         </div>
         {campaign.organization?.name ? <section className="campaign-flow-organization">
           <p className="campaign-flow-eyebrow">ĐƠN VỊ TRIỂN KHAI</p>
