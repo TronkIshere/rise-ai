@@ -194,3 +194,7 @@ Owner approved RISER_AI_UI09A_U16_A1.html (SHA-256 f9687dabbc4dc4a49fe9275eb352c
 ## 2026-12-19 — UI-10A / U17 A.1 owner approval
 
 Owner approved RISER_AI_UI10A_U17_A1.html (SHA-256 9e8883ca621f553cde2b2a679916d5951c9a2b08b5fad0c938d44f6b9f8e7a9a) for React. Replace only the campaign detail milestone list at ed1b51 with the interactive journey and comparison dialog. Fit A.1 to the existing column. Preserve the sidebar, gallery, homepage and API. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. Omit sample controls and data. Keep disbursement explicitly simulated and separate from work status.
+
+## 2026-12-19 — UI-11A / U18 A.1 owner approval
+
+Owner approved RISER_AI_UI11A_U18_A1.html (SHA-256 4a8733ebf33fe8042483bb45041868ce61e7c70dda0aaff137486ddda81dac00) for React. Replace the dd79e4e campaign detail funding summary only. Preserve U17 and the existing protected contribution route. Reuse RiseIcon and runtime tokens, adding only missing approved colors. Keep actual campaign data and simulation disclosure. Omit scenario controls and demo navigation.

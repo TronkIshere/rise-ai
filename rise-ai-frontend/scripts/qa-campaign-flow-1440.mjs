@@ -117,6 +117,17 @@ try{
     await page.getByRole('heading',{name:'Vấn đề'}).isVisible() &&
     await page.getByRole('heading',{name:'Đơn vị giáo dục QA'}).isVisible() &&
     await page.getByText('Không nhận hoặc chuyển tiền thật.',{exact:false}).count()>0,null);
+  const funding=page.getByRole('region',{name:'Tiến độ chiến dịch'});
+  check('Funding ratio uses net raised and goal, not disbursement',
+    await funding.getByRole('img',{name:'Tỷ lệ gây quỹ 10%'}).isVisible(),null);
+  const explain=funding.getByRole('button',{name:'Chi tiết',exact:true});
+  await explain.click();
+  const help=funding.getByRole('dialog',{name:'Cách đọc số liệu'});
+  check('Funding explanation includes simulated disbursement',
+    (await help.innerText()).includes('200.000') && (await help.innerText()).includes('mô phỏng'),null);
+  await page.keyboard.press('Escape');
+  check('Escape restores focus to the disclosure button',
+    !await help.isVisible() && await explain.evaluate(el=>el===document.activeElement),null);
   check('A missing cover is labeled as unavailable',
     await page.getByText('ẢNH MINH HỌA · KHÔNG PHẢI ẢNH THẬT CỦA CHIẾN DỊCH',{exact:true}).isVisible(),null);
   check('Detail Desktop 1440 has no horizontal scroll',
