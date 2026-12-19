@@ -172,3 +172,9 @@ Keep the campaign detail composition and place the read-only request selector an
 The owner approved `RISER_AI_UI05A_U12_A1.html` (SHA-256 `c3d1615e8a4a19d0793e0d7d4aeac59e62a4cb1baf4081fd7e699783aee66286`) and authorized UI-05B React integration in section 05 of the public transparency page. Retain the approved RiseIcon artwork, saturated status colors, green gradient and responsive list with transaction detail. Production excludes the scenario picker and sample records.
 
 Counts and filters apply only to the current API page. Distinguish execution, the backend reconciliation result and beneficiary transfer data. A missing platform record warrants review and does not establish misconduct. Keep unknown outcomes visible outside the four filters. Preserve read-only pagination, manual and 30-second refresh, guarded Snowtrace links and the U4/U9/U10 sections. No wallet, API, contract, permission or deployment changes. React visual acceptance and merge remain separate.
+
+## 2026-12-19 — UI-06A / U13 A.1 owner approval
+
+Owner approved `RISER_AI_UI06A_U13_A1.html` (SHA-256 `b9ba2d57ed627557d50e12fdae6407362a7a0aba45433141860ed5c345c7e525`) and authorized React integration. Replace the former anchors listing with the full-width section 03 on the transparency page, followed by the existing explanation in section 04. Retain the approved RiseIcon set, status colors, scope of comparison and native evidence dialog. Omit sample records and scenario controls.
+
+Only compare the recorded prefix of LEDGER, AUDIT and FINDINGS. Additional rows are outside the anchored prefix. Missing totals are unknown. Treat contradictory evidence separately from a backend mismatch. No browser-side recomputation of history, new endpoints, wallet activity or changes to permissions. Keep the existing 30-second refresh and guarded Snowtrace access. React visual review and merge are separate gates.

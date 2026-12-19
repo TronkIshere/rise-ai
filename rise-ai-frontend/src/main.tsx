@@ -24,6 +24,7 @@ import '@/styles/dashboards-desktop.css';
 import '@/styles/co-signer.css';
 import '@/styles/reconciliation.css';
 import '@/styles/activity-journal.css';
+import '@/styles/history-anchors.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

@@ -60,8 +60,8 @@ function mockFuji(id){
     {action:'QUEUE_RELEASE',referenceId:'00000000-0000-4000-8000-000000000001',status:'CONFIRMED',txHash:tx2,explorerUrl:explorer+tx2,recordedAt:new Date().toISOString()}]};
  const reserves={onChain:true,available:true,attested:true,stale:false,period:9,attestedAt:new Date().toISOString(),attester:'0x'+'5'.repeat(40),bankBalance:940000,heldAtAttestation:950000,gap:10000,currentHeld:940000,statementHash:'0x'+'6'.repeat(64)};
  const anchors={onChain:true,anchorContract:chain.anchorContract,anchors:[
-  {kind:'LEDGER',status:'CONSISTENT',anchoredRecordCount:14,currentRecordCount:14,anchoredAt:new Date().toISOString(),txHash:tx,explorerUrl:explorer+tx},
-  {kind:'AUDIT',status:'MISMATCH',anchoredRecordCount:10,currentRecordCount:12,anchoredAt:new Date().toISOString(),txHash:tx2,explorerUrl:explorer+tx2},
+  {kind:'LEDGER',status:'CONSISTENT',anchoredRoot:'0x'+'a'.repeat(64),recomputedRoot:'0x'+'a'.repeat(64),anchoredRecordCount:14,currentRecordCount:14,anchoredAt:new Date().toISOString(),txHash:tx,explorerUrl:explorer+tx},
+  {kind:'AUDIT',status:'MISMATCH',anchoredRoot:'0x'+'b'.repeat(64),recomputedRoot:'0x'+'c'.repeat(64),anchoredRecordCount:10,currentRecordCount:12,anchoredAt:new Date().toISOString(),txHash:tx2,explorerUrl:explorer+tx2},
   {kind:'FINDINGS',status:'NOT_ANCHORED',currentRecordCount:3}]};
  const activity={onChain:true,available:true,source:'AVALANCHE_DATA_API',escrowContract:chain.escrowContract,items:[
   {txHash:tx,method:'reserve',signer:'PLATFORM',from:'0x'+'7'.repeat(40),timestamp:new Date().toISOString(),blockNumber:12345,success:true,check:'RECORDED',rvndToBeneficiary:null,explorerUrl:explorer+tx},
@@ -136,7 +136,9 @@ try{
 
  await fuji.goto(origin+'/transparency',{waitUntil:'domcontentloaded'});
  await fuji.getByText('Avalanche Fuji · Chain ID 43113').waitFor();
- await fuji.getByText('Không khớp — cần xem xét').waitFor();
+ const history=fuji.getByRole('region',{name:'Dấu ghi lịch sử',exact:true});
+ await history.getByRole('button',{name:/AUDIT/}).click();
+ await history.getByText('Không khớp — cần xem xét',{exact:true}).waitFor();
  // U12 shows one transaction at a time. This fixture starts on the recorded reserve.
  const journal=fuji.getByRole('region',{name:'Nhật ký đối chiếu',exact:true});
  await journal.getByRole('button',{name:/recordPayout.*Cần xem xét/}).click();

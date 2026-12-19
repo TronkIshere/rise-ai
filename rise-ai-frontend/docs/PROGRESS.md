@@ -39,3 +39,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - Replaced section 05 on the transparency page with the approved activity journal. Page-local filters, detail, mismatch notice and unknown records use the existing API. Retained refresh, cursor navigation and guarded explorer access.
 - Frontend verification passed locally with 111 tests including 15 new tests. Contract checks covered 118 paths. Production preview with intercepted API responses exercised 13 cases at each of 1440, 768, 375 and 320 px. Checked U9 stale warning, U10 signer role, filtering, pagination, manual refresh, unavailable/error recovery and safe link visibility.
 - This fixture coverage excludes live Fuji transactions. Await owner visual review and CI before merge.
+
+## 2026-12-19 — UI-06B / U13 A.1 — React review
+
+- Transparency section 03 uses the existing anchors response for three selectable histories, prefix coverage, mismatch and incomplete data, and the read-only evidence dialog. Section 04 follows at full width.
+- npm run verify passed locally including 128 tests (17 new), contract checks across 118 paths, production build and release gate.
+- Chromium production preview with intercepted API data passed 14 cases at 1440, 768, 375 and 320 px (56 total). Included accessible dialog close, safe explorer visibility, retry and U9/U10/U12 smoke. No live Fuji verification. Staging QA now selects AUDIT before checking its warning.
+- Pending owner React visual review and CI. No merge or deployment.
