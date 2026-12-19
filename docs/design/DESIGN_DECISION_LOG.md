@@ -182,3 +182,7 @@ Only compare the recorded prefix of LEDGER, AUDIT and FINDINGS. Additional rows 
 ## 2026-12-19 — UI-07A / U14 A.1 owner approval
 
 Owner approved RISER_AI_UI07A_U14_A1.html (SHA-256 d61224758eff034f5065c0ad7849c39777a4703fb37c265c9419ab1390b6e03a) for React. Replace only the static section 04 of /transparency with the interactive guide. Reuse RiseIcon and the approved U13 gradient and tone tokens, adding only missing A.1 colors to tokens.css. Preserve adjacent sections and the homepage. Examples are explicitly simulated, independent of API state. Omit standalone prototype navigation.
+
+## 2026-12-19 — UI-08A / U15 A.1 owner approval
+
+Owner approved RISER_AI_UI08A_U15_A1.html (SHA-256 0afce5878be0f235b0b4270737e8be70e410cd83c7d86e462ec74e1f9d83ea94) for React integration in section 01 of /transparency. Replace the compact contract card with the full-width status and address selector, retaining the U10 signer explanation. Section 02 follows on its own row. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. The selector uses published Fuji configuration. Keep illustrative addresses, sample controls and simulated retries out of production. No wallet, persistence, new requests for comparisons or homepage changes.
