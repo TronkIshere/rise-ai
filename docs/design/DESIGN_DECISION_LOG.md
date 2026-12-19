@@ -166,3 +166,9 @@ UI-03B integrates the read-only U10 states into U2, U4 and U5. Keep the green gr
 The owner approved the U11 reconciliation prototype and authorized React integration. Baseline `RISER_AI_UI04A_U11_A1.html` SHA-256 `dc0e4277c58afdd9d00d3234a38b4079fff8ad11a6a2678f516dc4bdce6c3bb3`.
 
 Keep the campaign detail composition and place the read-only request selector and three evidence steps below the campaign columns. Use RiseIcon, the green gradient, coordinated shadows and separate receipt, transaction and review signals. The public view shares U2's campaign query and the chain configuration. Never infer recipient confirmation from a payout hash or invent a deadline. Suppress a contradictory confirmation in both views. Use Vietnam time in U11. Omit prototype scenarios, sample records and simulated retry controls. No custody, wallet or backend changes. Visual acceptance of the React version and merge are separate decisions.
+
+## 2026-12-19 — UI-05A / U12 A.1 owner approval
+
+The owner approved `RISER_AI_UI05A_U12_A1.html` (SHA-256 `c3d1615e8a4a19d0793e0d7d4aeac59e62a4cb1baf4081fd7e699783aee66286`) and authorized UI-05B React integration in section 05 of the public transparency page. Retain the approved RiseIcon artwork, saturated status colors, green gradient and responsive list with transaction detail. Production excludes the scenario picker and sample records.
+
+Counts and filters apply only to the current API page. Distinguish execution, the backend reconciliation result and beneficiary transfer data. A missing platform record warrants review and does not establish misconduct. Keep unknown outcomes visible outside the four filters. Preserve read-only pagination, manual and 30-second refresh, guarded Snowtrace links and the U4/U9/U10 sections. No wallet, API, contract, permission or deployment changes. React visual acceptance and merge remain separate.

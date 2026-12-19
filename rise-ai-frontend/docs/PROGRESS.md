@@ -33,3 +33,9 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - Campaign detail now presents the read-only reconciliation panel below U2. U10 and U11 suppress conflicting receipt evidence.
 - Local npm run verify passed including 96 tests (19 new), contract, architecture, production build and release gates.
 - Chromium campaign route with intercepted API responses passed 13 scenarios at 1440, 768 and 375 px including retry and contradictory records. No live Fuji transactions. Owner React review and merge remain pending.
+
+## 2026-12-19 — UI-05B / U12 A.1 — React review
+
+- Replaced section 05 on the transparency page with the approved activity journal. Page-local filters, detail, mismatch notice and unknown records use the existing API. Retained refresh, cursor navigation and guarded explorer access.
+- Frontend verification passed locally with 111 tests including 15 new tests. Contract checks covered 118 paths. Production preview with intercepted API responses exercised 13 cases at each of 1440, 768, 375 and 320 px. Checked U9 stale warning, U10 signer role, filtering, pagination, manual refresh, unavailable/error recovery and safe link visibility.
+- This fixture coverage excludes live Fuji transactions. Await owner visual review and CI before merge.

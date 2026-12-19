@@ -1,10 +1,10 @@
+import { ActivityJournal } from './ActivityJournal';
 import { CoSignerRole } from '@/components/ui/CoSignerRole';
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { ArrowLeft, Clock3, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Clock3, ExternalLink, ShieldCheck } from 'lucide-react';
 import {
-  getChainActivity, getChainAnchors, getChainConfig, getChainReserves,
+  getChainAnchors, getChainConfig, getChainReserves,
   isFuji, safeSnowtrace, viChain,
 } from '@/api/transparency';
 import { reserveAttestationView } from '@/lib/reserve-attestation';
@@ -25,15 +25,12 @@ function Explorer({url}:{url:string|null|undefined}){
   return link?<a className="chain-link" href={link} target="_blank" rel="noopener noreferrer">Xem Snowtrace <ExternalLink size={14} aria-hidden="true"/></a>:null;
 }
 export function TransparencyPage(){
-  const [tokens,setTokens]=useState<(string|null)[]>([null]);
-  const token=tokens[tokens.length-1]??null;
   const chain=useQuery({queryKey:['transparency','chain'],queryFn:getChainConfig,refetchInterval:REFRESH_MS});
   const enabled=isFuji(chain.data);
   const anchors=useQuery({queryKey:['transparency','anchors'],queryFn:getChainAnchors,enabled,refetchInterval:REFRESH_MS});
   const reserveEnabled=enabled&&!chain.isError;
   const reserves=useQuery({queryKey:['transparency','reserves'],queryFn:getChainReserves,enabled:reserveEnabled,refetchInterval:REFRESH_MS});
   const reserveView=reserveAttestationView(reserves.status,reserves.data);
-  const activity=useQuery({queryKey:['transparency','activity',token],queryFn:()=>getChainActivity(token),enabled,refetchInterval:REFRESH_MS});
   return <div className="chain-public-page transparency-art-scope"><div className="chain-container">
     <Link to="/campaigns" className="chain-link"><ArrowLeft size={15} aria-hidden="true"/> Trở về chiến dịch</Link>
     <header className="chain-public-hero">
@@ -118,28 +115,8 @@ export function TransparencyPage(){
         </div>
       </section>
     </div>
-    <section className="chain-panel chain-public-full">
-      <div className="chain-heading"><div><p className="chain-eyebrow">05 / DATA API · NHẬT KÝ ĐỐI CHIẾU</p><h2>Lịch sử giao dịch</h2></div>
-        <button type="button" className="chain-refresh" disabled={!enabled} onClick={()=>void activity.refetch()}><RefreshCw size={15} aria-hidden="true"/> Làm mới</button></div>
-      <div className="transparency-art-history-main">
-      {!enabled?<div className="transparency-art-empty"><div className={'transparency-art-empty-icon'+(chain.isError?' transparency-art-empty-error':'')} aria-hidden="true">{chain.isError?'!':'▤'}</div><h3>{chain.isPending?'Đang xác minh kết nối…':chain.isError?'Không thể tải dữ liệu Fuji':chain.data?.onChain?'Dữ liệu Fuji chưa khả dụng':'Chưa có giao dịch Fuji để hiển thị'}</h3><p className="chain-muted">{chain.isPending?'Đang xác minh kết nối chain với Backend…':chain.isError?'Không tải được cấu hình chain. Có thể thử lại ở thông báo phía trên.':chain.data?.onChain?'Chưa thể xác minh mạng Fuji từ Backend.':'Chưa có dữ liệu Avalanche Fuji để hiển thị.'}</p></div>:null}
-      {enabled&&activity.isPending?<p className="chain-muted">Đang đọc Avalanche Data API qua Backend…</p>:null}
-      {enabled&&activity.isError?<p className="chain-error" role="alert">Không thể tải lịch sử: {activity.error.message}</p>:null}
-      {enabled&&activity.data&&!activity.data.available?<p className="chain-muted">Data API chưa khả dụng. Không hiển thị giao dịch giả.</p>:null}
-      {enabled&&activity.data?.available&&!activity.data.items.length?<p className="chain-muted">Trang này chưa có giao dịch.</p>:null}
-      {enabled&&activity.data?.items.map((x,index)=><article key={x.txHash} className="chain-public-row transparency-art-transaction">
-        <span className="transparency-art-tx-number" aria-hidden="true">{index+1}</span><div className="transparency-art-tx-description">
-        <strong>{x.method} · {viChain(x.check)}</strong>
-        <span>{date(x.timestamp)} · Block #{x.blockNumber} · {x.success?'Thành công':'Thất bại'}</span>
-        <p>{short(x.txHash)} · {x.rvndToBeneficiary!=null?vnd(x.rvndToBeneficiary):'Không có chuyển rVND xác định tới người nhận'}</p>
-        <Explorer url={x.explorerUrl}/></div>
-      </article>)}
-      {enabled&&activity.data?.available?<nav className="chain-pagination" aria-label="Phân trang hoạt động">
-        <button type="button" disabled={tokens.length===1} onClick={()=>setTokens(t=>t.slice(0,-1))}>Trang trước</button>
-        <button type="button" disabled={!activity.data.nextPageToken} onClick={()=>{const next=activity.data?.nextPageToken;if(next)setTokens(t=>[...t,next]);}}>Trang sau</button>
-      </nav>:null}
-      </div>
-      <p className="chain-footnote">Làm mới sau mỗi 30 giây. Dữ liệu truy xuất từ Backend; mọi giao dịch token chỉ là mô phỏng.</p>
-    </section>
+    <ActivityJournal
+      mode={chain.isError?'error':chain.isPending?'loading':enabled?null:chain.data?.onChain===false?'offchain':'unavailable'}
+      retry={()=>void chain.refetch()}/>
   </div></div>;
 }
