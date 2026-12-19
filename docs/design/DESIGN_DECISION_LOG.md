@@ -160,3 +160,9 @@ UI-01D.2 implements the approved A.2.1 visual direction for the full U7 contribu
 Owner approved `RISER_AI_UI03A_U10_COSIGNER_A34.html` (SHA-256 `ac422a5a4d57102565b4eb6978d2cb2ecacc3fce2ffef29e0641b4be453cdf14`) and selected its icon direction for future UI. Use the typed `RiseIcon` collection for new work. Add missing artwork there, with a rounded ink outline, saturated semantic fills, coordinated shadows on its container and a visible text label. Migrate legacy icons in their own page scopes. Preserve approved page compositions.
 
 UI-03B integrates the read-only U10 states into U2, U4 and U5. Keep the green gradient, shield, high-contrast labels and cyan treatment on the existing campaign guidance. The preview controls, sample campaign copy, fixed clock and fixtures stay outside production. No signer action, wallet connection, automatic release, new endpoint or change to permissions. React acceptance, CI, merge and post-merge checks remain distinct.
+
+## 2026-12-19 — UI-04A / U11 A.1 approval
+
+The owner approved the U11 reconciliation prototype and authorized React integration. Baseline `RISER_AI_UI04A_U11_A1.html` SHA-256 `dc0e4277c58afdd9d00d3234a38b4079fff8ad11a6a2678f516dc4bdce6c3bb3`.
+
+Keep the campaign detail composition and place the read-only request selector and three evidence steps below the campaign columns. Use RiseIcon, the green gradient, coordinated shadows and separate receipt, transaction and review signals. The public view shares U2's campaign query and the chain configuration. Never infer recipient confirmation from a payout hash or invent a deadline. Suppress a contradictory confirmation in both views. Use Vietnam time in U11. Omit prototype scenarios, sample records and simulated retry controls. No custody, wallet or backend changes. Visual acceptance of the React version and merge are separate decisions.

@@ -22,6 +22,7 @@ import '@/styles/admin-rule-card.css';
 import '@/styles/functional-pages-desktop.css';
 import '@/styles/dashboards-desktop.css';
 import '@/styles/co-signer.css';
+import '@/styles/reconciliation.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

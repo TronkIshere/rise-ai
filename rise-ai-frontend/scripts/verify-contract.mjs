@@ -121,7 +121,7 @@ for (const [schema, fields] of Object.entries({
   OpenChainDisputeRequest: ['milestoneId','milestoneSecret','leaves'],
   Transaction: ['action','referenceId','status','txHash','explorerUrl'],
   ChainConfigResponse: ['coSignerAddress'],
-  Disbursement: ['coSignedAt','chainStatus'],
+  Disbursement: ['coSignedAt','chainStatus','disbursementId','requestCode','releaseTxHash','payoutTxHash','receiptConfirmedAt','openGuardianHolds'],
   ReservesResponse: ['onChain','available','attested','stale','attestedAt','bankBalance','heldAtAttestation','gap'],
   CreateRefundRequest: ['amount','reason'],
   RefundResponse: ['refundStatus','donationId','externalPaymentStatus'],

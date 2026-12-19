@@ -1,3 +1,5 @@
+import { reconcile } from '@/lib/reconciliation';
+import { Reconciliation } from './Reconciliation';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
@@ -153,7 +155,7 @@ function DisbursementItem({
             Guardian hold đang mở <strong>{item.openGuardianHolds}</strong>
           </div>
         )}
-        {validInstant(item.receiptConfirmedAt) && (
+        {reconcile(item).time && (
           <div className="u10-row chain-flow-received">
             Người nhận đã xác nhận: <strong>{date(item.receiptConfirmedAt)}</strong>
           </div>
@@ -176,11 +178,11 @@ function PanelState({ icon, children }: { icon: RiseIconName; children: ReactNod
     </div>
   );
 }
-function useCampaignChain(campaignId: string) {
+function useCampaignChain(campaignId: string, observeOnly = false) {
   return useQuery({
     queryKey: ['transparency', 'campaign', campaignId],
     queryFn: () => getCampaignChain(campaignId),
-    enabled: Boolean(campaignId),
+    enabled: Boolean(campaignId) && !observeOnly,
     refetchInterval: REFRESH_MS,
   });
 }
@@ -337,5 +339,38 @@ export function AdminChainPanel({ campaignId }: { campaignId: string }) {
       <ChainContent query={query} now={now} admin />
       <p className="chain-footnote">Chỉ theo dõi. Các quyết định xét duyệt vẫn do Backend quản lý.</p>
     </section>
+  );
+}
+
+// U2 already owns the 30s refresh. Subscribe to the same cache without another polling timer.
+export function CampaignReconciliation({ campaignId }: { campaignId: string }) {
+  const query = useCampaignChain(campaignId, true);
+  const config = useQuery({
+    queryKey: ['transparency', 'chain'],
+    queryFn: getChainConfig,
+    enabled: false,
+  });
+  const campaign = query.data;
+  const mode = query.isError
+    ? 'error'
+    : !campaign
+      ? 'loading'
+      : !campaign.onChain
+        ? 'offchain'
+        : config.isError
+          ? 'error'
+          : config.isPending
+            ? 'loading'
+            : !isFuji(config.data)
+              ? 'unavailable'
+              : !campaign.disbursements.length
+                ? 'empty'
+                : null;
+  return (
+    <Reconciliation
+      items={mode ? [] : (campaign?.disbursements ?? [])}
+      mode={mode}
+      retry={() => void (query.isError ? query.refetch() : config.refetch())}
+    />
   );
 }
