@@ -186,3 +186,7 @@ Owner approved RISER_AI_UI07A_U14_A1.html (SHA-256 d61224758eff034f5065c0ad7849c
 ## 2026-12-19 — UI-08A / U15 A.1 owner approval
 
 Owner approved RISER_AI_UI08A_U15_A1.html (SHA-256 0afce5878be0f235b0b4270737e8be70e410cd83c7d86e462ec74e1f9d83ea94) for React integration in section 01 of /transparency. Replace the compact contract card with the full-width status and address selector, retaining the U10 signer explanation. Section 02 follows on its own row. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. The selector uses published Fuji configuration. Keep illustrative addresses, sample controls and simulated retries out of production. No wallet, persistence, new requests for comparisons or homepage changes.
+
+## 2026-12-19 — UI-09A / U16 A.1 owner approval
+
+Owner approved RISER_AI_UI09A_U16_A1.html (SHA-256 f9687dabbc4dc4a49fe9275eb352c76d809e9c30a3a99c556c4552803e8a349f) for React integration. Replace the /transparency introduction with the five-section overview, filters and explanatory dialog. Preserve sections 01–05 and the homepage. Reuse RiseIcon and approved tokens, adding missing A.1 colors to tokens.css. Share the existing queries and the selected journal page. Only the guide uses educational content. Omit prototype fixtures and controls.

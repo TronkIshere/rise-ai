@@ -60,3 +60,10 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed with 147 tests (16 new), architecture, 118-path OpenAPI check, lint, types, build and release gate. Vite reported the large chunk advisory.
 - Chromium production preview with intercepted API responses passed 13 cases at 1440, 768, 375 and 320 px (52 total). Also passed configuration change, failed refetch and retry checks. U13 regression 56/56 and U14 regression 63/63.
 - Pending owner React review and overall CI. No merge or deployment.
+
+## UI-09B — U16 A.1 transparency overview · 2026-12-19
+
+- Replaced the introduction on /transparency with a five-section overview, filters, explanatory dialog, quiz and links to the sections. Shared the existing anchor and activity queries with the detail sections, including journal pagination. No new API or backend changes.
+- npm run verify passed with 159 tests (12 new), architecture, 118-path contract check, lint, types, production build and release check. Vite still reports a large chunk.
+- Chromium production preview using intercepted API responses passed 16 scenarios at 1440, 768, 375 and 320 px (64 total). Checked filter counts, navigation, dialogs, request counts and pagination. U13 passed 56/56, U14 passed 63/63 and U15 passed 52/52 plus 3 refresh checks.
+- Pending owner React review and overall CI. No merge or deployment.

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getChainAnchors, safeSnowtrace, type ChainAnchor } from '@/api/transparency';
+import type { UseQueryResult } from '@tanstack/react-query';
+import { type ChainAnchors, safeSnowtrace, type ChainAnchor } from '@/api/transparency';
 import { RiseIcon } from '@/components/ui/RiseIcon';
 import { anchorView, histories, markTime, type HistoryKind } from '@/lib/history-anchor';
 
@@ -236,13 +236,11 @@ function Groups({ rows }: { rows: ChainAnchor[] }) {
   );
 }
 type Mode = keyof typeof notices;
-export function HistoryAnchors({ mode, retry }: { mode: Exclude<Mode, 'empty'> | null; retry: () => void }) {
-  const query = useQuery({
-    queryKey: ['transparency', 'anchors'],
-    queryFn: getChainAnchors,
-    enabled: mode === null,
-    refetchInterval: 30_000,
-  });
+export function HistoryAnchors({ mode, retry, query }: {
+  mode: Exclude<Mode, 'empty'> | null;
+  retry: () => void;
+  query: UseQueryResult<ChainAnchors>;
+}) {
   const rows = query.data?.anchors;
   const state =
     mode ??

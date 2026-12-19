@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import type { UseQueryResult } from '@tanstack/react-query';
 import { RiseIcon } from '@/components/ui/RiseIcon';
 import {
-  getChainActivity,
   safeSnowtrace,
   type ChainActivity,
   type ChainActivityItem,
@@ -275,14 +274,12 @@ function Records({ data, pager }: { data: ChainActivity; pager: React.ReactNode 
     </>
   );
 }
-function ActivityPages() {
-  const [tokens, setTokens] = useState<(string | null)[]>([null]);
-  const token = tokens[tokens.length - 1] ?? null;
-  const activity = useQuery({
-    queryKey: ['transparency', 'activity', token],
-    queryFn: () => getChainActivity(token),
-    refetchInterval: 30_000,
-  });
+type JournalPage = {
+  activity: UseQueryResult<ChainActivity>;
+  tokens: (string | null)[];
+  setTokens: React.Dispatch<React.SetStateAction<(string | null)[]>>;
+};
+function ActivityPages({ activity, tokens, setTokens }: JournalPage) {
   const data = activity.data;
   const mode = activity.isError
     ? 'error'
@@ -333,7 +330,7 @@ function ActivityPages() {
     </>
   );
 }
-export function ActivityJournal({ mode, retry }: { mode: Exclude<Mode, 'empty'> | null; retry: () => void }) {
+export function ActivityJournal({ mode, retry, ...page }: JournalPage & { mode: Exclude<Mode, 'empty'> | null; retry: () => void }) {
   return (
     <section className="chain-public-full u12" aria-label="Nhật ký đối chiếu">
       <div className="hero">
@@ -383,7 +380,7 @@ export function ActivityJournal({ mode, retry }: { mode: Exclude<Mode, 'empty'> 
           <Notice mode={mode} retry={retry} />
         </>
       ) : (
-        <ActivityPages />
+        <ActivityPages {...page} />
       )}
       <div className="bottom">
         <b>Giờ Việt Nam (UTC+7) · rVND mô phỏng</b>
