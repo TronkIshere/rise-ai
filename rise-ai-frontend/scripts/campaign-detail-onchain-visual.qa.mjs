@@ -137,7 +137,12 @@ try{
  await fuji.goto(origin+'/transparency',{waitUntil:'domcontentloaded'});
  await fuji.getByText('Avalanche Fuji · Chain ID 43113').waitFor();
  await fuji.getByText('Không khớp — cần xem xét').waitFor();
- await fuji.getByText('Ngoài sổ — cần xem xét').waitFor();
+ // U12 shows one transaction at a time. This fixture starts on the recorded reserve.
+ const journal=fuji.getByRole('region',{name:'Nhật ký đối chiếu',exact:true});
+ await journal.getByRole('button',{name:/recordPayout.*Cần xem xét/}).click();
+ const detail=journal.getByRole('article',{name:'Chi tiết giao dịch'});
+ await detail.getByRole('heading',{name:'recordPayout',exact:true}).waitFor();
+ await detail.getByText('Ngoài sổ — cần xem xét',{exact:true}).waitFor();
  expect('U4 FIXTURE reserve attestation heading shown',await fuji.getByRole('heading',{name:'Chứng thực số dư',exact:true}).isVisible());
  expect('U4 FIXTURE activity history heading shown',await fuji.getByRole('heading',{name:'Lịch sử giao dịch',exact:true}).isVisible());
  expect('U4 FIXTURE Data API activity label shown',await fuji.locator('.chain-public-full').getByText('05 / DATA API · NHẬT KÝ ĐỐI CHIẾU',{exact:true}).isVisible());
