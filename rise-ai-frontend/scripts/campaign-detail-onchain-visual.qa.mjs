@@ -135,7 +135,20 @@ try{
  await capture(fuji,'pr42-u1-u2-fixture-fuji-campaign-1440');
 
  await fuji.goto(origin+'/transparency',{waitUntil:'domcontentloaded'});
- await fuji.getByText('Avalanche Fuji · Chain ID 43113').waitFor();
+ const escrow=fuji.getByRole('region',{name:'Trạng thái ký quỹ',exact:true});
+ const network=escrow.locator('.network');
+ await network.getByText('Avalanche Fuji',{exact:true}).waitFor();
+ await network.getByText('Chain ID 43113',{exact:true}).waitFor();
+ await escrow.getByRole('heading',{name:'Đang hoạt động',exact:true}).waitFor();
+ const address=escrow.getByRole('textbox',{name:'Đối chiếu địa chỉ',exact:true});
+ await address.fill('0x'+'1'.repeat(40));
+ await address.press('Enter');
+ await escrow.getByText('Địa chỉ trùng khớp',{exact:true}).waitFor();
+ await address.fill('0x'+'1'.repeat(19)+'2'+'1'.repeat(20));
+ await address.press('Enter');
+ await escrow.getByText('Địa chỉ không khớp',{exact:true}).waitFor();
+ expect('U15 FIXTURE detects a change inside the shortened address',await escrow.getByText(/Khác từ ký tự thứ 20 sau 0x/).isVisible());
+ await address.fill('');
  const history=fuji.getByRole('region',{name:'Dấu ghi lịch sử',exact:true});
  await history.getByRole('button',{name:/AUDIT/}).click();
  await history.getByText('Không khớp — cần xem xét',{exact:true}).waitFor();
