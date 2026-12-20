@@ -1,5 +1,6 @@
 package com.riseai.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.riseai.entity.BudgetItem;
 import com.riseai.enums.CampaignCategory;
 import jakarta.validation.Valid;
@@ -35,5 +36,32 @@ public record CampaignRequest(
         @NotBlank @Size(max = 5000) String problemStatement,
         @NotBlank @Size(max = 5000) String solutionDescription,
         @NotBlank @Size(max = 5000) String impactGoals,
-        @Size(max = 50) List<@Valid BudgetItem> budgetBreakdown) {
+        @Size(max = 50) List<@Valid BudgetItem> budgetBreakdown,
+        @Valid @JsonInclude(JsonInclude.Include.NON_NULL)
+        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = CampaignMediaChange.OptionalChange.class)
+        CampaignMediaChange mediaChange) {
+    public CampaignRequest(
+        UUID organizationId,
+        String title,
+        String shortDescription,
+        String fullDescription,
+        String coverImageUrl,
+        List<String> galleryImageUrls,
+        CampaignCategory category,
+        String beneficiaryDescription,
+        BigDecimal targetAmount,
+        String currency,
+        BigDecimal minimumDonationAmount,
+        Instant startAt,
+        Instant endAt,
+        String location,
+        Integer beneficiaryCount,
+        String problemStatement,
+        String solutionDescription,
+        String impactGoals,
+        List<BudgetItem> budgetBreakdown) {
+        this(organizationId, title, shortDescription, fullDescription, coverImageUrl, galleryImageUrls, category,
+                beneficiaryDescription, targetAmount, currency, minimumDonationAmount, startAt, endAt, location,
+                beneficiaryCount, problemStatement, solutionDescription, impactGoals, budgetBreakdown, null);
+    }
 }

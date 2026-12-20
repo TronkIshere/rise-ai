@@ -2128,3 +2128,32 @@
    The shared React --font-sans falls back to system-ui instead and expands the
    headline to four lines at 1440px, pushing the CTAs into the Journey wave. */
 .paper-homepage .hero-shell {font-family:"Be Vietnam Pro","Noto Sans",Arial,sans-serif}
+
+@media (max-width:1100px) {
+  .paper-homepage .campaign-layout {grid-template-columns:minmax(0,1fr)}
+  .paper-homepage .campaign-compacts {grid-template-rows:auto}
+  .paper-homepage .compact-top {height:auto}
+  .paper-homepage .campaign-card {overflow-wrap:anywhere}
+  .paper-homepage .campaign-main-media,
+  .paper-homepage .compact-media {contain:size}
+  .paper-homepage .campaign-card h3 {text-wrap:balance}
+  .paper-homepage .compact-copy {padding-bottom:12px}
+}
+
+@media (max-width:760px) {
+  .paper-homepage #campaigns .content {width:calc(100% - 36px)}
+  .paper-homepage .campaign-head {gap:15px}
+  .paper-homepage .campaign-head h2 {font-size:clamp(30px,8.5vw,39px);text-wrap:balance}
+  .paper-homepage .campaign-main,
+  .paper-homepage .compact-top {grid-template-columns:minmax(0,1fr)}
+  .paper-homepage .campaign-main-media,
+  .paper-homepage .compact-media {height:clamp(180px,56vw,320px);min-height:0}
+  .paper-homepage .campaign-main-body {padding:20px 18px}
+  .paper-homepage .campaign-main h3 {font-size:clamp(27px,8vw,34px)}
+  .paper-homepage .compact-copy {padding:16px}
+  .paper-homepage .compact-copy h3 {font-size:20px}
+  .paper-homepage .compact-copy p {font-size:13px}
+  .paper-homepage .compact-copy small {font-size:11px}
+  .paper-homepage .compact-legal {font-size:10px}
+  .paper-homepage .card-link {min-height:44px}
+}

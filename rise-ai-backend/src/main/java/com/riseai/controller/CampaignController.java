@@ -21,6 +21,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,8 +45,9 @@ public class CampaignController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('CAMPAIGN_CREATOR')")
-    public ResponseAPI<CampaignResponse> create(@AuthenticationPrincipal AuthUser actor, @Valid @RequestBody CampaignRequest request) {
-        return ResponseAPI.created(campaignService.create(actor, request));
+    public ResponseAPI<CampaignResponse> create(@AuthenticationPrincipal AuthUser actor, @Valid @RequestBody CampaignRequest request,
+            @RequestHeader(name = "Idempotency-Key", required = false) String key) {
+        return ResponseAPI.created(campaignService.create(actor, request, key));
     }
 
     @PutMapping("/{id}")

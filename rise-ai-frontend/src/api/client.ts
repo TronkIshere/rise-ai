@@ -10,6 +10,7 @@ export class ApiError extends Error {
     message: string,
     public readonly code?: string,
     public readonly correlationId?: string,
+    public readonly retryAfter?: number,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -17,6 +18,7 @@ export class ApiError extends Error {
 }
 
 type ApiPath =
+  | `/api/v1/campaign-media/uploads${string}`
   | '/api/v1/auth/login'
   | '/api/v1/auth/logout'
   | '/api/v1/auth/me'
@@ -89,6 +91,16 @@ async function request(path: ApiPath, init: RequestInit, accept: string) {
   return response;
 }
 
+export async function campaignImageBlob(id:string, imageId:string, signal:AbortSignal) {
+  const response = await request(
+    `/api/v1/campaigns/${encodeURIComponent(id)}/media/${encodeURIComponent(imageId)}`,
+    {signal,cache:'no-store'}, 'image/webp, application/json;q=0.9',
+  );
+  if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'image/webp')
+    throw new ApiError(response.status, 'Không tải được ảnh chiến dịch.');
+  return response.blob();
+}
+
 export async function milestoneImageBlob(id: string, imageId: string, signal: AbortSignal) {
   const response = await request(
     `/api/v1/milestones/${encodeURIComponent(id)}/image/${encodeURIComponent(imageId)}`,
@@ -110,7 +122,7 @@ export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}, accep
   }
   if (!response.ok) {
     const error = (payload ?? {}) as ApiErrorBody;
-    throw new ApiError(response.status, error.message ?? 'Yêu cầu thất bại.', error.code, error.correlationId);
+    throw new ApiError(response.status, error.message ?? 'Yêu cầu thất bại.', error.code, error.correlationId, Number(response.headers.get('Retry-After')) || undefined);
   }
   if (acceptEmpty202) {
     if (response.status !== 202) throw new ApiError(response.status, 'Backend không trả trạng thái tiếp nhận yêu cầu.');

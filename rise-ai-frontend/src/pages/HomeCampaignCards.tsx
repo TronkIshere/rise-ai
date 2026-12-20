@@ -1,7 +1,9 @@
+import {CategoryIllustration} from './CategoryIllustration';
 import { Link } from 'react-router';
 import type { CampaignResponse } from '@/api/contracts';
+import {albumOf} from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
-import { amountLabel, categoryLabel, progressLabel, progressValue, usableCampaignImageUrl } from '@/lib/campaign-display';
+import { amountLabel, categoryLabel, progressLabel, progressValue } from '@/lib/campaign-display';
 
 function campaignLink(campaign: CampaignResponse): string | undefined {
   return campaign.slug ? `/campaigns/${encodeURIComponent(campaign.slug)}` : undefined;
@@ -22,19 +24,18 @@ function FundingMeter({ campaign, compact = false }: { campaign: CampaignRespons
   </>;
 }
 
-function ApprovedMedia({ campaign, fallback, compact = false }: {
+function ApprovedMedia({ campaign, compact = false }: {
   campaign: CampaignResponse;
-  fallback: 'campaign-hope.jpg' | 'campaign-library.jpg' | 'campaign-learning.jpg';
   compact?: boolean;
 }) {
   return <CampaignMedia
-    src={usableCampaignImageUrl(campaign.coverImageUrl)}
+    campaignId={campaign.id} photo={albumOf(campaign).cover}
     alt={campaign.title || 'Ảnh chiến dịch từ hệ thống'}
     className="paper-campaign-media"
-    fallback={<img src={'/home-art/' + fallback} alt="Hình ảnh concept minh họa, không phải bằng chứng hoặc ảnh chiến dịch" loading="lazy" />}
+    fallback={<CategoryIllustration category={campaign.category}/>}
     renderCaption={(hasImage) => (
       <span className={compact ? undefined : 'media-mark'}>
-        {hasImage ? (compact ? 'ẢNH TỪ HỒ SƠ' : 'ẢNH DO CHIẾN DỊCH CUNG CẤP') : <>CONCEPT<br />KHÔNG PHẢI MINH CHỨNG</>}
+        {hasImage ? (compact ? 'ẢNH TỪ HỒ SƠ' : 'ẢNH DO CHIẾN DỊCH CUNG CẤP') : <> MINH HỌA LĨNH VỰC<br />KHÔNG PHẢI MINH CHỨNG</>}
       </span>
     )}
   />;
@@ -44,7 +45,7 @@ function MainCampaign({ campaign }: { campaign: CampaignResponse }) {
   const to = campaignLink(campaign);
   return <article className="campaign-main campaign-card">
     <div className="campaign-main-media">
-      <ApprovedMedia campaign={campaign} fallback="campaign-hope.jpg" />
+      <ApprovedMedia campaign={campaign} />
     </div>
     <div className="campaign-main-body">
       <div className="campaign-meta"><span className="tag tag-peach">{categoryLabel(campaign.category)}</span><span className="tag tag-border">ACTIVE · TỪ BACKEND</span></div>
@@ -64,7 +65,7 @@ function CompactCampaign({ campaign, index }: { campaign: CampaignResponse; inde
   const to = campaignLink(campaign);
   return <article className="campaign-compact campaign-card">
     <div className="compact-top">
-      <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} fallback={index === 0 ? 'campaign-library.jpg' : 'campaign-learning.jpg'} compact /></div>
+      <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} compact /></div>
       <div className="compact-copy">
         <span className={'tag ' + (index === 0 ? 'tag-warm' : 'tag-blue')}>{categoryLabel(campaign.category)} · ACTIVE</span>
         <h3>{to ? <Link to={to}>{campaign.title || 'Chiến dịch chưa có tiêu đề'}</Link> : campaign.title || 'Chiến dịch chưa có tiêu đề'}</h3>

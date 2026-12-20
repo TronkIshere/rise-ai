@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 const url = new URL('../../rise-ai-backend/docs/api/openapi-v1.json', import.meta.url);
 const spec = JSON.parse(readFileSync(url, 'utf8'));
 const errors = [];
+const media = spec.paths['/api/v1/campaign-media/uploads']?.post;
+if (!media?.responses?.[201] || !media.responses[429]?.headers?.['Retry-After']
+  || !spec.paths['/api/v1/campaign-media/uploads/{uploadId}']?.delete?.responses?.[204]
+  || !spec.paths['/api/v1/campaigns/{id}/media/{mediaId}']?.get?.responses?.[200]?.content?.['image/webp'])
+  errors.push('Missing UI-15B media contract');
 const upload = spec.paths['/api/v1/campaigns/{campaignId}/milestone-images']?.post;
 const binary = spec.paths['/api/v1/milestones/{id}/image/{imageId}']?.get;
 if (upload?.requestBody?.content?.['multipart/form-data']?.schema?.properties?.file?.format !== 'binary'
@@ -119,7 +124,8 @@ for (const [schema, fields] of Object.entries({
   LoginRequest: ['email','password'],
   TokenResponse: ['accessToken','refreshToken','user'],
   UserResponse: ['roles','email'],
-  CampaignResponse: ['slug','title','campaignStatus','targetAmount','coverImageUrl','funding','organization','problemStatement','solutionDescription','impactGoals'],
+  CampaignMediaChange: ['cover','gallery','expectedVersion'],
+  CampaignResponse: ['media','version','slug','title','campaignStatus','targetAmount','coverImageUrl','funding','organization','problemStatement','solutionDescription','impactGoals'],
   FundingSummary: ['netRaised','totalDisbursed','progressPercent'],
   MilestoneImageChange: ['action','uploadId','expectedImageId'],
   MilestoneImageUpload: ['uploadId','width','height','expiresAt'],

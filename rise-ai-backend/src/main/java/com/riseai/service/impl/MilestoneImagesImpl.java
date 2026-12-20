@@ -27,6 +27,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class MilestoneImagesImpl implements MilestoneImages {
     private final MilestoneImageStore store;
+    private final com.riseai.repository.ImageQuota quota;
     private final MilestoneRepository milestones;
     private final CampaignService campaigns;
     private final MilestoneImageCodec codec;
@@ -58,7 +59,7 @@ public class MilestoneImagesImpl implements MilestoneImages {
             return new MilestoneImageUpload(replay, image.expiresAt(), image.width(), image.height());
         }
         var encoded = codec.encode(input, type);
-        store.reserveQuota(actor.id(), encoded.bytes().length);
+        quota.reserve(actor.id(), encoded.bytes().length);
         var image = new MilestoneImageStore.Image(UUID.randomUUID(), encoded.width(), encoded.height(),
                 "TEMP", Instant.now().truncatedTo(ChronoUnit.MICROS).plus(24, ChronoUnit.HOURS));
         store.insert(campaign, actor.id(), image, encoded.bytes());

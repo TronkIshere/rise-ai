@@ -1,3 +1,4 @@
+import {CategoryIllustration} from './CategoryIllustration';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { ArrowLeft, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
@@ -7,10 +8,12 @@ import type { CampaignResponse } from '@/api/contracts';
 import { MilestoneJourney } from './MilestoneJourney';
 import { Container } from '@/components/layout/Container';
 import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
+import {AlbumView} from './AlbumView';
+import {albumOf} from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { CampaignFunding } from './CampaignFunding';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { categoryLabel, dateLabel, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
+import { categoryLabel, dateLabel, statusLabel } from '@/lib/campaign-display';
 import './CampaignArtwork.css';
 
 function datePeriod(start?: string, end?: string) {
@@ -27,16 +30,12 @@ function DetailSection({ heading, children, icon: Icon }: { heading: string; chi
 }
 
 function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
-  const images = (campaign.galleryImageUrls ?? [])
-    .map(usableCampaignImageUrl).filter((url): url is string => Boolean(url))
-    .filter((url, index, all) => all.indexOf(url) === index).slice(0, 6);
-  if (!images.length) return null;
+  const album=albumOf(campaign);
+  if (!album.gallery.length) return null;
   return <section className="campaign-flow-gallery" aria-labelledby="detail-gallery-heading">
     <h2 id="detail-gallery-heading">Hình ảnh chiến dịch</h2>
     <p>Ảnh được cung cấp trong hồ sơ chiến dịch, không thay thế việc thẩm định minh chứng.</p>
-    <div className="campaign-flow-gallery-grid">
-      {images.map((src, i) => <CampaignMedia key={src} src={src} alt={'Hình ảnh chiến dịch ' + (i + 1)} className="campaign-flow-gallery-image" />)}
-    </div>
+    <AlbumView key={campaign.id} id={campaign.id} album={album}/>
   </section>;
 }
 
@@ -65,9 +64,10 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
       <div className="min-w-0">
         <div className="campaign-flow-cover" data-illustration={isFood ? 'kitchen' : 'community'}>
           <CampaignMedia
-            src={usableCampaignImageUrl(campaign.coverImageUrl)}
+            campaignId={campaign.id} photo={albumOf(campaign).cover}
             alt={'Ảnh đại diện: ' + title}
             className="campaign-flow-cover-image"
+            fallback={<CategoryIllustration category={campaign.category} className="campaign-flow-cover-image"/>}
             renderCaption={(hasImage) => <span className="campaign-flow-cover-caption">
               {hasImage ? 'ẢNH TỪ HỒ SƠ / KHÔNG THAY THẾ MINH CHỨNG' : 'ẢNH MINH HỌA · KHÔNG PHẢI ẢNH THẬT CỦA CHIẾN DỊCH'}
             </span>}

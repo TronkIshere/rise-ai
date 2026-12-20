@@ -2,6 +2,7 @@ package com.riseai.service.impl;
 
 import com.riseai.configuration.RiseProperties;
 import com.riseai.dto.request.CampaignRequest;
+import com.riseai.dto.response.CampaignMedia;
 import com.riseai.dto.response.CampaignResponse;
 import com.riseai.dto.response.CampaignStatistics;
 import com.riseai.dto.response.FundingSummary;
@@ -24,6 +25,7 @@ import com.riseai.enums.VerificationStatus;
 import com.riseai.exception.ApplicationException;
 import com.riseai.exception.ErrorCode;
 import com.riseai.mapper.RiseEvents;
+import com.riseai.repository.CampaignMediaStore;
 import com.riseai.repository.CampaignRepository;
 import com.riseai.repository.DisbursementRepository;
 import com.riseai.repository.DisputeRepository;
@@ -45,6 +47,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -78,11 +81,56 @@ public class CampaignServiceImpl implements CampaignService {
     private final AuditService auditService;
     private final DomainEventPublisher domainEvents;
     private final RiseProperties properties;
+    private final CampaignMediaManager media;
+    private final CampaignMediaStore mediaStore;
 
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public CampaignMedia.Upload uploadMedia(AuthUser actor, UUID target, byte[] input, String type, String key) {
+        AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
+        if (target!=null) {
+            lock(target);
+            MilestoneImagesImpl.editable(loadOwned(actor,target));
+        }
+        return media.upload(actor.id(),target,input,type,key);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] readMedia(AuthUser actor, UUID id, UUID mediaId) {
+        loadVisible(id,actor);
+        return mediaStore.read(id,mediaId);
+    }
+
+    @Override
     @Transactional
+    public void cancelMedia(AuthUser actor, UUID uploadId) {
+        AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
+        mediaStore.cancel(actor.id(),uploadId);
+        auditService.record(actor.id(),"CAMPAIGN_MEDIA_CANCELLED","CAMPAIGN_MEDIA",uploadId,"TEMP",null,null);
+    }
+
+    @Override
+    @Transactional
+    public int purgeMedia() {
+        return mediaStore.purge();
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @Override
     public CampaignResponse create(AuthUser actor, CampaignRequest request) {
+        return create(actor,request,null);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Override
+    public CampaignResponse create(AuthUser actor, CampaignRequest request, String key) {
         AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
+        byte[] hash = key == null ? null : media.fingerprint(request);
+        if (key != null) {
+            UUID replay = media.replayCreate(actor.id(),key,hash);
+            if (replay != null) return toResponse(loadOwned(actor,replay));
+        }
         Campaign campaign = new Campaign();
         campaign.setCreatorId(actor.id());
         campaign.setCampaignCode(Codes.generate("CMP"));
@@ -91,6 +139,9 @@ public class CampaignServiceImpl implements CampaignService {
         campaign.setCampaignStatus(CampaignStatus.DRAFT);
         campaign.setReviewStatus(ReviewStatus.NOT_SUBMITTED);
         campaignRepository.saveAndFlush(campaign);
+        media.apply(campaign,request,true);
+        mediaStore.remember(actor.id(),"CREATE",key,hash,campaign.getId());
+        campaignRepository.flush();
         auditService.transition(actor.id(), "CAMPAIGN_CREATED", ENTITY, campaign.getId(), null, CampaignStatus.DRAFT, null);
         domainEvents.publish(RiseEvents.campaignCreated(campaign, actor));
         return toResponse(campaign);
@@ -99,9 +150,12 @@ public class CampaignServiceImpl implements CampaignService {
     @Transactional
     @Override
     public CampaignResponse update(AuthUser actor, UUID id, CampaignRequest request) {
+        lock(id);
         Campaign campaign = loadOwned(actor, id);
         States.require(campaign.getCampaignStatus(), EDITABLE);
         apply(campaign, request, actor);
+        media.apply(campaign,request,false);
+        campaignRepository.flush();
         auditService.record(actor.id(), "CAMPAIGN_UPDATED", ENTITY, id, null, null, null);
         return toResponse(campaign);
     }
@@ -374,6 +428,7 @@ public class CampaignServiceImpl implements CampaignService {
     private void move(Campaign campaign, CampaignStatus target, AuthUser actor, String action, String reason) {
         CampaignStatus previous = campaign.getCampaignStatus();
         campaign.setCampaignStatus(target);
+        campaignRepository.flush();
         auditService.transition(actor.id(), action, ENTITY, campaign.getId(), previous, target, reason);
     }
 
@@ -413,8 +468,6 @@ public class CampaignServiceImpl implements CampaignService {
         campaign.setTitle(request.title().trim());
         campaign.setShortDescription(request.shortDescription());
         campaign.setFullDescription(request.fullDescription());
-        campaign.setCoverImageUrl(request.coverImageUrl());
-        campaign.setGalleryImageUrls(request.galleryImageUrls() == null ? new ArrayList<>() : new ArrayList<>(request.galleryImageUrls()));
         campaign.setCategory(request.category());
         campaign.setBeneficiaryDescription(request.beneficiaryDescription());
         campaign.setTargetAmount(target);
@@ -443,7 +496,7 @@ public class CampaignServiceImpl implements CampaignService {
     private CampaignResponse toResponse(Campaign campaign) {
         OrganizationRepository.SummaryView organization = organizationRepository.findSummaries(List.of(campaign.getOrganizationId())).stream().findFirst().orElse(null);
         EscrowAccount account = escrowAccountRepository.findByCampaignIdAndCurrency(campaign.getId(), campaign.getCurrency()).orElse(null);
-        return CampaignResponse.from(campaign, organization, account);
+        return CampaignResponse.from(campaign, organization, account, mediaStore.fetch(List.of(campaign.getId()),true).get(campaign.getId()));
     }
 
     private Page<CampaignResponse> toResponses(Page<Campaign> page) {
@@ -454,6 +507,7 @@ public class CampaignServiceImpl implements CampaignService {
                 .collect(Collectors.toMap(EscrowAccount::getCampaignId, Function.identity(), (a, b) -> a));
         Map<UUID, OrganizationRepository.SummaryView> organizations = organizationRepository.findSummaries(page.map(Campaign::getOrganizationId).toSet()).stream()
                 .collect(Collectors.toMap(OrganizationRepository.SummaryView::getId, Function.identity()));
-        return page.map(c -> CampaignResponse.from(c, organizations.get(c.getOrganizationId()), accounts.get(c.getId())));
+        var covers = mediaStore.fetch(page.map(Campaign::getId).toSet(),false);
+        return page.map(c -> CampaignResponse.from(c, organizations.get(c.getOrganizationId()), accounts.get(c.getId()), covers.get(c.getId())));
     }
 }

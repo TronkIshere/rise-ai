@@ -1,5 +1,6 @@
 package com.riseai.service;
 
+import com.riseai.dto.response.CampaignMedia;
 import com.riseai.dto.request.CampaignRequest;
 import com.riseai.dto.response.CampaignResponse;
 import com.riseai.dto.response.CampaignStatistics;
@@ -20,6 +21,16 @@ public interface CampaignService {
     Set<CampaignStatus> PUBLIC_STATUSES = EnumSet.of(CampaignStatus.ACTIVE, CampaignStatus.PAUSED, CampaignStatus.COMPLETED);
 
     CampaignResponse create(AuthUser actor, CampaignRequest request);
+
+    CampaignResponse create(AuthUser actor, CampaignRequest request, String key);
+
+    CampaignMedia.Upload uploadMedia(AuthUser actor, UUID target, byte[] input, String type, String key);
+
+    byte[] readMedia(AuthUser actor, UUID id, UUID mediaId);
+
+    void cancelMedia(AuthUser actor, UUID uploadId);
+
+    int purgeMedia();
 
     CampaignResponse update(AuthUser actor, UUID id, CampaignRequest request);
 

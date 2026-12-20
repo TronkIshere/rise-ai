@@ -85,6 +85,8 @@ public class Campaign extends BaseEntity {
     private Instant publishedAt;
     private Instant completedAt;
     private Instant cancelledAt;
+    private long mediaRevision;
+
     @Version
     private Long version;
 
