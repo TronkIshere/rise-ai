@@ -22,7 +22,12 @@ const labels = {
     'Chưa có mã chi trả',
     'Đã giải ngân trên chain. Chưa có mã giao dịch chi trả để đối chiếu.',
   ],
-  invalidPayout: ['blue', 'unknown', 'Mã chi trả không hợp lệ', 'Chưa thể đối chiếu giao dịch chi trả.'],
+  invalidPayout: [
+    'blue',
+    'unknown',
+    'Mã chi trả không hợp lệ',
+    'Chưa thể đối chiếu giao dịch chi trả.',
+  ],
   missingRelease: [
     'blue',
     'unknown',
@@ -119,7 +124,9 @@ function Detail({ item }: { item: ChainDisbursement }) {
             icon={release ? 'release' : 'unknown'}
             title="Đã giải ngân trên chain"
             body={
-              release ? 'Đã ghi nhận giao dịch trên Avalanche Fuji.' : 'Thiếu mã giao dịch giải ngân hợp lệ.'
+              release
+                ? 'Đã ghi nhận giao dịch trên Avalanche Fuji.'
+                : 'Thiếu mã giao dịch giải ngân hợp lệ.'
             }
           />
         ) : (
@@ -155,7 +162,11 @@ function Detail({ item }: { item: ChainDisbursement }) {
           tone={uncertain ? tone : time ? 'mint' : released ? 'gold' : 'sage'}
           icon={uncertain ? 'conflict' : time ? 'signed' : released ? 'waiting' : 'lock'}
           title={
-            uncertain ? 'Chưa thể xác minh' : time ? 'Người nhận đã xác nhận' : 'Xác nhận của người nhận'
+            uncertain
+              ? 'Chưa thể xác minh'
+              : time
+                ? 'Người nhận đã xác nhận'
+                : 'Xác nhận của người nhận'
           }
           body={
             uncertain
@@ -212,6 +223,7 @@ export function Reconciliation({
   mode: keyof typeof notices | null;
   retry: () => void;
 }) {
+  const [expanded, setExpanded] = useState(true);
   const [id, setId] = useState<string>();
   const current = items.find((x) => x.disbursementId === id) ?? items[0];
   const notice = mode ? notices[mode] : null;
@@ -242,8 +254,14 @@ export function Reconciliation({
             strokeDasharray="5 7"
           />
           <g transform="rotate(-12 120 90)">
-            <path fill="var(--u11-187e69)" d="M77 22h101v141l-13-8-13 8-13-8-13 8-13-8-13 8-13-8-10 8Z" />
-            <path fill="var(--u11-fff7dc)" d="M69 14h101v141l-13-8-13 8-13-8-13 8-13-8-13 8-13-8-10 8Z" />
+            <path
+              fill="var(--u11-187e69)"
+              d="M77 22h101v141l-13-8-13 8-13-8-13 8-13-8-13 8-13-8-10 8Z"
+            />
+            <path
+              fill="var(--u11-fff7dc)"
+              d="M69 14h101v141l-13-8-13 8-13-8-13 8-13-8-13 8-13-8-10 8Z"
+            />
             <path fill="var(--u11-ffb449)" d="M69 14h101v28H69z" />
             <path d="M83 28h41M83 60h70m-70 15h50m-50 15h35M83 125h26" />
             <path strokeDasharray="3 6" d="M82 106h73" />
@@ -261,9 +279,33 @@ export function Reconciliation({
           <div>
             <div className="bar">
               <h3>Yêu cầu giải ngân</h3>
-              <span>{notice && mode !== 'empty' ? '—' : items.length}</span>
+              {!notice && <span>{items.length}</span>}
+              <button
+                type="button"
+                className="request-toggle"
+                aria-label="Yêu cầu giải ngân"
+                aria-controls="reconciliation-requests"
+                aria-expanded={expanded}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="24"
+                  height="24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  {!expanded && <path d="M12 5v14" />}
+                </svg>
+              </button>
             </div>
-            <div className="list">
+            <div className="list" id="reconciliation-requests" hidden={!expanded}>
+              {notice &&
+                (mode === 'offchain' ? 'Không có giao dịch on-chain để đối chiếu.' : notice[1])}
               {!notice &&
                 items.map((item) => {
                   const [tone, icon, title] = describe(item);
@@ -294,8 +336,8 @@ export function Reconciliation({
               Cách đọc trạng thái
             </strong>
             <p>
-              Giao dịch trên mạng Avalanche và xác nhận của người nhận là hai bằng chứng riêng. Chỉ người nhận
-              mới có thể xác nhận qua ví của họ.
+              Giao dịch trên mạng Avalanche và xác nhận của người nhận là hai bằng chứng riêng. Chỉ
+              người nhận mới có thể xác nhận qua ví của họ.
             </p>
           </div>
         </aside>
@@ -317,6 +359,7 @@ export function Reconciliation({
         )}
       </div>
       <div className="caption">
+        <RiseIcon name="clock" size={22} />
         Giờ Việt Nam (UTC+7) · Giải ngân mô phỏng · Chỉ hiển thị dữ liệu đối chiếu.
       </div>
     </section>

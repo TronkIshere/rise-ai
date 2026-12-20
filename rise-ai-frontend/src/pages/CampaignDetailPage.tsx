@@ -11,6 +11,7 @@ import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { CampaignFunding } from './CampaignFunding';
 import { StatusMessage } from '@/components/ui/StatusMessage';
 import { categoryLabel, dateLabel, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
+import './CampaignArtwork.css';
 
 function datePeriod(start?: string, end?: string) {
   if (start && end) return dateLabel(start) + ' – ' + dateLabel(end);
@@ -125,6 +126,11 @@ export function CampaignDetailPage() {
   });
   const missing = campaign.error instanceof ApiError && campaign.error.status === 404;
   return <div className="campaign-flow campaign-detail-flow" data-content-ready={Boolean(slug && campaign.isSuccess)}>
+    {slug && campaign.isSuccess ? (
+      <div className="campaign-art" aria-hidden="true" data-category={campaign.data.category}>
+        <div className="campaign-art-fixed" />
+      </div>
+    ) : null}
     <div className="campaign-flow-topband"><Container>
       <Link className="campaign-flow-back" to="/campaigns"><ArrowLeft size={17} aria-hidden="true"/> Trở về Campaign Discovery</Link>
     </Container></div>
