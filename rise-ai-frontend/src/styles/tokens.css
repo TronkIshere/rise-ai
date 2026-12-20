@@ -688,3 +688,24 @@
   --u18-12392e: #12392e;
   --u18-0b4937: #0b4937;
 }
+
+/* UI-13B · Campaign detail */
+:root {
+  --campaign-art-00568a: #00568a;
+  --campaign-art-103b31: #103b31;
+  --campaign-art-103b3124: #103b3124;
+  --campaign-art-254b3e: #254b3e;
+  --campaign-art-a69368: #a69368;
+  --campaign-art-b98b47: #b98b47;
+  --campaign-art-bf832d: #bf832d;
+  --campaign-art-c7964b: #c7964b;
+  --campaign-art-fbedce: #fbedce;
+  --campaign-art-ffc44f: #ffc44f;
+  --campaign-art-ffdc78: #ffdc78;
+  --campaign-art-ffefd750: #ffefd750;
+  --campaign-art-ffefd8fa: #ffefd8fa;
+  --campaign-art-fff0d9eb: #fff0d9eb;
+  --campaign-art-fff0d9f5: #fff0d9f5;
+  --campaign-art-fff5df: #fff5df;
+  --campaign-art-fffdf5: #fffdf5;
+}

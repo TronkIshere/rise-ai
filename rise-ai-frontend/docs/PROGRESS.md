@@ -81,3 +81,11 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - npm run verify passed (180 tests including 12 new cases, architecture, 118 contract paths, lint, types, production build and release gate). Vite retains a large chunk warning.
 - Chromium production preview with intercepted API data passed 102/102 U18 checks (17 scenarios at 320, 375, 768, 1024, 1200 and 1440 px), including missing data, retry, 404, unknown intake, overfunding and long titles. U17 regression passed 105/105. Discovery through simulated contribution passed 23/23 with fixtures.
 - Pending owner React approval and overall CI. No merge or deployment.
+
+## UI-13B · Campaign detail · React integration, 2026-12-20
+
+- UI-13A.2.1 approved. Eight original V2 category backdrops stay fixed under the scrolling content. Updated the milestone toolbar, optional images, request list disclosure and reconciliation caption.
+- Explicit public artwork may be bundled at src/assets/milestones/<campaignId>/<milestoneId>.{webp,jpg,jpeg,png}. Missing or failed images use the numbered fallback, or the compact row if no images remain. No automatic mapping from evidence, order, title or gallery.
+- Backend dependency. The current MilestoneRequest and MilestoneResponse schemas have no image field. Creator upload and persistence require a separate backend contract. No production image assignments or API changes included.
+- Local npm run verify passed with 184 tests and 118 contract paths. Chromium with intercepted API responses passed eight backgrounds at three story lengths, plus full, partial and failed image fixtures. Checked image states and keyboard disclosure at 320, 375, 768, 1024, 1200 and 1440 px. The image fixture build was isolated. Vite still warns about the main bundle size.
+- Owner approved UI-13B and compact variant 03. Its darker status panel and cream number badge remain distinct from the content on selection. Both selections passed at all six viewport widths in Chromium.

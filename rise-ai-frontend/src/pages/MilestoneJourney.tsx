@@ -1,3 +1,4 @@
+import { milestoneArtwork } from '@/lib/milestone-artwork';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listCampaignMilestones } from '@/api/campaigns';
@@ -218,6 +219,13 @@ function Description({ row, index, count }: { row: Stage; index: number; count: 
   );
 }
 
+// Only explicitly assigned public artwork. Never infer an image from position or evidence.
+const artwork = import.meta.glob<string>('../assets/milestones/*/*.{webp,jpg,jpeg,png}', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+
 function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse }) {
   const [selected, select] = useState<string>();
   const modal = useRef<HTMLDialogElement>(null);
@@ -236,11 +244,12 @@ function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse
           ),
         );
   const row = rows[active]!;
-  const { category, currency } = campaign;
-  const generic =
-    category === 'EDUCATION'
-      ? '/home-art/campaign-learning.jpg'
-      : '/home-art/story-scene-community.jpg';
+  const { currency } = campaign;
+  const [failed, setFailed] = useState<Set<string>>(() => new Set());
+  const photos = rows.map(({ id }) => {
+    const src = milestoneArtwork(artwork, campaign.id, id);
+    return src && !failed.has(src) ? src : undefined;
+  });
   const plan = total(rows, 'plannedAmount'),
     paid = total(rows, 'releasedAmount');
   function choose(i: number) {
@@ -262,29 +271,34 @@ function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse
           <RiseIcon name="request" /> So sánh kinh phí
         </button>
       </div>
-      <div ref={track} className="track" role="group" aria-label="Chọn cột mốc">
+      <div
+        ref={track}
+        className={photos.some(Boolean) ? 'track' : 'track compact'}
+        role="group"
+        aria-label="Chọn cột mốc"
+      >
         {rows.map((item, i) => {
           const { tone, icon } = status(item);
+          const src = photos[i];
           return (
             <button
               key={keyOf(item, i)}
-              className={'stage ' + tone}
+              className={'stage ' + tone + (src ? '' : ' missing')}
               onClick={() => choose(i)}
               aria-pressed={i === active}
               aria-controls="stage-detail"
             >
               <span className="photo">
-                <img
-                  loading="lazy"
-                  alt=""
-                  src={
-                    category === 'FOOD_SECURITY'
-                      ? '/campaign-detail/milestone-' + ((i % 3) + 1) + '.webp'
-                      : generic
-                  }
-                />
+                {src && (
+                  <img
+                    loading="lazy"
+                    alt=""
+                    src={src}
+                    onError={() => setFailed((previous) => new Set(previous).add(src))}
+                  />
+                )}
                 <span className="num">{num(item.sequenceNumber ?? i + 1)}</span>
-                <span className="caption">Ảnh minh họa</span>
+                {src && <span className="caption">Ảnh minh họa</span>}
               </span>
               <span className="stagebody">
                 <Tile name={icon} />
