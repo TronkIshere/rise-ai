@@ -281,35 +281,59 @@
     min-width: min(218px, 100%);
   }
 }
-.campaign-art[data-category='EDUCATION'] {
+:is(.campaign-art, .campaign-illustration)[data-category='EDUCATION'] {
   --campaign-picture: url('/campaign-detail/v2/01_EDUCATION_USER.webp');
   --campaign-anchor: 45%;
+  --card-focus: 46%;
+  --cover-focus: 42%;
 }
-.campaign-art[data-category='COMMUNITY'] {
+:is(.campaign-art, .campaign-illustration)[data-category='COMMUNITY'] {
   --campaign-picture: url('/campaign-detail/v2/02_COMMUNITY.png');
   --campaign-anchor: 46%;
+  --card-focus: 51%;
+  --cover-focus: 46%;
 }
-.campaign-art[data-category='FOOD_SECURITY'] {
+:is(.campaign-art, .campaign-illustration)[data-category='FOOD_SECURITY'] {
   --campaign-picture: url('/campaign-detail/v2/03_FOOD_SECURITY.png');
   --campaign-anchor: 46%;
+  --card-focus: 33%;
+  --cover-focus: 26%;
 }
-.campaign-art[data-category='WATER_SANITATION'] {
+:is(.campaign-art, .campaign-illustration)[data-category='WATER_SANITATION'] {
   --campaign-picture: url('/campaign-detail/v2/04_WATER_SANITATION.png');
   --campaign-anchor: 53%;
+  --card-focus: 47%;
+  --cover-focus: 44%;
 }
-.campaign-art[data-category='SCHOLARSHIP'] {
+:is(.campaign-art, .campaign-illustration)[data-category='SCHOLARSHIP'] {
   --campaign-picture: url('/campaign-detail/v2/05_SCHOLARSHIP.png');
   --campaign-anchor: 44%;
+  --card-focus: 52%;
+  --cover-focus: 52%;
 }
-.campaign-art[data-category='INFRASTRUCTURE'] {
+:is(.campaign-art, .campaign-illustration)[data-category='INFRASTRUCTURE'] {
   --campaign-picture: url('/campaign-detail/v2/06_INFRASTRUCTURE.png');
   --campaign-anchor: 55%;
+  --card-focus: 53%;
+  --cover-focus: 53%;
 }
-.campaign-art[data-category='HEALTH'] {
+:is(.campaign-art, .campaign-illustration)[data-category='HEALTH'] {
   --campaign-picture: url('/campaign-detail/v2/07_HEALTH.png');
   --campaign-anchor: 43%;
+  --card-focus: 45%;
+  --cover-focus: 41%;
 }
-.campaign-art {
+:is(.campaign-art, .campaign-illustration) {
   --campaign-picture: url('/campaign-detail/v2/08_OTHER.png');
   --campaign-anchor: 48%;
+  --card-focus: 51%;
+  --cover-focus: 51%;
+}
+
+/* Only CampaignMedia's illustration branch uses these crops. */
+.campaign-illustration[data-category] {
+  background-image: var(--campaign-picture);
+  background-repeat: no-repeat;
+  background-position: center var(--card-focus);
+  background-size: cover;
 }

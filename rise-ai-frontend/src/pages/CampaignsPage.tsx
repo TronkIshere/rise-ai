@@ -1,6 +1,8 @@
+import { CategoryIllustration } from './CategoryIllustration';
 import { useQuery } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router';
-import type { FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCampaignImage } from '@/lib/useCampaignImage';
 import { RotateCcw, Search } from 'lucide-react';
 import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
 import { listActiveCampaigns } from '@/api/campaigns';
@@ -116,13 +118,45 @@ function CategoryFilter({ selected, onSelect }: { selected?: CampaignCategory; o
   </section>;
 }
 
+function LeadArtwork({ campaign }: { campaign: CampaignResponse }) {
+  const url = useCampaignImage(campaign.id, albumOf(campaign).cover);
+  const art = useRef<HTMLSpanElement>(null);
+  const [loaded, setLoaded] = useState<string>();
+
+  useEffect(() => {
+    // Preserve the approved SVG clip, blend and geometry. Never interpolate a URL into markup.
+    const image = art.current?.querySelector('image');
+    if (!url || !image) return;
+    const original = image.getAttribute('href');
+    if (!original) return;
+    function ready() { setLoaded(url); }
+    function restore() {
+      image?.removeEventListener('load', ready);
+      image?.removeEventListener('error', restore);
+      if (original) image?.setAttribute('href', original);
+      setLoaded(undefined);
+    }
+    image.addEventListener('load', ready);
+    image.addEventListener('error', restore);
+    image.setAttribute('href', url);
+    return restore;
+  }, [url]);
+
+  return <>
+    <span ref={art} className="cd-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: campaignLeadArt }} />
+    <div className="art-label">{url && loaded === url
+      ? 'ẢNH TỪ HỒ SƠ · KHÔNG THAY THẾ MINH CHỨNG'
+      : 'ẢNH CONCEPT B2 · KHÔNG PHẢI MINH CHỨNG CHIẾN DỊCH'}</div>
+  </>;
+}
+
 function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
   const slug = campaign.slug;
   const name = campaign.title?.trim() || 'Chiến dịch đang cập nhật tên';
   return <div className="lead-section cd-lead" id="lead-section">
     <section className="stage" data-variant="b" aria-label="Hồ sơ chiến dịch chính">
       <div className="silhouette">
-        <StaticArt html={campaignLeadArt} />
+        <LeadArtwork campaign={campaign} />
         <div className="story">
           <div><div className="tags">
             <span className="tag">{categoryLabel(campaign.category)}</span>
@@ -143,7 +177,6 @@ function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
               : <span className="read-link" aria-disabled="true">Chưa có đường dẫn hồ sơ</span>}
           </div>
         </div>
-        <div className="art-label">ẢNH CONCEPT B2 · KHÔNG PHẢI MINH CHỨNG CHIẾN DỊCH</div>
         <div className="base-guide" aria-hidden="true" />
       </div>
     </section>
@@ -162,9 +195,7 @@ function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
           campaignId={campaign.id} photo={albumOf(campaign).cover}
           alt={'Ảnh đại diện do chiến dịch cung cấp: ' + title}
           className="cd-media"
-          fallback={<div className="cd-art-fallback" role="img" aria-label={'Minh họa lĩnh vực ' + categoryLabel(campaign.category)}>
-            <StaticArt html={campaignCategoryArt[campaign.category ?? 'OTHER']} />
-          </div>}
+          fallback={<CategoryIllustration category={campaign.category} />}
           renderCaption={(hasImage) => <span className="photo-caption">{hasImage ? 'ẢNH TỪ HỒ SƠ' : 'MINH HỌA LĨNH VỰC'}</span>}
         />
       </div>

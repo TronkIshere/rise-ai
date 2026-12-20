@@ -10,8 +10,10 @@ export function AlbumView({
   album,
   id,
   preview,
+  onUnavailable,
 }: {
   album: Album;
+  onUnavailable?: (key: string) => void;
   id?: string;
   preview?: { title: string; shortDescription: string; category: CampaignCategory };
 }) {
@@ -35,6 +37,7 @@ export function AlbumView({
       >
         <CampaignMedia
           photo={photo}
+          onUnavailable={onUnavailable}
           campaignId={id}
           alt={label}
           className="campaign-flow-gallery-image"

@@ -9,7 +9,9 @@ import { MilestoneJourney } from './MilestoneJourney';
 import { Container } from '@/components/layout/Container';
 import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
 import {AlbumView} from './AlbumView';
-import {albumOf} from '@/lib/campaign-media';
+import { useCallback, useState } from 'react';
+import { albumOf } from '@/lib/campaign-media';
+import { legacyCampaignImage } from '@/lib/useCampaignImage';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { CampaignFunding } from './CampaignFunding';
 import { StatusMessage } from '@/components/ui/StatusMessage';
@@ -30,12 +32,21 @@ function DetailSection({ heading, children, icon: Icon }: { heading: string; chi
 }
 
 function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
-  const album=albumOf(campaign);
+  const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set<string>());
+  const skip = useCallback((key: string) => {
+    setFailed(previous => new Set(previous).add(key));
+  }, []);
+  const album = albumOf(campaign);
+  album.gallery = album.gallery.filter(photo =>
+    photo.source === 'UPLOAD'
+      ? campaign.id && photo.id && !failed.has(photo.id)
+      : photo.url && legacyCampaignImage(photo.url) && !failed.has(photo.url)
+  );
   if (!album.gallery.length) return null;
   return <section className="campaign-flow-gallery" aria-labelledby="detail-gallery-heading">
     <h2 id="detail-gallery-heading">Hình ảnh chiến dịch</h2>
     <p>Ảnh được cung cấp trong hồ sơ chiến dịch, không thay thế việc thẩm định minh chứng.</p>
-    <AlbumView key={campaign.id} id={campaign.id} album={album}/>
+    <AlbumView id={campaign.id} album={album} onUnavailable={skip}/>
   </section>;
 }
 
@@ -94,7 +105,7 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
           {!campaign.fullDescription && !campaign.problemStatement && !campaign.solutionDescription && !campaign.impactGoals && !campaign.beneficiaryDescription
             ? <p className="campaign-flow-muted">Nội dung chi tiết đang được cập nhật từ Backend.</p> : null}
         </div>
-        <DetailGallery campaign={campaign} />
+        <DetailGallery key={campaign.id} campaign={campaign} />
         <MilestoneJourney key={campaign.id} campaign={campaign} />
         {campaign.id ? <CampaignChainPanel campaignId={campaign.id} /> : null}
       </div>
