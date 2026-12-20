@@ -79,7 +79,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(properties.security().corsAllowedOrigins());
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", CorrelationIdFilter.HEADER));
-        config.setExposedHeaders(List.of(CorrelationIdFilter.HEADER));
+        config.setExposedHeaders(List.of(CorrelationIdFilter.HEADER, "Retry-After"));
         config.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

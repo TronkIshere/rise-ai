@@ -36,7 +36,7 @@ public class MilestoneImageCodec {
 
     public Encoded encode(byte[] input, String type) {
         if (input.length > LIMIT) throw new ApplicationException(REQUEST_TOO_LARGE);
-        if (!slots.tryAcquire()) throw new ApplicationException(RATE_LIMITED);
+        if (!slots.tryAcquire()) throw new com.riseai.exception.ImageRateLimitException(1);
         try {
             var header = ByteBuffer.wrap(input);
             if (input.length < 12) throw new ApplicationException(INVALID_IMAGE);

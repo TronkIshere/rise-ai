@@ -95,3 +95,15 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - Creator can choose or drop one optional image, preview, replace, remove or undo it. Upload runs after validation. Upload and creation retries use independent idempotency keys. Unsaved files stay in memory. Keeping the same route key across viewport changes preserves the editor.
 - Campaign detail reads only the linked image through the shared client. A missing or failed image falls back to the sequence number. No usable images selects the compact UI-13B layout.
 - Local npm run verify passed with 185 tests and 120 OpenAPI paths. Chromium covered the live creator flow through Nginx, Spring Boot and isolated MySQL, including simulated 503 and lost creation response. Public fixtures covered full, mixed, failed and absent images, six widths and eight fixed V2 backgrounds. No remote CI, deployment, commit or push.
+
+## UI-15C · 2026-12-20 · Local review
+
+Campaign media editor and dynamic readers integrated with UI-15B. Local frontend tests 191/191. Spring Boot and isolated MySQL 8.4 exercised through the TypeScript API client, including 11 uploads, retry, stale version, swap, clear and rejected reads after removal. Chromium desktop/mobile review and remote CI remain pending.
+
+## UI-15D · 2026-12-20 · Awaiting visual approval
+
+Compared UI-15A.1 with Chromium 143 captures at 1440×900 and 375×812. Local create/edit/reopen and touch quick-save passed against Spring Boot and isolated MySQL. Checked eight V2 backgrounds, gallery 6/10, file limits, drag, keyboard ordering and undo. Frontend verify 191/191. Discovery retains its desktop minimum width of 1100 px. Remote CI and physical devices not tested.
+
+## UI-15D.1–E.1 · 2026-12-20 · Approved
+
+Discovery and homepage campaign cards passed local responsive review. The homepage campaign section matched the pre-fix capture at 1440 px exactly. Checked 14 widths from 320 to 1440 px, including touch navigation at 375 px. Chromium 143 desktop and mobile emulation exercised real Spring Boot and isolated MySQL 8.4.13 with V16. Verified 14 WebP images, private drafts, publication, retries, concurrent edits and rollback. Frontend verify passed 191/191. Physical devices were not tested.

@@ -165,6 +165,37 @@
         },
         "type" : "object"
       },
+      "ApiError" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "correlationId" : {
+            "type" : "string"
+          },
+          "message" : {
+            "type" : "string"
+          },
+          "path" : {
+            "type" : "string"
+          },
+          "status" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "timestamp" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "violations" : {
+            "items" : {
+              "$ref" : "#/components/schemas/FieldViolation"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "AssignDisputeRequest" : {
         "properties" : {
           "reviewerId" : {
@@ -303,6 +334,111 @@
         },
         "type" : "object"
       },
+      "CampaignMedia" : {
+        "properties" : {
+          "cover" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CampaignMediaItem"
+            } ],
+            "nullable" : true,
+            "type" : "object"
+          },
+          "gallery" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CampaignMediaItem"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "CampaignMediaChange" : {
+        "properties" : {
+          "cover" : {
+            "allOf" : [ {
+              "$ref" : "#/components/schemas/CampaignMediaRef"
+            } ],
+            "nullable" : true,
+            "type" : "object"
+          },
+          "expectedVersion" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "gallery" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CampaignMediaRef"
+            },
+            "maxItems" : 10,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "cover", "gallery" ],
+        "type" : "object"
+      },
+      "CampaignMediaItem" : {
+        "properties" : {
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "source" : {
+            "enum" : [ "UPLOAD", "LEGACY_URL" ],
+            "type" : "string"
+          },
+          "url" : {
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "CampaignMediaRef" : {
+        "properties" : {
+          "mediaId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "uploadId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "CampaignMediaUpload" : {
+        "properties" : {
+          "bytes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "uploadId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "CampaignRequest" : {
         "properties" : {
           "beneficiaryCount" : {
@@ -363,6 +499,9 @@
             "maxLength" : 255,
             "minLength" : 0,
             "type" : "string"
+          },
+          "mediaChange" : {
+            "$ref" : "#/components/schemas/CampaignMediaChange"
           },
           "minimumDonationAmount" : {
             "exclusiveMinimum" : false,
@@ -487,6 +626,9 @@
           "location" : {
             "type" : "string"
           },
+          "media" : {
+            "$ref" : "#/components/schemas/CampaignMedia"
+          },
           "minimumDonationAmount" : {
             "type" : "number"
           },
@@ -529,6 +671,10 @@
           "updatedAt" : {
             "format" : "date-time",
             "type" : "string"
+          },
+          "version" : {
+            "format" : "int64",
+            "type" : "integer"
           }
         },
         "type" : "object"
@@ -1227,6 +1373,17 @@
             "type" : "string"
           },
           "title" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "FieldViolation" : {
+        "properties" : {
+          "field" : {
+            "type" : "string"
+          },
+          "message" : {
             "type" : "string"
           }
         },
@@ -2742,6 +2899,21 @@
           },
           "data" : {
             "$ref" : "#/components/schemas/CampaignChainResponse"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResponseAPICampaignMediaUpload" : {
+        "properties" : {
+          "code" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/CampaignMediaUpload"
           },
           "message" : {
             "type" : "string"
@@ -5678,6 +5850,96 @@
         "tags" : [ "Authentication" ]
       }
     },
+    "/api/v1/campaign-media/uploads" : {
+      "post" : {
+        "description" : "One static JPEG, PNG or WebP, up to 5 MiB. Omit campaignId for creation. Temporary uploads expire after 24 hours.",
+        "operationId" : "uploadCampaignMedia",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "campaignId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResponseAPICampaignMediaUpload"
+                }
+              }
+            },
+            "description" : "Temporary upload"
+          },
+          "429" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ApiError"
+                }
+              }
+            },
+            "description" : "RATE_LIMITED or IMAGE_QUOTA_EXCEEDED",
+            "headers" : {
+              "Retry-After" : {
+                "description" : "Seconds to wait for RATE_LIMITED only",
+                "schema" : {
+                  "type" : "integer"
+                },
+                "style" : "simple"
+              }
+            }
+          }
+        },
+        "tags" : [ "campaign-media-controller" ]
+      }
+    },
+    "/api/v1/campaign-media/uploads/{uploadId}" : {
+      "delete" : {
+        "operationId" : "cancelCampaignUpload",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "uploadId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "tags" : [ "campaign-media-controller" ]
+      }
+    },
     "/api/v1/campaigns" : {
       "get" : {
         "operationId" : "search_1",
@@ -5736,6 +5998,14 @@
       },
       "post" : {
         "operationId" : "create_2",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -6418,6 +6688,42 @@
           }
         },
         "tags" : [ "Campaigns" ]
+      }
+    },
+    "/api/v1/campaigns/{id}/media/{mediaId}" : {
+      "get" : {
+        "operationId" : "readCampaignMedia",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "mediaId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/webp" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Static WebP"
+          }
+        },
+        "tags" : [ "campaign-media-controller" ]
       }
     },
     "/api/v1/campaigns/{id}/pause" : {

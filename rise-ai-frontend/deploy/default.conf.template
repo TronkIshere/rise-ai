@@ -19,6 +19,10 @@ server {
     # BACKEND_UPSTREAM is mandatory and must be set to a trusted Backend origin.
     location /api/ {
         # Keep the default limit elsewhere. Allow multipart framing around one 5 MiB image.
+        location = /api/v1/campaign-media/uploads {
+            client_max_body_size 6m;
+            proxy_pass ${BACKEND_UPSTREAM};
+        }
         location ~ "^/api/v1/campaigns/[0-9a-fA-F-]{36}/milestone-images$" {
             client_max_body_size 6m;
             proxy_pass ${BACKEND_UPSTREAM};

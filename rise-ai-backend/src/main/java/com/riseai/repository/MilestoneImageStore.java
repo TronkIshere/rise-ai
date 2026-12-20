@@ -20,18 +20,6 @@ public class MilestoneImageStore {
 
     public record Image(UUID id, int width, int height, String state, Instant expiresAt) {}
 
-    public void reserveQuota(UUID owner, int size) {
-        // Serialize quota checks across campaigns and application instances for this owner.
-        String user = owner.toString();
-        db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE", String.class, user);
-        boolean allowed = Boolean.TRUE.equals(db.queryForObject("""
-                SELECT COUNT(*) < 100 AND COALESCE(SUM(byte_count),0) + ? <= 104857600
-                  AND COALESCE(SUM(created_at > UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE),0) < 10
-                FROM milestone_image WHERE owner_id=?
-                """, Boolean.class, size, user));
-        if (!allowed) throw new ApplicationException(ErrorCode.RATE_LIMITED);
-    }
-
     public void insert(UUID campaign, UUID owner, Image image, byte[] webp) {
         try {
             db.update("""

@@ -34,7 +34,12 @@ export interface OrganizationSummary {
   slug?: string;
   verificationStatus?: string;
 }
+type MediaItem = import('@/lib/campaign-media').MediaItem;
+type MediaRef = {mediaId:string} | {uploadId:string};
+export interface MediaUpload {uploadId:string;expiresAt:string;width:number;height:number;bytes:number}
 export interface CampaignResponse {
+  media?: {cover?:MediaItem|null;gallery?:MediaItem[]};
+  version?: number;
   id?: string;
   creatorId?: string;
   title?: string;
@@ -152,6 +157,7 @@ export interface OrganizationResponse extends OrganizationRequest {
 }
 export interface BudgetItem { item: string; amount: number; note?: string }
 export interface CampaignRequest {
+  mediaChange?: {cover:MediaRef|null;gallery:MediaRef[];expectedVersion?:number};
   organizationId: string; title: string; shortDescription: string; fullDescription: string;
   category: CampaignCategory; beneficiaryDescription: string; beneficiaryCount: number;
   targetAmount: number; minimumDonationAmount: number; startAt: string; endAt: string;

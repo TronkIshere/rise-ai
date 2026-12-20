@@ -47,6 +47,20 @@ public class GlobalExceptionHandler {
         return respond(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type", request, null);
     }
 
+    @ExceptionHandler({org.springframework.dao.DataAccessResourceFailureException.class, org.springframework.transaction.CannotCreateTransactionException.class})
+    public ResponseEntity<ApiError> unavailable(RuntimeException ex, HttpServletRequest request) {
+        if (!request.getRequestURI().matches("/api/v1/(campaigns|campaign-media)(/.*)?"))
+            return handleUnexpected(ex,request);
+        ErrorCode code = ErrorCode.IMAGE_UNAVAILABLE;
+        return respond(code, code.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(ImageRateLimitException.class)
+    public ResponseEntity<ApiError> handleImageRate(ImageRateLimitException ex, HttpServletRequest request) {
+        return ResponseEntity.status(429).header("Retry-After", Integer.toString(ex.seconds))
+                .body(ApiError.of(ex.getErrorCode(), ex.getMessage(), request.getRequestURI(), null));
+    }
+
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ApiError> handleApplication(ApplicationException ex, HttpServletRequest request) {
         return respond(ex.getErrorCode(), ex.getMessage(), request, null);

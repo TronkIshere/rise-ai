@@ -1,9 +1,14 @@
-import { useRef, useState, type FormEvent } from 'react';
+import {changed} from '@/lib/campaign-media';
+import {RiseIcon} from '@/components/ui/RiseIcon';
+import {MediaSave} from '@/api/media-save';
+import {MediaEditor} from './MediaEditor';
+import {AlbumView} from './AlbumView';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ArrowRight, AlertTriangle, Eye, ListOrdered, MapPin, Save } from 'lucide-react';
+import { ArrowLeft, ArrowRight, AlertTriangle } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
-import { createCreatorCampaign, getCreatorCampaign, myOrganizations, updateCreatorCampaign } from '@/api/creator';
+import { getCreatorCampaign, myOrganizations } from '@/api/creator';
 import type { CampaignCategory, CampaignRequest, CampaignResponse } from '@/api/contracts';
 import { Container } from '@/components/layout/Container';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
@@ -11,7 +16,7 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { RecordPagination } from '@/components/ui/RecordPagination';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { amountLabel, categoryLabel, categoryOptions, safeImageUrl } from '@/lib/campaign-display';
+import { amountLabel, categoryLabel, categoryOptions } from '@/lib/campaign-display';
 import { editableCampaign, localInput, toInstant, verificationState } from '@/lib/creator-display';
 
 type Draft = Omit<CampaignRequest,'startAt'|'endAt'> & {startAt:string;endAt:string};
@@ -25,8 +30,8 @@ function initialDraft(initial?:CampaignResponse):Draft {
     startAt:localInput(initial?.startAt),endAt:localInput(initial?.endAt),
     location:initial?.location??'',problemStatement:initial?.problemStatement??'',
     solutionDescription:initial?.solutionDescription??'',impactGoals:initial?.impactGoals??'',
-    coverImageUrl:initial?.coverImageUrl??'',currency:initial?.currency??'VND',
-    galleryImageUrls:initial?.galleryImageUrls??[],budgetBreakdown:initial?.budgetBreakdown??[],
+    currency:initial?.currency??'VND',
+    budgetBreakdown:initial?.budgetBreakdown??[],
   };
 }
 const chapters = [
@@ -42,6 +47,13 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   const {user}=useAuth();
   const queryClient=useQueryClient();
   const [form,setForm]=useState<Draft>(()=>initialDraft(initial));
+  const [session]=useState(()=>new MediaSave(initial));
+  const [history,setHistory]=useState([session.original]);
+  const album=history[history.length-1]!;
+  const [checking,setChecking]=useState(false);
+  const [home,setHome]=useState(false);
+  const [progress,setProgress]=useState({message:'',cancelable:false});
+  useEffect(()=>()=>session.cancel(),[session]);
   const [orgPage,setOrgPage]=useState(0);
   const [error,setError]=useState('');
   const [chapter, setChapter] = useState(0);
@@ -49,7 +61,7 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
 
   function openChapter(index: number, focusTarget?: HTMLElement) {
     const target = chapters[index]?.[0];
-    if (save.isPending || !target) return;
+    if (save.isPending || checking || !target) return;
     setChapter(index);
     setError('');
     requestAnimationFrame(() => {
@@ -68,6 +80,7 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   function advance() {
     const invalid = invalidField(chapter);
     if (invalid) {
+      invalid.closest('details')?.setAttribute('open','');
       invalid.focus();
       invalid.reportValidity();
       setError('Vui lòng kiểm tra các trường bắt buộc trong chương này.');
@@ -77,8 +90,11 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   }
   const organizations=useQuery({queryKey:['creator',user?.id,'orgs',orgPage],queryFn:()=>myOrganizations(orgPage)});
   const save=useMutation({
-    mutationFn:(data:CampaignRequest)=>id?updateCreatorCampaign(id,data):createCreatorCampaign(data),
+    mutationFn:(data:CampaignRequest)=>session.save(data,album,(message,cancelable=false)=>setProgress({message,cancelable})),
     onSuccess(data) {
+      if (data.id) queryClient.setQueryData(['creator',user?.id,'campaign',data.id],data);
+      void queryClient.invalidateQueries({queryKey:['public-campaigns']});
+      void queryClient.invalidateQueries({queryKey:['campaign']});
       void queryClient.invalidateQueries({queryKey:['creator',user?.id]});
       if(data.id)navigate('/creator/campaigns/'+encodeURIComponent(data.id),{replace:true});
     },
@@ -90,11 +106,13 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   </div>;
   async function submit(e:FormEvent<HTMLFormElement>){
     e.preventDefault();
-    if (save.isPending) return;
-    if (chapter !== chapters.length - 1) { advance(); return; }
+    if (save.isPending || checking) return;
+    const quickSave = (e.nativeEvent as SubmitEvent).submitter?.getAttribute('name') === 'save-draft';
+    if (chapter !== chapters.length - 1 && !quickSave) { advance(); return; }
     for (const [index] of chapters.entries()) {
       const invalid = invalidField(index);
       if (invalid) {
+        invalid.closest('details')?.setAttribute('open','');
         openChapter(index, invalid);
         setError('Vui lòng kiểm tra các trường bắt buộc trước khi lưu.');
         return;
@@ -102,7 +120,7 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
     }
     if(!form.organizationId){setError('Chọn tổ chức thuộc tài khoản của bạn.');return;}
     if(!Number.isSafeInteger(form.targetAmount)||form.targetAmount<1000||!Number.isSafeInteger(form.minimumDonationAmount)||form.minimumDonationAmount<1||form.minimumDonationAmount>form.targetAmount){setError('Mục tiêu phải từ 1.000 VND; khoản tối thiểu từ 1 VND và không vượt mục tiêu.');return;}
-    if(!Number.isInteger(form.beneficiaryCount)||form.beneficiaryCount<0){setError('Số người thụ hưởng phải là số nguyên không âm.');return;}
+    if(!Number.isInteger(form.beneficiaryCount)||form.beneficiaryCount<1){setError('Số người thụ hưởng phải là số nguyên dương.');return;}
     try {
       const start=toInstant(form.startAt),end=toInstant(form.endAt);
       if(new Date(end)<=new Date(start)||new Date(end)<=new Date()){setError('Ngày kết thúc phải sau ngày bắt đầu và ở trong tương lai.');return;}
@@ -111,19 +129,18 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
         if(form.budgetBreakdown.some(item=>!item.item.trim()||!Number.isFinite(item.amount)||item.amount<=0)||Math.abs(total-form.targetAmount)>0.0001){setError('Dự toán phải có tên và số tiền dương; tổng dự toán phải đúng mục tiêu chiến dịch.');return;}
       }
       setError('');
-      await save.mutateAsync({...form,startAt:start,endAt:end,coverImageUrl:form.coverImageUrl?.trim()||'',currency:'VND'});
+      await save.mutateAsync({...form,startAt:start,endAt:end,currency:'VND'});
     }catch(reason){if(reason instanceof Error && reason.message==='Ngày giờ không hợp lệ.')setError(reason.message);}
   }
-  const cover = form.coverImageUrl?.trim();
-  const previewUrl = cover?.startsWith('https://') ? safeImageUrl(cover) : undefined;
-  return <div className="paper-studio">
+
+  return <div className="paper-studio" data-basics={chapter===0}>
     <nav className="paper-studio-chapters" aria-labelledby="creator-chapters-title">
       <div className="paper-studio-panel-heading">
-        <ListOrdered aria-hidden="true" />
+
         <h2 id="creator-chapters-title">Các chương</h2>
       </div>
       <ol>{chapters.map(([target, label, detail], index) => <li key={target}>
-        <button type="button" aria-current={chapter === index ? 'step' : undefined} aria-controls={target} disabled={save.isPending} onClick={() => openChapter(index)}><span aria-hidden="true">{index + 1}</span><span><strong>{label}</strong><small>{detail}</small></span></button>
+        <button type="button" aria-current={chapter === index ? 'step' : undefined} aria-controls={target} disabled={save.isPending||checking} onClick={() => openChapter(index)}><span aria-hidden="true">{index + 1}</span><span><strong>{label}</strong><small>{detail}</small></span></button>
       </li>)}</ol>
     </nav>
     <form ref={formElement} noValidate onSubmit={e=>void submit(e)} className="paper-editor-form grid gap-6">
@@ -137,15 +154,21 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
     <section hidden={chapter !== 0} id="creator-basics" className="grid gap-5 sm:grid-cols-2">
       <div className="paper-studio-form-heading sm:col-span-2">
         <h2 tabIndex={-1}>1. Thông tin cơ bản</h2>
-        <p>Đặt nền móng cho chiến dịch với thông tin cốt lõi.</p>
+
       </div>
+      <details className="cm-fields sm:col-span-2" open={!id}>
+        <summary>Tên, khu vực và tóm tắt <span>Chỉnh sửa</span></summary>
       <div className="sm:col-span-2"><Input id="creator-title" label="Tên chiến dịch" required maxLength={200} value={form.title} onChange={e=>change('title',e.target.value)}/></div>
-      <div><label className="mb-2 block text-sm font-semibold" htmlFor="creator-category">Lĩnh vực</label>
-        <select id="creator-category" className="min-h-11 w-full rounded-xl border border-border bg-surface px-3" value={form.category} onChange={e=>change('category',e.target.value as CampaignCategory)}>{categoryOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
-      </div>
       <Input id="creator-location" label="Khu vực triển khai" required maxLength={255} value={form.location} onChange={e=>change('location',e.target.value)}/>
       <div className="sm:col-span-2">{requiredText('Tóm tắt', 'shortDescription',500,2)}</div>
-      <div className="sm:col-span-2"><Input id="creator-cover" label="URL ảnh bìa HTTPS (tùy chọn)" type="url" pattern="https://.*" maxLength={500} value={form.coverImageUrl} onChange={e=>change('coverImageUrl',e.target.value)}/></div>
+      </details>
+      <div className="cm-category"><label className="text-sm font-semibold" htmlFor="creator-category">Lĩnh vực</label>
+        <select id="creator-category" className="min-h-11 w-full rounded-xl border border-border bg-surface px-3" value={form.category} onChange={e=>change('category',e.target.value as CampaignCategory)}>{categoryOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
+      </div>
+      <small className="self-center" role="status">{changed(session.original,album)?'Ảnh chưa lưu':'Bản nháp'}</small>
+      <MediaEditor id={id} saving={save.isPending} album={album} checking={checking} setChecking={setChecking}
+        change={next=>{if(!save.isPending && next!==album)setHistory(prev=>[...prev.slice(-19),next])}}
+        undo={history.length>1?()=>setHistory(prev=>prev.slice(0,-1)):undefined}/>
     </section>
     <section hidden={chapter !== 1} id="creator-narrative" className="grid gap-5 sm:grid-cols-2">
       <h2 tabIndex={-1} className="text-lg font-bold text-brand-ink sm:col-span-2">2. Câu chuyện và mục tiêu</h2>
@@ -154,7 +177,7 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
       {requiredText('Giải pháp','solutionDescription',5000)}
       <div className="sm:col-span-2">{requiredText('Mục tiêu tác động','impactGoals',5000)}</div>
       <div className="sm:col-span-2">{requiredText('Đối tượng thụ hưởng','beneficiaryDescription',2000)}</div>
-      <Input id="creator-beneficiaries" label="Số người thụ hưởng dự kiến" type="number" required min={0} step={1} value={String(form.beneficiaryCount)} onChange={e=>change('beneficiaryCount',Number(e.target.value))}/>
+      <Input id="creator-beneficiaries" label="Số người thụ hưởng dự kiến" type="number" required min={1} step={1} value={String(form.beneficiaryCount)} onChange={e=>change('beneficiaryCount',Number(e.target.value))}/>
     </section>
     <section hidden={chapter !== 2} id="creator-organization"><h2 tabIndex={-1} className="text-lg font-bold text-brand-ink">3. Thông tin tổ chức</h2>
       <label className="mt-4 mb-2 block text-sm font-semibold" htmlFor="creator-org">Tổ chức do bạn quản lý</label>
@@ -190,36 +213,40 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
     <p>Lưu chỉ tạo bản nháp, chưa công bố chiến dịch. Sau khi hoàn tất các cột mốc và thông tin tổ chức, bạn gửi xét duyệt từ trang Quản lý. Khi được Admin phê duyệt, hãy công bố chiến dịch để bắt đầu cột mốc.</p>
     </section>
     <div className="paper-studio-actions">
+      {progress.message&&<p role="status">{progress.message} {progress.cancelable&&<button type="button" onClick={()=>session.cancel()}>Hủy tải</button>}</p>}
       {error && <p role="alert" className="text-danger">{error}</p>}
       {save.isError && <p role="alert" className="text-danger">{save.error.message}</p>}
       <div>
-        {chapter > 0 && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => openChapter(chapter - 1)}><ArrowLeft size={17} aria-hidden="true" /> Chương trước</Button>}
-        <Button type="submit" loading={save.isPending}>
-          {chapter === chapters.length - 1 ? <><Save size={17} aria-hidden="true" /> Lưu bản nháp</> : <>Tiếp theo <ArrowRight size={17} aria-hidden="true" /></>}
+        {chapter > 0 && <Button type="button" variant="outline" disabled={save.isPending||checking} onClick={() => openChapter(chapter - 1)}><ArrowLeft size={17} aria-hidden="true" /> Chương trước</Button>}
+        <Button type="submit" disabled={checking} loading={save.isPending}>
+          {chapter === chapters.length - 1 ? <><RiseIcon name="signed" size={20}/> Lưu bản nháp</> : <>Tiếp theo <ArrowRight size={17} aria-hidden="true" /></>}
         </Button>
       </div>
     </div>
     </form>
     <aside className="paper-studio-preview" aria-labelledby="creator-preview-title">
       <div className="paper-studio-panel-heading paper-studio-preview-heading">
-        <Eye aria-hidden="true" />
+        <RiseIcon name="request" size={32}/>
         <div>
-          <h2 id="creator-preview-title">Xem trước chiến dịch</h2>
-          <p>Cập nhật theo nội dung bạn đang nhập.</p>
+          <p>Xem trước chiến dịch</p>
+          <h2 tabIndex={-1} id="creator-preview-title">Thẻ chiến dịch</h2>
         </div>
       </div>
-      <div className="paper-preview-entry">
+      <div className="cm-tabs"><button type="button" aria-pressed={!home} onClick={()=>setHome(false)}>Khám phá</button><button type="button" aria-pressed={home} onClick={()=>setHome(true)}>Trang chủ</button></div>
+      <div className="paper-preview-entry" data-home={home}>
         <div className="paper-preview-cover">
-          <CampaignMedia key={previewUrl} src={previewUrl} alt="Ảnh bìa chiến dịch" />
-          <span className="paper-preview-category">{categoryLabel(form.category)}</span>
+          <CampaignMedia fallback={<div className="cm-placeholder"><RiseIcon name="uploadImage" size={42}/>{album.cover?'Chưa hiển thị được ảnh':'Chưa có ảnh bìa'}</div>} campaignId={id} photo={album.cover} alt="Ảnh bìa chiến dịch" />
+          {album.cover && <small>Ảnh bìa · Xem trước</small>}
         </div>
         <div className="paper-preview-copy">
+          <div className="cm-meta"><b>{categoryLabel(form.category)}</b><small>{form.location}</small></div>
           <h3>{form.title.trim() || 'Tên chiến dịch'}</h3>
-          {form.location.trim() && <p className="paper-preview-location"><MapPin size={17} aria-hidden="true" /> {form.location}</p>}
           <p>{form.shortDescription.trim() || 'Tóm tắt sẽ xuất hiện khi bạn nhập nội dung.'}</p>
           <dl><div><dt>Mục tiêu mô phỏng</dt><dd>{form.targetAmount > 0 ? amountLabel(form.targetAmount, 'VND') : 'Chưa nhập'}</dd></div></dl>
         </div>
       </div>
+      <p>Thẻ xem trước chưa được công bố.</p>
+      <AlbumView id={id} album={album} preview={form}/>
     </aside>
   </div>;
 }
@@ -228,12 +255,12 @@ export function CreatorCampaignEditorPage() {
   const {user}=useAuth();
   const campaign=useQuery({queryKey:['creator',user?.id,'campaign',id],queryFn:()=>getCreatorCampaign(id!),enabled:Boolean(id)});
   const owned=!!id && campaign.data?.creatorId===user?.id;
-  return <div className="rise-deep-page deep-creator-editor">
+  return <div className="rise-deep-page deep-creator-editor cm-studio">
     <header className="paper-concept-banner paper-studio-banner">
       <div>
         <Link to={id ? '/creator/campaigns/' + encodeURIComponent(id) : '/creator'}><ArrowLeft size={17} aria-hidden="true" /> Quay lại</Link>
         <h1>{id ? 'Chỉnh sửa' : 'Khởi tạo'} <em>chiến dịch</em></h1>
-        <p>{id ? 'Chỉnh sửa bản nháp chiến dịch.' : 'Tạo chiến dịch mới và kết nối nguồn lực từ cộng đồng.'}</p>
+        <a className="cm-jump" href="#creator-preview-title">Xem trước thẻ ↓</a>
       </div>
       <svg className="paper-studio-paper-edge" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true" focusable="false">
         <path d="M0 21C155 5 206 38 331 25c110-11 198-24 310-9 119 16 179 19 298 6 119-13 173-15 271 0 87 13 154 7 230-6v28H0Z" />

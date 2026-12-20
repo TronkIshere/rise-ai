@@ -4,9 +4,10 @@ import type { FormEvent } from 'react';
 import { RotateCcw, Search } from 'lucide-react';
 import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
 import { listActiveCampaigns } from '@/api/campaigns';
+import {albumOf} from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { SectionLink } from '@/components/ui/SectionLink';
-import { amountLabel, categoryLabel, categoryOptions, usableCampaignImageUrl } from '@/lib/campaign-display';
+import { amountLabel, categoryLabel, categoryOptions } from '@/lib/campaign-display';
 import {
   campaignHeroArt, campaignLeadArt, campaignMeadowArt,
   campaignPaperTopArt, campaignPaperBottomArt, campaignPagerArt,
@@ -81,7 +82,8 @@ function CampaignFooter() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© 2026 Riser AI · CAMPAIGN DISCOVERY · DESKTOP 1440</span>
+        <span className="desktop-note">© 2026 Riser AI · CAMPAIGN DISCOVERY · DESKTOP 1440</span>
+        <span className="compact-note">© 2026 Riser AI · Khám phá chiến dịch</span>
         <span>Danh sách từ Backend · Giao dịch và tiến độ tài trợ mô phỏng</span>
         <a href="#top">Về đầu trang ↑</a>
       </div>
@@ -157,7 +159,7 @@ function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
       <div className="paper-fibers" aria-hidden="true" /><div className="holes" aria-hidden="true" />
       <div className="photo-frame">
         <CampaignMedia
-          src={usableCampaignImageUrl(campaign.coverImageUrl)}
+          campaignId={campaign.id} photo={albumOf(campaign).cover}
           alt={'Ảnh đại diện do chiến dịch cung cấp: ' + title}
           className="cd-media"
           fallback={<div className="cd-art-fallback" role="img" aria-label={'Minh họa lĩnh vực ' + categoryLabel(campaign.category)}>

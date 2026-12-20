@@ -23,10 +23,12 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ScheduledJobs {
     private final com.riseai.service.MilestoneImages milestoneImages;
+    private final com.riseai.service.CampaignService campaigns;
 
     @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT1M")
     public void purgeMilestoneImages() {
         milestoneImages.purge();
+        campaigns.purgeMedia();
     }
 
     private final ReconciliationService reconciliationService;

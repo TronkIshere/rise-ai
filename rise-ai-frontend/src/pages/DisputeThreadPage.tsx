@@ -8,7 +8,9 @@ import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
 import { RecordPagination } from '@/components/ui/RecordPagination';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { dateLabel, safeImageUrl } from '@/lib/campaign-display';
+import {albumOf} from '@/lib/campaign-media';
+import {useCampaignImage} from '@/lib/useCampaignImage';
+import { dateLabel } from '@/lib/campaign-display';
 import { disputeLabel, disputeTypeLabel } from '@/lib/donor-display';
 
 export function DisputeThreadPage() {
@@ -23,7 +25,7 @@ function DisputeDossier({ id }: { id: string }) {
   const [page,setPage]=useState(0);
   const [message,setMessage]=useState('');
   const [notice,setNotice]=useState('');
-  const [coverFailed, setCoverFailed] = useState(false);
+  const [coverFailed, setCoverFailed] = useState<string>();
   const owned=useQuery({queryKey:['donor',user?.id,'dispute-owned',id],queryFn:()=>getDispute(id)});
   const messages=useQuery({queryKey:['donor',user?.id,'messages',id,page],queryFn:()=>disputeMessages(id,page),enabled:Boolean(owned.data)});
   const invalidate=()=>{void client.invalidateQueries({queryKey:['donor',user?.id]});};
@@ -43,8 +45,8 @@ function DisputeDossier({ id }: { id: string }) {
     retry: false,
   });
   const dispute = owned.data;
-  const campaignCover = safeImageUrl(campaign.data?.coverImageUrl);
-  const hasCasePhoto = Boolean(campaignCover && new URL(campaignCover).hostname !== 'placehold.co' && !coverFailed);
+  const campaignCover = useCampaignImage(campaign.data?.id,albumOf(campaign.data).cover);
+  const hasCasePhoto = Boolean(campaignCover && new URL(campaignCover).hostname !== 'placehold.co' && campaignCover!==coverFailed);
   return <div className="rise-deep-page deep-donor-dispute">
     <header className="paper-concept-banner paper-dispute-banner">
       <div>
@@ -67,7 +69,7 @@ function DisputeDossier({ id }: { id: string }) {
           <div className="paper-case-code"><span><Scale size={19} aria-hidden="true" /> Hồ sơ tranh chấp</span>{dispute.disputeCode && <strong>{dispute.disputeCode}</strong>}</div>
           {campaign.data && <div className="paper-case-campaign">
             <figure>
-              {hasCasePhoto ? <img src={campaignCover} alt={campaign.data.title ?? 'Chiến dịch liên quan'} onError={() => setCoverFailed(true)} />
+              {hasCasePhoto ? <img src={campaignCover} alt={campaign.data.title ?? 'Chiến dịch liên quan'} onError={() => setCoverFailed(campaignCover)} />
                 : <><img src="/home-art/story-community-pair.jpg" alt="" /><figcaption>Ảnh minh họa · Hồ sơ cộng đồng</figcaption></>}
             </figure>
             <p>Chiến dịch liên quan</p>
