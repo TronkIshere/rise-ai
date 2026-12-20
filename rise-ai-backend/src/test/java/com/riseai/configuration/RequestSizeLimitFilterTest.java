@@ -86,4 +86,20 @@ class RequestSizeLimitFilterTest {
             return length;
         }
     }
+    @Test
+    void onlyImageMultipartMayExceedTheGlobalLimit() throws Exception {
+        var request = post(new byte[2048], true);
+        request.setContentType("multipart/form-data; boundary=example");
+        request.setRequestURI("/api/v1/campaigns/" + java.util.UUID.randomUUID() + "/milestone-images");
+        var reached = new AtomicInteger();
+        filter.doFilter(new DeclaredLength(request, 2048), new MockHttpServletResponse(), (req,res) -> reached.incrementAndGet());
+        assertThat(reached).hasValue(1);
+        var oversized = new MockHttpServletResponse();
+        filter.doFilter(new DeclaredLength(request, 6*1024*1024+1), oversized, (req,res) -> reached.incrementAndGet());
+        assertThat(oversized.getStatus()).isEqualTo(413);
+        request.setRequestURI("/api/v1/campaigns");
+        var unrelated = new MockHttpServletResponse();
+        filter.doFilter(new DeclaredLength(request, 2048), unrelated, (req,res) -> reached.incrementAndGet());
+        assertThat(unrelated.getStatus()).isEqualTo(413);
+    }
 }

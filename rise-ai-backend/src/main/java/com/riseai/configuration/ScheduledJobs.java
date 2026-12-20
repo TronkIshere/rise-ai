@@ -22,6 +22,13 @@ import java.util.UUID;
 @ConditionalOnProperty(prefix = "rise.jobs", name = "enabled", havingValue = "true")
 @RequiredArgsConstructor
 public class ScheduledJobs {
+    private final com.riseai.service.MilestoneImages milestoneImages;
+
+    @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT1M")
+    public void purgeMilestoneImages() {
+        milestoneImages.purge();
+    }
+
     private final ReconciliationService reconciliationService;
     private final FundraisingCloseService fundraisingCloseService;
 

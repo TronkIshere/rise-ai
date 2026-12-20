@@ -31,6 +31,22 @@ import java.util.List;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> tooLarge(HttpServletRequest request) {
+        return respond(ErrorCode.REQUEST_TOO_LARGE, ErrorCode.REQUEST_TOO_LARGE.getMessage(), request, null);
+    }
+
+    @ExceptionHandler({org.springframework.web.multipart.MultipartException.class,
+            org.springframework.web.multipart.support.MissingServletRequestPartException.class})
+    public ResponseEntity<ApiError> invalidUpload(HttpServletRequest request) {
+        return respond(ErrorCode.INVALID_REQUEST, ErrorCode.INVALID_REQUEST.getMessage(), request, null);
+    }
+
+    @ExceptionHandler(org.springframework.web.HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiError> unsupportedMedia(HttpServletRequest request) {
+        return respond(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type", request, null);
+    }
+
     @ExceptionHandler(ApplicationException.class)
     public ResponseEntity<ApiError> handleApplication(ApplicationException ex, HttpServletRequest request) {
         return respond(ex.getErrorCode(), ex.getMessage(), request, null);

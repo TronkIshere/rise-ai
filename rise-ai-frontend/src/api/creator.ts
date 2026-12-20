@@ -1,7 +1,7 @@
 import { apiRequest } from './client';
 import type {
   CampaignRequest, CampaignResponse, CreateDisbursementRequest, DisbursementResponse, EvidenceRequest, EvidenceResponse,
-  MilestoneRequest, MilestoneResponse, OrganizationRequest, OrganizationResponse, PageResponse,
+  MilestoneImageUpload, MilestoneRequest, MilestoneResponse, OrganizationRequest, OrganizationResponse, PageResponse,
 } from './contracts';
 const ident = (id: string) => encodeURIComponent(id);
 const page = (n: number) => new URLSearchParams({ page: String(n), size: '10' }).toString();
@@ -15,7 +15,14 @@ export const createCreatorCampaign = (data:CampaignRequest) => apiRequest<Campai
 export const updateCreatorCampaign = (id:string,data:CampaignRequest) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}`,{method:'PUT',body:JSON.stringify(data)});
 export const submitCreatorCampaign = (id:string) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}/submit`,{method:'POST'});
 export const publishCreatorCampaign = (id:string) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}/publish`,{method:'POST'});
-export const createCreatorMilestone = (id:string,data:MilestoneRequest) => apiRequest<MilestoneResponse>(`/api/v1/campaigns/${ident(id)}/milestones`,{method:'POST',body:JSON.stringify(data)});
+export function uploadMilestoneImage(id: string, file: File, key: string) {
+  const body = new FormData();
+  body.append('file', file);
+  return apiRequest<MilestoneImageUpload>(`/api/v1/campaigns/${ident(id)}/milestone-images`, {
+    method: 'POST', headers: { 'Idempotency-Key': key }, body,
+  });
+}
+export const createCreatorMilestone = (id:string,data:MilestoneRequest,key:string) => apiRequest<MilestoneResponse>(`/api/v1/campaigns/${ident(id)}/milestones`,{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(data)});
 export const updateCreatorMilestone = (id:string,data:MilestoneRequest) => apiRequest<MilestoneResponse>(`/api/v1/milestones/${ident(id)}`,{method:'PUT',body:JSON.stringify(data)});
 export const startCreatorMilestone = (id:string) => apiRequest<MilestoneResponse>(`/api/v1/milestones/${ident(id)}/start`,{method:'POST'});
 export const creatorEvidence = (milestoneId:string,n=0) => apiRequest<PageResponse<EvidenceResponse>>(`/api/v1/milestones/${ident(milestoneId)}/evidence?${page(n)}`);

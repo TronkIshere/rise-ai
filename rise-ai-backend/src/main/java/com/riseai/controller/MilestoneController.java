@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,8 +38,9 @@ public class MilestoneController {
     @PostMapping("/campaigns/{campaignId}/milestones")
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('CAMPAIGN_CREATOR')")
-    public ResponseAPI<MilestoneResponse> create(@AuthenticationPrincipal AuthUser actor, @PathVariable UUID campaignId, @Valid @RequestBody MilestoneRequest request) {
-        return ResponseAPI.created(milestoneService.create(actor, campaignId, request));
+    public ResponseAPI<MilestoneResponse> create(@AuthenticationPrincipal AuthUser actor, @PathVariable UUID campaignId, @Valid @RequestBody MilestoneRequest request,
+            @RequestHeader(name = "Idempotency-Key", required = false) String key) {
+        return ResponseAPI.created(milestoneService.create(actor, campaignId, request, key));
     }
 
     @GetMapping("/campaigns/{campaignId}/milestones")

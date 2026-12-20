@@ -1,4 +1,13 @@
 const artwork = {
+  uploadImage: (
+    <>
+      <rect x="2" y="5" width="18" height="16" rx="3" fill="var(--rise-icon-cream)" />
+      <circle cx="7" cy="10" r="2" fill="var(--rise-icon-gold)" />
+      <path fill="var(--rise-icon-mint)" d="M2 17l5-4 4 3 5-6 4 4v4q0 3-3 3H5q-3 0-3-3Z" />
+      <circle cx="18" cy="6" r="5" fill="var(--rise-icon-gold)" />
+      <path d="M18 9V3.5m-2 2 2-2 2 2" />
+    </>
+  ),
   waiting: (
     <>
       <path fill="var(--rise-icon-cream)" d="M6 3h12v3c0 3-4 4-4 6s4 3 4 6v3H6v-3c0-3 4-4 4-6S6 9 6 6Z" />
