@@ -2,6 +2,12 @@ import { readFileSync } from 'node:fs';
 const url = new URL('../../rise-ai-backend/docs/api/openapi-v1.json', import.meta.url);
 const spec = JSON.parse(readFileSync(url, 'utf8'));
 const errors = [];
+const upload = spec.paths['/api/v1/campaigns/{campaignId}/milestone-images']?.post;
+const binary = spec.paths['/api/v1/milestones/{id}/image/{imageId}']?.get;
+if (upload?.requestBody?.content?.['multipart/form-data']?.schema?.properties?.file?.format !== 'binary'
+    || !upload?.responses?.['201']) errors.push('Expected multipart milestone image upload and HTTP 201');
+if (binary?.responses?.['200']?.content?.['image/webp']?.schema?.format !== 'binary')
+  errors.push('Expected binary image/webp milestone response');
 const endpoints = [
   ['/api/v1/auth/login','post'],
   ['/api/v1/auth/logout','post'],
@@ -115,7 +121,10 @@ for (const [schema, fields] of Object.entries({
   UserResponse: ['roles','email'],
   CampaignResponse: ['slug','title','campaignStatus','targetAmount','coverImageUrl','funding','organization','problemStatement','solutionDescription','impactGoals'],
   FundingSummary: ['netRaised','totalDisbursed','progressPercent'],
-  MilestoneResponse: ['id','sequenceNumber','milestoneStatus','plannedAmount','releasedAmount'],
+  MilestoneImageChange: ['action','uploadId','expectedImageId'],
+  MilestoneImageUpload: ['uploadId','width','height','expiresAt'],
+  Image: ['id','width','height'],
+  MilestoneResponse: ['id','image','sequenceNumber','milestoneStatus','plannedAmount','releasedAmount'],
   PageResponseCampaignResponse: ['data','currentPage','totalPages'],
   CreateDonationRequest: ['amount','anonymous','currency','donorMessage','paymentMethod','disputeRoot'],
   DonationResponse: ['id','donationStatus','campaignId','amount','refundedAmount','disputeRoot'],
@@ -138,7 +147,7 @@ for (const [schema, fields] of Object.entries({
   OrganizationRequest: ['name','organizationType','contactEmail'],
   OrganizationResponse: ['id','createdBy','verificationStatus','verificationNotes'],
   CampaignRequest: ['organizationId','title','targetAmount','startAt','endAt','beneficiaryCount','budgetBreakdown'],
-  MilestoneRequest: ['plannedAmount','startAt','dueAt','releaseConditions','expectedDeliverables'],
+  MilestoneRequest: ['imageChange','plannedAmount','startAt','dueAt','releaseConditions','expectedDeliverables'],
   EvidenceRequest: ['evidenceType','fileUrl','fileHash','externalReference'],
   EvidenceResponse: ['evidenceStatus','reviewNote'],
   CreateDisbursementRequest: ['amount','reason'],

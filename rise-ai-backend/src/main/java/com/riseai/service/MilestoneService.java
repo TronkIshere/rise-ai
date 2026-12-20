@@ -19,6 +19,8 @@ public interface MilestoneService {
 
     MilestoneResponse create(AuthUser actor, UUID campaignId, MilestoneRequest request);
 
+    MilestoneResponse create(AuthUser actor, UUID campaignId, MilestoneRequest request, String key);
+
     MilestoneResponse update(AuthUser actor, UUID id, MilestoneRequest request);
 
     void delete(AuthUser actor, UUID id);

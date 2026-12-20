@@ -50,6 +50,9 @@ public class Milestone extends BaseEntity {
     private Instant submittedAt;
     private Instant reviewedAt;
     private Instant completedAt;
+    private UUID imageId;
+    private Integer imageWidth;
+    private Integer imageHeight;
     @Version
     private Long version;
 

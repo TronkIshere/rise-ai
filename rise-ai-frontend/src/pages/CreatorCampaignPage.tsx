@@ -1,3 +1,6 @@
+import { MilestoneImageField } from './MilestoneImageField';
+import { useMilestoneEditor } from './useMilestoneEditor';
+import { RiseIcon } from '@/components/ui/RiseIcon';
 import { useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, CircleAlert, ClipboardCheck, FileText, Flag, Landmark, ShieldCheck } from 'lucide-react';
@@ -5,9 +8,9 @@ import { Link, useParams } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { ApiError } from '@/api/client';
 import {
-  cancelCreatorDisbursement, createCreatorDisbursement, createCreatorEvidence, createCreatorMilestone,
+  cancelCreatorDisbursement, createCreatorDisbursement, createCreatorEvidence,
   creatorDisbursements, creatorEvidence, getCreatorCampaign, publishCreatorCampaign,
-  resubmitCreatorDisbursement, startCreatorMilestone, submitCreatorCampaign, updateCreatorMilestone,
+  resubmitCreatorDisbursement, startCreatorMilestone, submitCreatorCampaign,
 } from '@/api/creator';
 import { listCampaignMilestones } from '@/api/campaigns';
 import type { EvidenceRequest, EvidenceType, MilestoneRequest, MilestoneResponse } from '@/api/contracts';
@@ -27,6 +30,11 @@ function milestoneDraft(item?:MilestoneResponse):MilestoneDraft {return {
 };}
 const evidenceBlank:EvidenceRequest={title:'',evidenceType:'PROGRESS_REPORT',description:'',externalReference:'',fileUrl:'',fileHash:''};
 export function CreatorCampaignPage() {
+  const {id}=useParams();
+  const {user}=useAuth();
+  return <CampaignOperations key={JSON.stringify([id,user?.id])}/>;
+}
+function CampaignOperations() {
   const {id}=useParams();
   const {user}=useAuth();
   const client=useQueryClient();
@@ -60,10 +68,12 @@ export function CreatorCampaignPage() {
     mutationFn:(operation:'submit'|'publish')=>operation==='submit'?submitCreatorCampaign(id!):publishCreatorCampaign(id!),
     onSuccess(_,operation){setNotice(operation==='submit'?'Chiến dịch đang chờ Admin duyệt.':'Chiến dịch đã được công bố.');setError('');invalidate();},
   });
-  const saveMilestone=useMutation({
-    mutationFn:(data:MilestoneRequest)=>editingMilestone?updateCreatorMilestone(editingMilestone,data):createCreatorMilestone(id!,data),
-    onSuccess(){setMilestoneForm(null);setEditingMilestone(null);setNotice('Đã lưu cột mốc.');invalidate();},
+  const editor=useMilestoneEditor(id!,()=>{
+    setMilestoneForm(null);setEditingMilestone(null);setNotice('Đã lưu cột mốc.');
+    void invalidate();
+    void client.invalidateQueries({queryKey:['campaign-milestones',id]});
   });
+  const saveMilestone=editor.save;
   const start=useMutation({mutationFn:startCreatorMilestone,onSuccess(){setNotice('Đã bắt đầu cột mốc.');invalidate();}});
   const saveEvidence=useMutation({
     mutationFn:({milestoneId,data}:{milestoneId:string;data:EvidenceRequest})=>createCreatorEvidence(milestoneId,data),
@@ -78,7 +88,7 @@ export function CreatorCampaignPage() {
     mutationFn:({id:requestId,reason:why}:{id:string;reason:string})=>cancelCreatorDisbursement(requestId,why),
     onSuccess(){setNotice('Đã hủy đề nghị giải ngân.');invalidate();},
   });
-  const globalError=action.error??saveMilestone.error??start.error??saveEvidence.error??requestFunds.error??fixFunds.error??cancelFunds.error;
+  const globalError=action.error??start.error??saveEvidence.error??requestFunds.error??fixFunds.error??cancelFunds.error;
   const globalErrorMessage = globalError instanceof ApiError && globalError.code === 'INSUFFICIENT_AVAILABLE_BALANCE'
     ? 'Số dư ký quỹ khả dụng không đủ cho đề nghị này. Kiểm tra khoản đóng góp đã được Admin xác nhận và các khoản đang được giữ chỗ; ngân sách còn lại của cột mốc không phải số dư ký quỹ khả dụng.'
     : globalError?.message;
@@ -98,15 +108,22 @@ export function CreatorCampaignPage() {
     setNotice('');
     setError('');
   }
-  function openMilestone(item?:MilestoneResponse){setEditingMilestone(item?.id??null);setMilestoneForm(milestoneDraft(item));setError('');}
+  function openMilestone(item?:MilestoneResponse){
+    if(saveMilestone.isPending||editor.uncertain)return;
+    editor.reset(item);setNotice('');
+    requestAnimationFrame(()=>document.getElementById('ms-title')?.focus());
+    setEditingMilestone(item?.id??null);setMilestoneForm(milestoneDraft(item));setError('');}
   async function submitMilestone(event:FormEvent<HTMLFormElement>){
-    event.preventDefault();if(!milestoneForm||saveMilestone.isPending)return;
+    event.preventDefault();if(!milestoneForm||saveMilestone.isPending||editor.blocked)return;
+    if(![milestoneForm.title,milestoneForm.expectedDeliverables,milestoneForm.releaseConditions].every(value=>value.trim())){
+      setError('Nhập tên, kết quả cần bàn giao và điều kiện giải ngân.');return;
+    }
     try {
       const startAt=toInstant(milestoneForm.startAt),dueAt=toInstant(milestoneForm.dueAt);
       if(new Date(dueAt)<=new Date(startAt)){setError('Ngày kết thúc cột mốc phải sau ngày bắt đầu.');return;}
       if(!Number.isSafeInteger(milestoneForm.plannedAmount)||milestoneForm.plannedAmount<=0){setError('Kinh phí cột mốc phải là số nguyên dương.');return;}
       const others=plannedTotal-(milestones.data?.find(item=>item.id===editingMilestone)?.plannedAmount??0);
-      if(others+milestoneForm.plannedAmount>(campaign.data?.targetAmount??0)){setError('Tổng kinh phí cột mốc vượt quá mục tiêu chiến dịch.');return;}
+      if(!editor.uncertain&&others+milestoneForm.plannedAmount>(campaign.data?.targetAmount??0)){setError('Tổng kinh phí cột mốc vượt quá mục tiêu chiến dịch.');return;}
       setError('');await saveMilestone.mutateAsync({...milestoneForm,startAt,dueAt});
     }catch(reason){if(reason instanceof Error&&reason.message==='Ngày giờ không hợp lệ.')setError(reason.message);}
   }
@@ -184,7 +201,7 @@ export function CreatorCampaignPage() {
       {globalError?<p className="mt-5 text-sm text-danger" role="alert">{globalErrorMessage}</p>:null}
       <div className="ops-workbench">
       <section className="ops-panel ops-milestones" aria-labelledby="ops-milestones-title">
-        <div className="ops-panel-heading"><span className="ops-icon" aria-hidden="true"><Flag size={22}/></span><h2 id="ops-milestones-title">Cột mốc triển khai</h2>{editable?<Button variant="outline" onClick={()=>openMilestone()}>+ Tạo cột mốc</Button>:null}</div>
+        <div className="ops-panel-heading"><span className="ops-icon" aria-hidden="true"><Flag size={22}/></span><h2 id="ops-milestones-title">Cột mốc triển khai</h2>{editable?<Button variant="outline" disabled={saveMilestone.isPending||editor.uncertain} onClick={()=>openMilestone()}>+ Tạo cột mốc</Button>:null}</div>
         {milestones.isPending?<div className="mt-5"><StatusMessage title="Đang tải cột mốc…"/></div>:null}
         {milestones.isError?<div className="mt-5"><StatusMessage error title="Không tải được cột mốc" detail={milestones.error.message}/><Button variant="outline" onClick={()=>void milestones.refetch()}>Thử lại</Button></div>:null}
         {milestones.isSuccess&&!milestones.data.length?<div className="mt-5"><StatusMessage title="Chưa có cột mốc" detail="Tạo cột mốc trước khi gửi chiến dịch để Admin duyệt."/></div>:null}
@@ -206,7 +223,7 @@ export function CreatorCampaignPage() {
               {m.milestoneStatus==='READY' && campaign.data.campaignStatus!=='ACTIVE' ? <p className="mt-3 text-sm leading-6 text-muted">Chưa thể bắt đầu: chiến dịch cần được công bố và ở trạng thái đang hoạt động.</p> : null}
               <div className="ops-milestone-actions">
                 {m.id?<Button variant="outline" aria-pressed={selected===m.id} aria-controls="ops-milestone-detail" onClick={()=>selectMilestone(m.id!)}>Minh chứng & giải ngân <ArrowRight size={16} aria-hidden="true"/></Button>:null}
-                {editable?<Button variant="outline" onClick={()=>openMilestone(m)}>Sửa</Button>:null}
+                {editable?<Button variant="outline" disabled={saveMilestone.isPending||editor.uncertain} onClick={()=>openMilestone(m)}>Sửa</Button>:null}
                 {campaign.data.campaignStatus==='ACTIVE'&&m.milestoneStatus==='READY'&&m.id?<Button variant="outline" loading={start.isPending} onClick={()=>{if(window.confirm('Bắt đầu cột mốc này?'))start.mutate(m.id!);}}>Bắt đầu</Button>:null}
               </div>
             </div>
@@ -295,16 +312,29 @@ export function CreatorCampaignPage() {
         <div><h2 id="ops-detail-title">Chi tiết cột mốc</h2><p>Chọn một cột mốc để xem minh chứng và các thao tác hiện có.</p></div>
       </div>}
       </section>
-        {milestoneForm&&editable?<form onSubmit={e=>void submitMilestone(e)} className="ops-panel ops-milestone-form grid gap-5 sm:grid-cols-2">
+        {milestoneForm&&editable?<form onSubmit={e=>void submitMilestone(e)} className="ops-panel ops-milestone-form">
+          <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2" disabled={saveMilestone.isPending||editor.uncertain}>
           <h3 className="text-lg font-bold sm:col-span-2">{editingMilestone?'Sửa cột mốc':'Tạo cột mốc'}</h3>
           <div className="sm:col-span-2"><Input id="ms-title" label="Tên cột mốc" required maxLength={200} value={milestoneForm.title} onChange={e=>setMilestoneForm({...milestoneForm,title:e.target.value})}/></div>
+          <MilestoneImageField choice={editor.choice} saved={editor.saved} change={editor.change} photo={editor.photo}
+            title={milestoneForm.title} number={editor.original?.sequenceNumber??(milestones.data?.length??0)+1}
+            status={milestoneLabel(editor.original?.milestoneStatus??'PLANNED')}/>
           <Input id="ms-budget" label="Ngân sách dự kiến (VND)" type="number" min={1} step={1} required value={String(milestoneForm.plannedAmount)} onChange={e=>setMilestoneForm({...milestoneForm,plannedAmount:Number(e.target.value)})}/>
           <div><label htmlFor="ms-description" className="mb-2 block text-sm font-semibold">Mô tả</label><textarea id="ms-description" maxLength={5000} rows={2} className="w-full rounded-xl border border-border bg-surface p-3 text-sm" value={milestoneForm.description} onChange={e=>setMilestoneForm({...milestoneForm,description:e.target.value})}/></div>
           <Input id="ms-start" label="Ngày bắt đầu" type="datetime-local" required value={milestoneForm.startAt} onChange={e=>setMilestoneForm({...milestoneForm,startAt:e.target.value})}/>
           <Input id="ms-due" label="Hạn hoàn thành" type="datetime-local" required value={milestoneForm.dueAt} onChange={e=>setMilestoneForm({...milestoneForm,dueAt:e.target.value})}/>
           <div><label htmlFor="ms-deliverables" className="mb-2 block text-sm font-semibold">Kết quả cần bàn giao</label><textarea id="ms-deliverables" required maxLength={5000} rows={3} className="w-full rounded-xl border border-border bg-surface p-3 text-sm" value={milestoneForm.expectedDeliverables} onChange={e=>setMilestoneForm({...milestoneForm,expectedDeliverables:e.target.value})}/></div>
           <div><label htmlFor="ms-conditions" className="mb-2 block text-sm font-semibold">Điều kiện giải ngân mô phỏng</label><textarea id="ms-conditions" required maxLength={5000} rows={3} className="w-full rounded-xl border border-border bg-surface p-3 text-sm" value={milestoneForm.releaseConditions} onChange={e=>setMilestoneForm({...milestoneForm,releaseConditions:e.target.value})}/></div>
-          <div className="flex flex-wrap gap-2 sm:col-span-2"><Button type="submit" loading={saveMilestone.isPending}>Lưu cột mốc</Button><Button type="button" variant="outline" onClick={()=>{setMilestoneForm(null);setError('');}}>Đóng</Button></div>
+          </fieldset>
+          {editor.message||error?<p role="alert" className="mt-4 font-semibold text-danger">{editor.message||error}</p>:null}
+          <div className="mt-5 flex flex-wrap gap-3">
+            <Button type="button" disabled={saveMilestone.isPending} variant="outline" onClick={()=>{
+              if(editor.uncertain&&!window.confirm('Kết quả lưu chưa rõ. Đóng và kiểm tra danh sách trước khi tạo lại?'))return;
+              if(editor.uncertain||saveMilestone.error)void milestones.refetch();
+              editor.reset();setMilestoneForm(null);setEditingMilestone(null);setError('');
+            }}>Đóng</Button>
+            <Button type="submit" disabled={editor.blocked} loading={saveMilestone.isPending}><RiseIcon name="signed"/>{editor.uncertain?'Thử lại':'Lưu cột mốc'}</Button>
+          </div>
         </form>:null}
       </div>
       <section className="ops-panel ops-history" aria-labelledby="creator-disbursements">

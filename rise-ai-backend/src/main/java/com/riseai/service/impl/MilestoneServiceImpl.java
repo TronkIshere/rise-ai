@@ -1,6 +1,10 @@
 package com.riseai.service.impl;
 
 import com.riseai.dto.request.MilestoneRequest;
+import com.riseai.dto.request.MilestoneImageChange;
+import com.riseai.repository.MilestoneImageStore;
+import org.springframework.transaction.annotation.Isolation;
+import java.util.Objects;
 import com.riseai.dto.response.MilestoneResponse;
 import com.riseai.dto.response.StatusHistoryResponse;
 import com.riseai.entity.Campaign;
@@ -42,7 +46,8 @@ public class MilestoneServiceImpl implements MilestoneService {
             MilestoneStatus.UNDER_REVIEW, MilestoneStatus.PARTIALLY_DISBURSED, MilestoneStatus.DISBURSED);
     private static final Set<MilestoneStatus> DISPUTABLE = EnumSet.of(MilestoneStatus.READY, MilestoneStatus.IN_PROGRESS,
             MilestoneStatus.EVIDENCE_SUBMITTED, MilestoneStatus.UNDER_REVIEW, MilestoneStatus.PARTIALLY_DISBURSED, MilestoneStatus.DISBURSED);
-    private static final Set<CampaignStatus> EDITABLE_CAMPAIGN = EnumSet.of(CampaignStatus.DRAFT, CampaignStatus.REJECTED);
+    private final MilestoneImageStore images;
+    private final com.fasterxml.jackson.databind.ObjectMapper mapper;
     private static final String ENTITY = "MILESTONE";
 
     private final MilestoneRepository milestoneRepository;
@@ -52,11 +57,21 @@ public class MilestoneServiceImpl implements MilestoneService {
     private final AuditService auditService;
     private final DomainEventPublisher domainEvents;
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @Override
     public MilestoneResponse create(AuthUser actor, UUID campaignId, MilestoneRequest request) {
-        Campaign campaign = campaignService.loadOwned(actor, campaignId);
-        requireEditable(campaign);
+        return create(actor, campaignId, request, null);
+    }
+
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    @Override
+    public MilestoneResponse create(AuthUser actor, UUID campaignId, MilestoneRequest request, String key) {
+        Campaign campaign = editable(actor, campaignId);
+        byte[] hash = key == null ? null : fingerprint(request);
+        UUID existing = images.replay(campaignId, actor.id(), "CREATE", key, hash);
+        if (existing != null) return get(actor, existing);
+        if (request.imageChange() != null && request.imageChange().action() != MilestoneImageChange.Action.SET)
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST);
         BigDecimal amount = validate(request);
         BigDecimal planned = Money.orZero(milestoneRepository.sumPlannedAmount(campaignId));
         if (planned.add(amount).compareTo(campaign.getTargetAmount()) > 0) {
@@ -69,33 +84,38 @@ public class MilestoneServiceImpl implements MilestoneService {
         apply(milestone, request, amount);
         milestone.setMilestoneStatus(MilestoneStatus.PLANNED);
         milestoneRepository.saveAndFlush(milestone);
+        changeImage(actor, milestone, request.imageChange());
+        images.remember(campaignId, actor.id(), "CREATE", key, hash, milestone.getId());
         auditService.transition(actor.id(), "MILESTONE_CREATED", ENTITY, milestone.getId(), null, MilestoneStatus.PLANNED, null);
         domainEvents.publish(RiseEvents.milestoneCreated(milestone, campaign.getCurrency(), actor));
         return MilestoneResponse.from(milestone, 0L);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @Override
     public MilestoneResponse update(AuthUser actor, UUID id, MilestoneRequest request) {
-        Milestone milestone = load(id);
-        Campaign campaign = campaignService.loadOwned(actor, milestone.getCampaignId());
-        requireEditable(campaign);
+        Campaign campaign = editable(actor, milestoneRepository.campaignIdOf(id)
+                .orElseThrow(() -> ApplicationException.notFound("Milestone")));
+        Milestone milestone = lock(id);
         BigDecimal amount = validate(request);
         BigDecimal others = Money.orZero(milestoneRepository.sumPlannedAmountExcluding(campaign.getId(), id));
         if (others.add(amount).compareTo(campaign.getTargetAmount()) > 0) {
             throw new ApplicationException(ErrorCode.BUDGET_MISMATCH, "Total milestone budgets would exceed the campaign targetAmount");
         }
         apply(milestone, request, amount);
+        changeImage(actor, milestone, request.imageChange());
         auditService.record(actor.id(), "MILESTONE_UPDATED", ENTITY, id, null, null, null);
         return MilestoneResponse.from(milestone, evidenceRepository.countByMilestoneId(id));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     @Override
     public void delete(AuthUser actor, UUID id) {
-        Milestone milestone = load(id);
-        Campaign campaign = campaignService.loadOwned(actor, milestone.getCampaignId());
-        requireEditable(campaign);
+        Campaign campaign = editable(actor, milestoneRepository.campaignIdOf(id)
+                .orElseThrow(() -> ApplicationException.notFound("Milestone")));
+        Milestone milestone = lock(id);
+        if (milestone.getImageId() != null)
+            changeImage(actor, milestone, new MilestoneImageChange(MilestoneImageChange.Action.REMOVE, null, milestone.getImageId()));
         milestoneRepository.delete(milestone);
         milestoneRepository.flush();
         int sequence = 1;
@@ -238,10 +258,44 @@ public class MilestoneServiceImpl implements MilestoneService {
         }
     }
 
-    private void requireEditable(Campaign campaign) {
-        if (!EDITABLE_CAMPAIGN.contains(campaign.getCampaignStatus())) {
-            throw new ApplicationException(ErrorCode.INVALID_STATE_TRANSITION, "Milestones can only be changed while the campaign is DRAFT or REJECTED");
+    private Campaign editable(AuthUser actor, UUID campaignId) {
+        campaignService.lock(campaignId);
+        Campaign campaign = campaignService.loadOwned(actor, campaignId);
+        MilestoneImagesImpl.editable(campaign);
+        return campaign;
+    }
+
+    private byte[] fingerprint(MilestoneRequest request) {
+        try {
+            return MilestoneImagesImpl.digest(mapper.writeValueAsBytes(request));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST);
         }
+    }
+
+    private void changeImage(AuthUser actor, Milestone milestone, MilestoneImageChange change) {
+        if (change == null) return;
+        UUID old = milestone.getImageId();
+        if (!Objects.equals(old, change.expectedImageId()))
+            throw new ApplicationException(ErrorCode.CONCURRENT_MODIFICATION);
+        if (change.action() == MilestoneImageChange.Action.SET && change.uploadId() != null) {
+            var next = images.find(milestone.getCampaignId(), actor.id(), change.uploadId());
+            if (!"TEMP".equals(next.state())) throw new ApplicationException(ErrorCode.DUPLICATE_OPERATION);
+            if (!next.expiresAt().isAfter(java.time.Instant.now())) throw new ApplicationException(ErrorCode.IMAGE_EXPIRED);
+            images.attach(next.id());
+            milestone.setImageId(next.id());
+            milestone.setImageWidth(next.width());
+            milestone.setImageHeight(next.height());
+        } else if (change.action() == MilestoneImageChange.Action.REMOVE && change.uploadId() == null && old != null) {
+            milestone.setImageId(null);
+            milestone.setImageWidth(null);
+            milestone.setImageHeight(null);
+        } else {
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST);
+        }
+        if (old != null) images.retire(old);
+        auditService.record(actor.id(), "MILESTONE_IMAGE_" + change.action(), ENTITY, milestone.getId(),
+                null, null, AuditService.meta("oldImageId", old, "newImageId", milestone.getImageId()));
     }
 
     private BigDecimal validate(MilestoneRequest request) {

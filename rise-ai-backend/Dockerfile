@@ -6,6 +6,7 @@ COPY src src
 RUN mvn -B -q -DskipTests package
 
 FROM eclipse-temurin:21-jre
+RUN apt-get update && apt-get install -y --no-install-recommends libwebp7 && rm -rf /var/lib/apt/lists/*
 RUN useradd --system --uid 10001 rise
 WORKDIR /app
 COPY --from=build /workspace/target/rise-ai-backend-*.jar app.jar

@@ -14,6 +14,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface MilestoneRepository extends JpaRepository<Milestone, UUID> {
+    @Query("select m.campaignId from Milestone m where m.id = :id")
+    Optional<UUID> campaignIdOf(UUID id);
+
     List<Milestone> findByCampaignIdOrderBySequenceNumberAsc(UUID campaignId);
 
     Optional<Milestone> findFirstByCampaignIdAndMilestoneStatusOrderBySequenceNumberAsc(UUID campaignId, MilestoneStatus status);

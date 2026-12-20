@@ -7,6 +7,10 @@ server:
   max-http-request-header-size: 16KB
 
 spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
   application:
     name: rise-ai-backend
   lifecycle:

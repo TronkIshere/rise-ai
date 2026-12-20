@@ -47,7 +47,7 @@ export function SiteShell() {
         </header>
       </div>
       {warning ? <Container className="py-3"><p role="alert" className="text-sm text-warning">{warning}</p></Container> : null}
-      <main id="main-content" className="desktop-shell-main" tabIndex={-1}><Outlet /></main>
+      <main key="route-content" id="main-content" className="desktop-shell-main" tabIndex={-1}><Outlet /></main>
       {showFooter && layout?.paperFooter !== false && <div className="paper-homepage paper-shared-chrome"><SiteFooter site /></div>}
     </div>;
   }
@@ -80,7 +80,7 @@ export function SiteShell() {
         </Container>
       </header>
       {warning ? <Container className="py-3"><p role="alert" className="text-sm text-warning">{warning}</p></Container> : null}
-      <main id="main-content" className="grow"><Outlet /></main>
+      <main key="route-content" id="main-content" className="grow"><Outlet /></main>
       {showFooter && <footer className="border-t border-border bg-brand-ink text-white">
         <Container className="grid gap-8 py-12 sm:grid-cols-[1fr_auto]">
           <div className="max-w-md">

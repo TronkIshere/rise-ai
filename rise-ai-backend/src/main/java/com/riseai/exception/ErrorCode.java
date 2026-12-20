@@ -38,6 +38,11 @@ public enum ErrorCode {
     EVIDENCE_REQUIRED(HttpStatus.UNPROCESSABLE_ENTITY, "Required evidence has not been provided"),
     REFUND_EXCEEDS_REFUNDABLE(HttpStatus.UNPROCESSABLE_ENTITY, "Refund amount exceeds the refundable amount"),
     ORGANIZATION_NOT_VERIFIED(HttpStatus.UNPROCESSABLE_ENTITY, "Organization has not passed platform review"),
+    UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type"),
+    UNSUPPORTED_IMAGE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Expected a static JPEG, PNG or WebP"),
+    INVALID_IMAGE(HttpStatus.UNPROCESSABLE_ENTITY, "Invalid image or pixel limit exceeded"),
+    IMAGE_EXPIRED(HttpStatus.GONE, "Temporary image expired"),
+    IMAGE_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE, "Image storage or processing unavailable"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
 
     private final HttpStatus httpStatus;

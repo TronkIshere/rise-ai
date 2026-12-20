@@ -1,5 +1,6 @@
 import { milestoneArtwork } from '@/lib/milestone-artwork';
-import { useRef, useState } from 'react';
+import { useMilestonePhoto } from './useMilestonePhoto';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { listCampaignMilestones } from '@/api/campaigns';
 import type { CampaignResponse, MilestoneResponse as Stage } from '@/api/contracts';
@@ -219,12 +220,18 @@ function Description({ row, index, count }: { row: Stage; index: number; count: 
   );
 }
 
-// Only explicitly assigned public artwork. Never infer an image from position or evidence.
-const artwork = import.meta.glob<string>('../assets/milestones/*/*.{webp,jpg,jpeg,png}', {
-  query: '?url',
-  import: 'default',
-  eager: true,
-});
+function StagePhoto({ id, imageId, report }: {
+  id: string;
+  imageId: string;
+  report: (key: string, ready: boolean) => void;
+}) {
+  const photo = useMilestonePhoto(id, imageId);
+  const key = milestoneArtwork(id, imageId)!;
+  useEffect(() => () => report(key, false), [key, report]);
+  return photo?.url ? (
+    <img alt="" src={photo.url} onLoad={() => report(key, true)} onError={() => report(key, false)} />
+  ) : null;
+}
 
 function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse }) {
   const [selected, select] = useState<string>();
@@ -245,11 +252,18 @@ function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse
         );
   const row = rows[active]!;
   const { currency } = campaign;
-  const [failed, setFailed] = useState<Set<string>>(() => new Set());
-  const photos = rows.map(({ id }) => {
-    const src = milestoneArtwork(artwork, campaign.id, id);
-    return src && !failed.has(src) ? src : undefined;
-  });
+  const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  const keys = rows.map(({ id, image }) => milestoneArtwork(id, image?.id));
+  const photos = keys.map((key) => key && loaded.has(key));
+  const report = useCallback((key: string, ready: boolean) => {
+    setLoaded((prev) => {
+      if (prev.has(key) === ready) return prev;
+      const next = new Set(prev);
+      if (ready) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+  }, []);
   const plan = total(rows, 'plannedAmount'),
     paid = total(rows, 'releasedAmount');
   function choose(i: number) {
@@ -289,13 +303,9 @@ function Journey({ rows, campaign }: { rows: Stage[]; campaign: CampaignResponse
               aria-controls="stage-detail"
             >
               <span className="photo">
-                {src && (
-                  <img
-                    loading="lazy"
-                    alt=""
-                    src={src}
-                    onError={() => setFailed((previous) => new Set(previous).add(src))}
-                  />
+                {keys[i] && (
+                  <StagePhoto key={keys[i]} id={item.id!} imageId={item.image!.id}
+                    report={report} />
                 )}
                 <span className="num">{num(item.sequenceNumber ?? i + 1)}</span>
                 {src && <span className="caption">Ảnh minh họa</span>}

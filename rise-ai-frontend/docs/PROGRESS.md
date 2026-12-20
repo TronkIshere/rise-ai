@@ -89,3 +89,9 @@ Local evidence before commit: `npm run verify` and production build passed (23 t
 - Backend dependency. The current MilestoneRequest and MilestoneResponse schemas have no image field. Creator upload and persistence require a separate backend contract. No production image assignments or API changes included.
 - Local npm run verify passed with 184 tests and 118 contract paths. Chromium with intercepted API responses passed eight backgrounds at three story lengths, plus full, partial and failed image fixtures. Checked image states and keyboard disclosure at 320, 375, 768, 1024, 1200 and 1440 px. The image fixture build was isolated. Vite still warns about the main bundle size.
 - Owner approved UI-13B and compact variant 03. Its darker status panel and cream number badge remain distinct from the content on selection. Both selections passed at all six viewport widths in Chromium.
+
+### UI-14C · Milestone image integration (local review, 2026-12-20)
+
+- Creator can choose or drop one optional image, preview, replace, remove or undo it. Upload runs after validation. Upload and creation retries use independent idempotency keys. Unsaved files stay in memory. Keeping the same route key across viewport changes preserves the editor.
+- Campaign detail reads only the linked image through the shared client. A missing or failed image falls back to the sequence number. No usable images selects the compact UI-13B layout.
+- Local npm run verify passed with 185 tests and 120 OpenAPI paths. Chromium covered the live creator flow through Nginx, Spring Boot and isolated MySQL, including simulated 503 and lost creation response. Public fixtures covered full, mixed, failed and absent images, six widths and eight fixed V2 backgrounds. No remote CI, deployment, commit or push.

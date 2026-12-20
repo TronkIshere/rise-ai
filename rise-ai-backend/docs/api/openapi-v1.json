@@ -1367,6 +1367,24 @@
         },
         "type" : "object"
       },
+      "Image" : {
+        "nullable" : true,
+        "properties" : {
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "Item" : {
         "properties" : {
           "blockNumber" : {
@@ -1486,6 +1504,45 @@
         "required" : [ "email", "password" ],
         "type" : "object"
       },
+      "MilestoneImageChange" : {
+        "properties" : {
+          "action" : {
+            "enum" : [ "SET", "REMOVE" ],
+            "type" : "string"
+          },
+          "expectedImageId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "uploadId" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "action" ],
+        "type" : "object"
+      },
+      "MilestoneImageUpload" : {
+        "properties" : {
+          "expiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "height" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "uploadId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "width" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "MilestoneRequest" : {
         "properties" : {
           "description" : {
@@ -1501,6 +1558,9 @@
             "maxLength" : 5000,
             "minLength" : 0,
             "type" : "string"
+          },
+          "imageChange" : {
+            "$ref" : "#/components/schemas/MilestoneImageChange"
           },
           "plannedAmount" : {
             "exclusiveMinimum" : false,
@@ -1556,6 +1616,9 @@
           "id" : {
             "format" : "uuid",
             "type" : "string"
+          },
+          "image" : {
+            "$ref" : "#/components/schemas/Image"
           },
           "milestoneStatus" : {
             "enum" : [ "PLANNED", "READY", "IN_PROGRESS", "EVIDENCE_SUBMITTED", "UNDER_REVIEW", "PARTIALLY_DISBURSED", "DISBURSED", "DISPUTED", "COMPLETED", "CANCELLED" ],
@@ -2946,6 +3009,21 @@
               "$ref" : "#/components/schemas/StatusHistoryResponse"
             },
             "type" : "array"
+          },
+          "message" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "ResponseAPIMilestoneImageUpload" : {
+        "properties" : {
+          "code" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "data" : {
+            "$ref" : "#/components/schemas/MilestoneImageUpload"
           },
           "message" : {
             "type" : "string"
@@ -6025,6 +6103,56 @@
         "tags" : [ "Escrow (simulated)" ]
       }
     },
+    "/api/v1/campaigns/{campaignId}/milestone-images" : {
+      "post" : {
+        "operationId" : "uploadMilestoneImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "campaignId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ResponseAPIMilestoneImageUpload"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "milestone-image-controller" ]
+      }
+    },
     "/api/v1/campaigns/{campaignId}/milestones" : {
       "get" : {
         "operationId" : "list",
@@ -6059,6 +6187,13 @@
           "required" : true,
           "schema" : {
             "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : false,
+          "schema" : {
             "type" : "string"
           }
         } ],
@@ -7502,6 +7637,42 @@
           }
         },
         "tags" : [ "Milestones" ]
+      }
+    },
+    "/api/v1/milestones/{id}/image/{imageId}" : {
+      "get" : {
+        "operationId" : "readMilestoneImage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "imageId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/webp" : {
+                "schema" : {
+                  "format" : "binary",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "Static WebP"
+          }
+        },
+        "tags" : [ "milestone-image-controller" ]
       }
     },
     "/api/v1/milestones/{id}/start" : {

@@ -20,6 +20,8 @@ type ApiPath =
   | '/api/v1/auth/login'
   | '/api/v1/auth/logout'
   | '/api/v1/auth/me'
+  | `/api/v1/campaigns/${string}/milestone-images`
+  | `/api/v1/milestones/${string}/image/${string}`
   | '/api/v1/campaigns'
   | `/api/v1/campaigns?${string}`
   | `/api/v1/campaigns/slug/${string}`
@@ -71,10 +73,10 @@ type ApiPath =
 
 const baseUrl = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
 
-export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}, acceptEmpty202 = false): Promise<T> {
+async function request(path: ApiPath, init: RequestInit, accept: string) {
   const headers = new Headers(init.headers);
-  headers.set('Accept', 'application/json');
-  if (init.body != null && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
+  headers.set('Accept', accept);
+  if (init.body != null && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
   if (accessToken) headers.set('Authorization', 'Bearer ' + accessToken);
 
   let response: Response;
@@ -84,6 +86,22 @@ export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}, accep
     throw new ApiError(0, 'Không thể kết nối Backend. Kiểm tra máy chủ và mạng.');
   }
 
+  return response;
+}
+
+export async function milestoneImageBlob(id: string, imageId: string, signal: AbortSignal) {
+  const response = await request(
+    `/api/v1/milestones/${encodeURIComponent(id)}/image/${encodeURIComponent(imageId)}`,
+    { signal, cache: 'no-store' }, 'image/webp',
+  );
+  if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'image/webp') {
+    throw new ApiError(response.status, 'Không tải được ảnh minh họa.');
+  }
+  return response.blob();
+}
+
+export async function apiRequest<T>(path: ApiPath, init: RequestInit = {}, acceptEmpty202 = false): Promise<T> {
+  const response = await request(path, init, 'application/json');
   const text = await response.text();
   let payload: unknown = null;
   if (text) {

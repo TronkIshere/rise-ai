@@ -33,7 +33,12 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
         long declared = request.getContentLengthLong();
-        if (declared > maxBytes) {
+        boolean upload = "POST".equals(request.getMethod())
+                && request.getRequestURI().matches("/api/v1/campaigns/[0-9a-fA-F-]{36}/milestone-images")
+                && request.getContentType() != null
+                && request.getContentType().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/form-data;");
+        long limit = upload ? 6L * 1024 * 1024 : maxBytes;
+        if (declared > limit) {
             reject(request, response);
             return;
         }
@@ -42,7 +47,7 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
             return;
         }
         try {
-            chain.doFilter(new LimitedRequest(request, maxBytes), response);
+            chain.doFilter(new LimitedRequest(request, limit), response);
         } catch (BodyTooLargeException ex) {
             reject(request, response);
         }

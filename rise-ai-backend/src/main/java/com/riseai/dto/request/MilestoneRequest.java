@@ -16,5 +16,10 @@ public record MilestoneRequest(
         @NotNull Instant startAt,
         @NotNull Instant dueAt,
         @NotBlank @Size(max = 5000) String releaseConditions,
-        @NotBlank @Size(max = 5000) String expectedDeliverables) {
+        @NotBlank @Size(max = 5000) String expectedDeliverables,
+        @jakarta.validation.Valid MilestoneImageChange imageChange) {
+    public MilestoneRequest(String title, String description, BigDecimal plannedAmount, Instant startAt,
+                            Instant dueAt, String releaseConditions, String expectedDeliverables) {
+        this(title, description, plannedAmount, startAt, dueAt, releaseConditions, expectedDeliverables, null);
+    }
 }

@@ -64,7 +64,14 @@ export interface CampaignResponse {
   funding?: FundingSummary;
   organization?: OrganizationSummary;
 }
+export interface MilestoneImageUpload {
+  uploadId: string;
+  expiresAt: string;
+  width: number;
+  height: number;
+}
 export interface MilestoneResponse {
+  image?: {id:string; width:number; height:number} | null;
   id?: string;
   title?: string;
   description?: string;
@@ -152,6 +159,7 @@ export interface CampaignRequest {
   currency?: string; coverImageUrl?: string; galleryImageUrls?: string[]; budgetBreakdown?: BudgetItem[];
 }
 export interface MilestoneRequest {
+  imageChange?: {action:'SET'; uploadId:string; expectedImageId:string|null} | {action:'REMOVE'; expectedImageId:string};
   title: string; description?: string; startAt: string; dueAt: string;
   plannedAmount: number; expectedDeliverables: string; releaseConditions: string;
 }
