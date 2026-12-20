@@ -154,7 +154,11 @@ try {
     const session = await uiSession('creator1@riseai.example');
     try {
       await spaGo(session.page, '/creator/campaigns/' + campaign.id + '/edit', '.deep-creator-editor .paper-editor-form');
-      const input = session.page.locator('#creator-shortDescription');
+      const basics = session.page.locator('#creator-basics details').filter({ has: session.page.locator('#creator-shortDescription') });
+      if (await basics.getAttribute('open') === null) {
+        await basics.locator('summary').click();
+      }
+      const input = basics.locator('#creator-shortDescription');
       await input.waitFor({ state: 'visible', timeout: 15000 });
       assert((await input.inputValue()) === original.shortDescription, 'Editor did not load existing Backend data');
       await input.fill(updated);
@@ -163,7 +167,7 @@ try {
       const [savedResponse] = await Promise.all([
         session.page.waitForResponse(r =>
           r.request().method() === 'PUT' && r.url().includes('/api/v1/campaigns/' + campaign.id), { timeout: 12000 }),
-        session.page.locator('.paper-editor-form button[type="submit"]').click(),
+        session.page.locator('.paper-editor-form button[type="submit"]:visible').click(),
       ]);
       assert(savedResponse.status() === 200, 'UI save API returned ' + savedResponse.status());
       await session.page.waitForURL(base + '/creator/campaigns/' + campaign.id, { timeout: 20000 });
