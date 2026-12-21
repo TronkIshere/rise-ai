@@ -6,7 +6,14 @@ import type { Photo } from './campaign-media';
 export const CampaignImageReader = createContext<
   ((id: string, imageId: string, signal: AbortSignal) => Promise<Blob>) | null
 >(null);
-export function useCampaignImage(id?: string, photo?: Photo | null, src?: string) {
+export function legacyCampaignImage(src?: string) {
+  const url = usableCampaignImageUrl(src);
+  return url?.startsWith('https://') ? url : undefined;
+}
+
+export function useCampaignImage(
+  id?: string, photo?: Photo | null, src?: string, onUnavailable?: (key: string) => void,
+) {
   const campaignImageBlob = useContext(CampaignImageReader);
   const [image, setImage] = useState<{ key: string | File; url: string }>();
   const mediaId = photo?.source === 'UPLOAD' ? photo.id : undefined;
@@ -26,15 +33,14 @@ export function useCampaignImage(id?: string, photo?: Photo | null, src?: string
       void campaignImageBlob(id, mediaId, controller.signal)
         .then(display)
         .catch(() => {
-          /* show labelled fallback */
+          if (!controller.signal.aborted) onUnavailable?.(mediaId);
         });
     return () => {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [key, file, id, mediaId, campaignImageBlob]);
+  }, [key, file, id, mediaId, campaignImageBlob, onUnavailable]);
   if (key) return image?.key === key ? image.url : undefined;
   if (photo?.source === 'UPLOAD') return undefined;
-  const url = usableCampaignImageUrl(photo ? photo.url : src);
-  return url?.startsWith('https://') ? url : undefined;
+  return legacyCampaignImage(photo ? photo.url : src);
 }

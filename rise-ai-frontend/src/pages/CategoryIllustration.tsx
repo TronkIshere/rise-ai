@@ -1,8 +1,7 @@
 import type { CampaignCategory } from '@/api/contracts';
 import { categoryLabel } from '@/lib/campaign-display';
-import { campaignCategoryArt } from './campaign-discovery-art';
+import './CampaignArtwork.css';
 
-// The SVG comes exclusively from the approved, checked-in discovery artwork.
 export function CategoryIllustration({
   category = 'OTHER',
   className = '',
@@ -10,15 +9,12 @@ export function CategoryIllustration({
   category?: CampaignCategory;
   className?: string;
 }) {
-  const art = Object.hasOwn(campaignCategoryArt, category)
-    ? campaignCategoryArt[category]
-    : campaignCategoryArt.OTHER;
   return (
     <div
-      className={'cm-category-art ' + className}
+      className={'campaign-illustration ' + className}
+      data-category={category}
       role="img"
       aria-label={'Minh họa lĩnh vực ' + categoryLabel(category)}
-      dangerouslySetInnerHTML={{ __html: art }}
     />
   );
 }
