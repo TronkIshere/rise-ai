@@ -384,7 +384,7 @@ export function ActivityJournal({ mode, retry, ...page }: JournalPage & { mode: 
       )}
       <div className="bottom">
         <b>Giờ Việt Nam (UTC+7) · rVND mô phỏng</b>
-        <span>Avalanche Data API qua Backend · Tự làm mới mỗi 30 giây</span>
+        <span>Avalanche Data API qua Rise AI · Tự làm mới mỗi 30 giây</span>
       </div>
     </section>
   );

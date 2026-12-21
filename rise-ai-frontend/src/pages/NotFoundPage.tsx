@@ -219,7 +219,7 @@ export function NotFoundPage() {
     <div className="lost-top">
       <Link to="/" className="lost-brand" aria-label="Rise AI — Trang chủ">
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-leaf"/></svg>
-        <strong>Riser <span>AI</span></strong>
+        <strong>Rise <span>AI</span></strong>
       </Link>
       {intro && <button type="button" className="lost-skip" onClick={() => {
         setIntro(false);

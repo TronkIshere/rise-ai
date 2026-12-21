@@ -6,10 +6,10 @@ import { useCampaignImage } from '@/lib/useCampaignImage';
 import { RotateCcw, Search } from 'lucide-react';
 import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
 import { listActiveCampaigns } from '@/api/campaigns';
-import {albumOf} from '@/lib/campaign-media';
+import { albumOf } from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
 import { SectionLink } from '@/components/ui/SectionLink';
-import { amountLabel, categoryLabel, categoryOptions } from '@/lib/campaign-display';
+import { amountLabel, campaignPath, categoryLabel, categoryOptions } from '@/lib/campaign-display';
 import {
   campaignHeroArt, campaignLeadArt, campaignMeadowArt,
   campaignPaperTopArt, campaignPaperBottomArt, campaignPagerArt,
@@ -39,9 +39,9 @@ function StaticArt({ html }: { html: string }) {
 }
 
 function Brand() {
-  return <Link to="/" className="wordmark" aria-label="Riser AI — Trang chủ">
+  return <Link to="/" className="wordmark" aria-label="Rise AI — Trang chủ">
     <span className="logo-leaf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 3c-9 0-16 4-16 12a5 5 0 0 0 5 5c8 0 11-9 11-17Z" /><path d="M4 21c2-7 7-12 14-15" /></svg></span>
-    <span>Riser <span className="cd-logo-accent">AI</span></span>
+    <span>Rise <span className="cd-logo-accent">AI</span></span>
   </Link>;
 }
 
@@ -69,7 +69,7 @@ function CampaignFooter() {
       <div className="footer-grid">
         <div className="footer-brand"><Brand />
           <p>Khám phá các sáng kiến cộng đồng và theo dõi từng cột mốc thực hiện.</p>
-          <span className="footer-caption">Community Signature / Hướng thiết kế B2</span>
+          <span className="footer-caption">Từ thiện minh bạch cùng Rise AI</span>
         </div>
         <div className="footer-col"><h2>Khám phá</h2>
           <Link to="/">Trang chủ</Link><Link to="/campaigns">Tất cả chiến dịch</Link><a href="#search">Tìm chiến dịch</a>
@@ -84,9 +84,8 @@ function CampaignFooter() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span className="desktop-note">© 2026 Riser AI · CAMPAIGN DISCOVERY · DESKTOP 1440</span>
-        <span className="compact-note">© 2026 Riser AI · Khám phá chiến dịch</span>
-        <span>Danh sách từ Backend · Giao dịch và tiến độ tài trợ mô phỏng</span>
+        <span>© 2026 Rise AI · Khám phá chiến dịch</span>
+        <span>Giao dịch và tiến độ tài trợ đều là mô phỏng</span>
         <a href="#top">Về đầu trang ↑</a>
       </div>
     </div></footer>
@@ -146,12 +145,12 @@ function LeadArtwork({ campaign }: { campaign: CampaignResponse }) {
     <span ref={art} className="cd-art" aria-hidden="true" dangerouslySetInnerHTML={{ __html: campaignLeadArt }} />
     <div className="art-label">{url && loaded === url
       ? 'ẢNH TỪ HỒ SƠ · KHÔNG THAY THẾ MINH CHỨNG'
-      : 'ẢNH CONCEPT B2 · KHÔNG PHẢI MINH CHỨNG CHIẾN DỊCH'}</div>
+      : 'ẢNH MINH HỌA · KHÔNG PHẢI MINH CHỨNG CHIẾN DỊCH'}</div>
   </>;
 }
 
 function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
-  const slug = campaign.slug;
+  const to = campaignPath(campaign.slug);
   const name = campaign.title?.trim() || 'Chiến dịch đang cập nhật tên';
   return <div className="lead-section cd-lead" id="lead-section">
     <section className="stage" data-variant="b" aria-label="Hồ sơ chiến dịch chính">
@@ -173,7 +172,7 @@ function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
           </div>
           <div className="action-row"><div className="org"><small>ĐƠN VỊ THỰC HIỆN</small>
             <strong>{campaign.organization?.name || 'Chưa công bố đơn vị thực hiện'}</strong></div>
-            {slug ? <Link className="read-link" to={'/campaigns/' + encodeURIComponent(slug)}>Đọc hồ sơ đầy đủ ↗</Link>
+            {to ? <Link className="read-link" to={to}>Đọc hồ sơ đầy đủ ↗</Link>
               : <span className="read-link" aria-disabled="true">Chưa có đường dẫn hồ sơ</span>}
           </div>
         </div>
@@ -184,7 +183,7 @@ function CampaignLead({ campaign }: { campaign: CampaignResponse }) {
 }
 
 function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
-  const slug = campaign.slug;
+  const to = campaignPath(campaign.slug);
   const title = campaign.title?.trim() || 'Chiến dịch chưa có tiêu đề';
   return <article className="dossier" data-vibe={categoryVibes[campaign.category ?? 'OTHER']}
     aria-label={'Hồ sơ chiến dịch ' + title}>
@@ -212,7 +211,7 @@ function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
         <section className="dossier-narrative" aria-label="Nhu cầu và cách hỗ trợ">
           <h3 className="narrative-title"><span className="narrative-symbol" aria-hidden="true">✦</span> Nhu cầu &amp; cách hỗ trợ</h3>
           <p className="narrative-copy">
-            {campaign.beneficiaryDescription?.trim() || 'Nhu cầu hỗ trợ sẽ được cập nhật từ Backend.'}
+            {campaign.beneficiaryDescription?.trim() || 'Chưa có thông tin về nhu cầu hỗ trợ.'}
             {campaign.solutionDescription?.trim() ? ' · ' + campaign.solutionDescription.trim() : ''}
           </p>
         </section>
@@ -221,7 +220,7 @@ function CampaignDossier({ campaign }: { campaign: CampaignResponse }) {
           <span> · Tài trợ mô phỏng: {amountLabel(campaign.funding?.netRaised, campaign.currency)}</span>
         </div>
       </div>
-      {slug ? <Link className="read-profile" to={'/campaigns/' + encodeURIComponent(slug)}
+      {to ? <Link className="read-profile" to={to}
         aria-label={'Đọc hồ sơ chiến dịch ' + title}>Đọc hồ sơ <span aria-hidden="true">↗</span></Link>
         : <span className="read-profile" aria-disabled="true">Chưa có hồ sơ</span>}
       <span className="paper-corner-fold" aria-hidden="true" /><span className="paper-crease" aria-hidden="true" />
@@ -308,7 +307,7 @@ export function CampaignsPage() {
   return <div className="campaign-discovery">
     <a className="sr-only focus:not-sr-only" href="#campaign-main">Bỏ qua điều hướng</a>
     <div className="preview-ribbon" role="note">
-      Riser AI · CAMPAIGN DISCOVERY · DỮ LIỆU TỪ BACKEND · GIAO DỊCH MÔ PHỎNG
+      Rise AI · GIAO DỊCH MÔ PHỎNG, KHÔNG CHUYỂN TIỀN THẬT
     </div>
     <CampaignHeader />
     <div className="main-body">
@@ -317,7 +316,7 @@ export function CampaignsPage() {
           <div className="intro-landscape" aria-hidden="true"><StaticArt html={campaignHeroArt} /></div>
           <p className="eyebrow-integrated">KHÁM PHÁ / CHIẾN DỊCH CỘNG ĐỒNG</p>
           <h1 id="page-title">Khám phá các sáng kiến cộng đồng</h1>
-          <p>Khám phá các sáng kiến cộng đồng trong hệ thống. Hồ sơ lấy từ Backend; các giao dịch và số liệu tài trợ trong nền tảng là mô phỏng.</p>
+          <p>Tìm chiến dịch bạn quan tâm và theo dõi tiến độ. Các giao dịch và số liệu tài trợ đều là mô phỏng.</p>
         </section>
         <section className="search-area" id="search" aria-label="Tìm kiếm chiến dịch">
           <form className="search-form" role="search" onSubmit={submitSearch}>
@@ -338,19 +337,19 @@ export function CampaignsPage() {
                     (typeof total === 'number' ? ' / ' + new Intl.NumberFormat('vi-VN').format(total) : '') + ' chiến dịch'
                     : 'Không có chiến dịch phù hợp'}
             </p>
-            <p className="result-quiet">Danh sách ACTIVE từ Backend · Đóng góp mô phỏng</p>
+            <p className="result-quiet">Đang kêu gọi · Đóng góp mô phỏng</p>
           </div>
           {hasFilters ? <button type="button" className="cd-clear-filter" onClick={clearFilters}>
             <RotateCcw size={15} aria-hidden="true" /> Xóa bộ lọc hiện tại
           </button> : null}
-          {campaigns.isPending ? <div className="cd-loading" role="status">Đang tải danh sách chiến dịch từ Backend…</div> : null}
+          {campaigns.isPending ? <div className="cd-loading" role="status">Đang tải danh sách chiến dịch…</div> : null}
           {campaigns.isError ? <div className="cd-error" role="alert">
             <strong>Không thể tải chiến dịch</strong><p>{campaigns.error.message}</p>
             <button type="button" className="cd-status-action" onClick={() => void campaigns.refetch()}>Thử lại</button>
           </div> : null}
           {campaigns.isSuccess && !results.length ? <div className="cd-empty" role="status">
             <strong>{hasFilters ? 'Không tìm thấy chiến dịch phù hợp' : 'Chưa có chiến dịch công khai'}</strong>
-            <p>Không thêm dữ liệu minh họa vào kết quả thật. Hãy thử từ khóa hoặc lĩnh vực khác.</p>
+            <p>{hasFilters ? 'Hãy thử từ khóa hoặc lĩnh vực khác.' : 'Bạn có thể quay lại sau để xem các chiến dịch mới.'}</p>
             {hasFilters ? <button type="button" className="cd-status-action" onClick={clearFilters}>Xem toàn bộ chiến dịch</button> : null}
           </div> : null}
           {campaigns.isSuccess && lead ? <>
@@ -362,7 +361,7 @@ export function CampaignsPage() {
                 <div className="content">
                   <header className="section-header"><div className="header-copy">
                     <h2 id="paper-title">Hồ sơ chiến dịch cộng đồng</h2>
-                    <p>Các hồ sơ được hiển thị theo dữ liệu từ Backend; thông tin tài trợ và giao dịch trong hệ thống là mô phỏng.</p>
+                    <p>Danh sách lấy từ hồ sơ chiến dịch trên Rise AI. Số liệu tài trợ và giao dịch đều là mô phỏng.</p>
                   </div></header>
                   <div className="dossiers" id="reading-results" aria-label="Các hồ sơ tiếp theo">
                     {dossiers.map((campaign, i) => <CampaignDossier key={campaign.id ?? campaign.slug ?? i} campaign={campaign} />)}

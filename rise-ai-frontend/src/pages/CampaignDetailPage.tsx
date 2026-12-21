@@ -10,6 +10,7 @@ import { Container } from '@/components/layout/Container';
 import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
 import {AlbumView} from './AlbumView';
 import { useCallback, useState } from 'react';
+import { useMediaQuery } from '@/lib/useDesktopViewport';
 import { albumOf } from '@/lib/campaign-media';
 import { legacyCampaignImage } from '@/lib/useCampaignImage';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
@@ -54,12 +55,19 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
   const title = campaign.title?.trim() || 'Hồ sơ chiến dịch chưa có tiêu đề';
   const isFood = campaign.category === 'FOOD_SECURITY';
   const schedule = datePeriod(campaign.startAt, campaign.endAt);
+  // Match the single-column layout so keyboard focus follows the visible order.
+  const singleColumn = useMediaQuery('(max-width: 1000px)');
+  const funding = (
+    <div className="campaign-flow-summary-track">
+      <CampaignFunding campaign={campaign} slug={slug} title={title} schedule={schedule} />
+    </div>
+  );
   return <>
     <div className="detail-hero-copy">
     <div className="campaign-flow-status-tags">
       <span>{categoryLabel(campaign.category)}</span>
       <span>{statusLabel(campaign.campaignStatus)}</span>
-      <span className="campaign-flow-tag-warm">DEMO / MÔ PHỎNG</span>
+      <span className="campaign-flow-tag-warm">MÔ PHỎNG</span>
       <ChainBadge />
     </div>
     <h1 className="campaign-flow-title">{title}</h1>
@@ -103,16 +111,15 @@ function DetailContent({ campaign, slug }: { campaign: CampaignResponse; slug: s
           </div>
           <DetailSection heading="Những người được hỗ trợ">{campaign.beneficiaryDescription}</DetailSection>
           {!campaign.fullDescription && !campaign.problemStatement && !campaign.solutionDescription && !campaign.impactGoals && !campaign.beneficiaryDescription
-            ? <p className="campaign-flow-muted">Nội dung chi tiết đang được cập nhật từ Backend.</p> : null}
+            ? <p className="campaign-flow-muted">Chưa có nội dung chi tiết.</p> : null}
         </div>
         <DetailGallery key={campaign.id} campaign={campaign} />
+        {singleColumn && funding}
         <MilestoneJourney key={campaign.id} campaign={campaign} />
         {campaign.id ? <CampaignChainPanel campaignId={campaign.id} /> : null}
       </div>
       <aside className="campaign-flow-aside" aria-label="Tiến độ và hành động">
-        <div className="campaign-flow-summary-track">
-          <CampaignFunding campaign={campaign} slug={slug} title={title} schedule={schedule} />
-        </div>
+        {!singleColumn && funding}
         {campaign.organization?.name ? <section className="campaign-flow-organization">
           <p className="campaign-flow-eyebrow">ĐƠN VỊ TRIỂN KHAI</p>
           <h2>{campaign.organization.name}</h2>
@@ -143,7 +150,7 @@ export function CampaignDetailPage() {
       </div>
     ) : null}
     <div className="campaign-flow-topband"><Container>
-      <Link className="campaign-flow-back" to="/campaigns"><ArrowLeft size={17} aria-hidden="true"/> Trở về Campaign Discovery</Link>
+      <Link className="campaign-flow-back" to="/campaigns"><ArrowLeft size={17} aria-hidden="true"/> Trở về danh sách chiến dịch</Link>
     </Container></div>
     <Container className="campaign-flow-container">
       {!slug ? <StatusMessage error title="Đường dẫn chiến dịch không hợp lệ" /> : null}

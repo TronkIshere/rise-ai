@@ -82,7 +82,7 @@ const icons: Partial<Record<string, RiseIconName>> = {
 const messages = {
   waiting: [
     'Đang chờ xác nhận từ Co-signer độc lập',
-    'Backend chưa xác nhận đồng thuận cho đề nghị này. Chưa có thời hạn ký được quy định. Điều này không đồng nghĩa Co-signer đã từ chối.',
+    'Hệ thống chưa xác nhận đồng thuận cho đề nghị này. Chưa có thời hạn ký được quy định. Điều này không đồng nghĩa Co-signer đã từ chối.',
   ],
   signed: [
     'Đã ghi nhận đồng thuận độc lập',
@@ -90,11 +90,11 @@ const messages = {
   ],
   unknown: [
     'Chưa xác minh thời điểm đồng thuận',
-    'Backend chưa cung cấp thời điểm hợp lệ. Không suy diễn việc đã ký hoặc bị từ chối.',
+    'Hệ thống chưa cung cấp thời điểm hợp lệ. Không suy diễn việc đã ký hoặc bị từ chối.',
   ],
   conflict: [
     'Chưa thể xác minh đồng thuận',
-    'Trạng thái chờ và thời điểm đồng thuận không nhất quán. Cần xem lại dữ liệu từ Backend.',
+    'Trạng thái chờ và thời điểm đồng thuận không nhất quán. Cần xem lại dữ liệu từ hệ thống.',
   ],
 };
 function DisbursementItem({
@@ -217,7 +217,7 @@ function ChainContent({
   if (!campaign || (campaign.onChain && config.isPending))
     return (
       <PanelState icon="loading">
-        <p role="status">Đang tải trạng thái từ Backend…</p>
+        <p role="status">Đang tải trạng thái…</p>
       </PanelState>
     );
   if (!campaign.onChain)
@@ -231,7 +231,7 @@ function ChainContent({
   if (!isFuji(config.data))
     return (
       <PanelState icon="unknown">
-        <p>Chưa thể xác minh cấu hình Fuji qua Backend. Không công bố trạng thái đồng thuận chưa xác minh.</p>
+        <p>Chưa thể xác minh cấu hình mạng Fuji. Không công bố trạng thái đồng thuận chưa xác minh.</p>
       </PanelState>
     );
   const needReview = campaign.disbursements.filter((x) => needsReview(x.chainStatus)).length;
@@ -305,7 +305,7 @@ export function CampaignChainPanel({ campaignId }: { campaignId: string }) {
         <div className="chain-heading-copy">
           <p className="chain-eyebrow">MINH BẠCH GIẢI NGÂN</p>
           <h2>Minh bạch &amp; Xác thực</h2>
-          <p>Dữ liệu trạng thái được đồng bộ từ Backend; không thay thế xác nhận của người thụ hưởng.</p>
+          <p>Dữ liệu trạng thái được đồng bộ từ hệ thống; không thay thế xác nhận của người thụ hưởng.</p>
         </div>
         <Link to="/transparency" className="chain-link">
           Đối chiếu on-chain
@@ -337,7 +337,7 @@ export function AdminChainPanel({ campaignId }: { campaignId: string }) {
         </button>
       </div>
       <ChainContent query={query} now={now} admin />
-      <p className="chain-footnote">Chỉ theo dõi. Các quyết định xét duyệt vẫn do Backend quản lý.</p>
+      <p className="chain-footnote">Chỉ theo dõi. Hệ thống quản lý các quyết định xét duyệt.</p>
     </section>
   );
 }

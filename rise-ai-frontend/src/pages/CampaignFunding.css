@@ -34,14 +34,6 @@ body:has(.u18 dialog[open]) {
     min-width: 0;
     padding-right: 5px;
   }
-  .campaign-detail-flow .campaign-flow-columns .u17,
-  .campaign-detail-flow .campaign-flow-onchain {
-    order: 1;
-  }
-  .campaign-detail-flow .campaign-flow-organization,
-  .campaign-detail-flow .campaign-flow-ai-note {
-    order: 2;
-  }
 }
 .u18 .fund {
   border: var(--line);

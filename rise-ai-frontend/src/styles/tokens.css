@@ -1,5 +1,6 @@
 /* Only source for Rise AI semantic colors / dimensions. */
 @theme {
+  --color-nav-cta: #ac502b;
   --color-brand: #176850;
   --color-brand-hover: #0f513e;
   --color-brand-ink: #102d25;
