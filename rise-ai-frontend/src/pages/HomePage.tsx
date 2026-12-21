@@ -13,7 +13,7 @@ export function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<CampaignCategory>();
   return <div className="paper-homepage">
     <a className="sr-only focus:not-sr-only" href="#paper-main-content">Bỏ qua điều hướng</a>
-    <div className="preview-ribbon" role="note"><span className="ribbon-dot" aria-hidden="true" />Riser AI · COMMUNITY SIGNATURE B2 v1.3.2 · MÔ PHỎNG, KHÔNG CHUYỂN TIỀN THẬT</div>
+    <div className="preview-ribbon" role="note"><span className="ribbon-dot" aria-hidden="true" />Rise AI · MÔ PHỎNG, KHÔNG CHUYỂN TIỀN THẬT</div>
     <HomeHero />
     <main id="paper-main-content">
       <HomeCategories selected={selectedCategory} onSelect={setSelectedCategory} />

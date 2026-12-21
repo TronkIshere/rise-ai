@@ -1,13 +1,9 @@
-import {CategoryIllustration} from './CategoryIllustration';
+import { CategoryIllustration } from './CategoryIllustration';
 import { Link } from 'react-router';
 import type { CampaignResponse } from '@/api/contracts';
-import {albumOf} from '@/lib/campaign-media';
+import { albumOf } from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
-import { amountLabel, categoryLabel, progressLabel, progressValue } from '@/lib/campaign-display';
-
-function campaignLink(campaign: CampaignResponse): string | undefined {
-  return campaign.slug ? `/campaigns/${encodeURIComponent(campaign.slug)}` : undefined;
-}
+import { amountLabel, campaignPath, categoryLabel, progressLabel, progressValue } from '@/lib/campaign-display';
 
 function FundingMeter({ campaign, compact = false }: { campaign: CampaignResponse; compact?: boolean }) {
   const raised = campaign.funding?.netRaised;
@@ -42,13 +38,13 @@ function ApprovedMedia({ campaign, compact = false }: {
 }
 
 function MainCampaign({ campaign }: { campaign: CampaignResponse }) {
-  const to = campaignLink(campaign);
+  const to = campaignPath(campaign.slug);
   return <article className="campaign-main campaign-card">
     <div className="campaign-main-media">
       <ApprovedMedia campaign={campaign} />
     </div>
     <div className="campaign-main-body">
-      <div className="campaign-meta"><span className="tag tag-peach">{categoryLabel(campaign.category)}</span><span className="tag tag-border">ACTIVE · TỪ BACKEND</span></div>
+      <div className="campaign-meta"><span className="tag tag-peach">{categoryLabel(campaign.category)}</span><span className="tag tag-border">ĐANG KÊU GỌI</span></div>
       <h3>{campaign.title || 'Chiến dịch chưa có tiêu đề'}</h3>
       <p className="campaign-para">{campaign.shortDescription || 'Nội dung đang được cập nhật.'}</p>
       <dl className="campaign-keyfacts">
@@ -62,12 +58,12 @@ function MainCampaign({ campaign }: { campaign: CampaignResponse }) {
 }
 
 function CompactCampaign({ campaign, index }: { campaign: CampaignResponse; index: number }) {
-  const to = campaignLink(campaign);
+  const to = campaignPath(campaign.slug);
   return <article className="campaign-compact campaign-card">
     <div className="compact-top">
       <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} compact /></div>
       <div className="compact-copy">
-        <span className={'tag ' + (index === 0 ? 'tag-warm' : 'tag-blue')}>{categoryLabel(campaign.category)} · ACTIVE</span>
+        <span className={'tag ' + (index === 0 ? 'tag-warm' : 'tag-blue')}>{categoryLabel(campaign.category)} · ĐANG KÊU GỌI</span>
         <h3>{to ? <Link to={to}>{campaign.title || 'Chiến dịch chưa có tiêu đề'}</Link> : campaign.title || 'Chiến dịch chưa có tiêu đề'}</h3>
         <p>{campaign.shortDescription || 'Đang cập nhật thông tin.'}</p>
         <small>{campaign.organization?.name || 'Đơn vị chưa cập nhật'}</small>

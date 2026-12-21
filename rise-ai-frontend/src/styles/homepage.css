@@ -263,7 +263,7 @@
 .paper-homepage .site-nav {z-index:12}
 
 
-.paper-homepage .nav-cta {background:#c9693f}
+.paper-homepage .nav-cta {background:var(--color-nav-cta)}
 
 
 .paper-homepage .hero-side-note {display:none}

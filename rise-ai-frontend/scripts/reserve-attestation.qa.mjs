@@ -36,7 +36,7 @@ const cases = {
   staleGap:{data:{...ready,stale:true,attestedAt:'2026-12-08T02:00:00Z',bankBalance:45000000,gap:5000000},rows:true,stale:true,gap:true},
   absent:{data:{onChain:true,available:true,attested:false,stale:null,currentHeld:56000000},text:'Chưa có chứng thực số dư từ Guardian.'},
   unavailable:{data:{...ready,available:false,stale:true},text:'Chưa thể lấy dữ liệu chứng thực.'},
-  offchain:{data:{...ready,onChain:false,stale:true},text:'Backend hiện sử dụng ký quỹ mô phỏng (off-chain).'},
+  offchain:{data:{...ready,onChain:false,stale:true},text:'Hệ thống hiện sử dụng ký quỹ mô phỏng (off-chain).'},
   unknown:{data:{...ready,stale:undefined},rows:true,text:'Chưa thể xác định độ mới của chứng thực'},
   noDate:{data:{...ready,attestedAt:null,stale:true},rows:true,text:'Không xác định được thời điểm xác nhận dự trữ'},
 };
@@ -126,7 +126,7 @@ try {
   await fixture(loadContext,async()=>{await gate;return cases.stale;});
   const pending=await loadContext.newPage();track(pending);
   await pending.goto(origin+'/transparency',{waitUntil:'domcontentloaded'});
-  await card(pending).getByText('Đang lấy dữ liệu Backend…',{exact:true}).waitFor();
+  await card(pending).getByText('Đang tải chứng thực số dư…',{exact:true}).waitFor();
   expect('FIXTURE loading hides attested numbers and warning',await card(pending).locator('.chain-public-row,.transparency-art-reserve-notice').count()===0);
   release();
   await assertCase(pending,'FIXTURE loading to stale',cases.stale);

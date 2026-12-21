@@ -23,6 +23,10 @@ const milestones: Record<string, string> = {
   CANCELLED: 'Đã hủy',
 };
 
+export function campaignPath(slug?: string): string | undefined {
+  return slug ? `/campaigns/${encodeURIComponent(slug)}` : undefined;
+}
+
 export const categoryOptions = [
   { value: 'EDUCATION', label: 'Giáo dục' },
   { value: 'COMMUNITY', label: 'Cộng đồng' },

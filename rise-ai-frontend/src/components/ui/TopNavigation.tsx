@@ -10,14 +10,14 @@ const sections = [
 ] as const;
 
 export function TopNavigation({ site = false, showLogin = false }: { site?: boolean; showLogin?: boolean }) {
-  const brand = <><span className="mark"><svg aria-hidden="true"><use href="#i-leaf" /></svg></span>{' '}<b>Riser <span>AI</span></b></>;
+  const brand = <><span className="mark"><svg aria-hidden="true"><use href="#i-leaf" /></svg></span>{' '}<b>Rise <span>AI</span></b></>;
   const searchIcon = <svg aria-hidden="true"><use href="#i-search" /></svg>;
   const explore = <>Khám phá chiến dịch <span>↗</span></>;
 
   return <nav className="site-nav content" aria-label="Điều hướng chính">
     {site
-      ? <Link to="/" className="wordmark" aria-label="Riser AI — Trang chủ">{brand}</Link>
-      : <a className="wordmark" href="#top" aria-label="Riser AI về đầu trang">{brand}</a>}
+      ? <Link to="/" className="wordmark" aria-label="Rise AI — Trang chủ">{brand}</Link>
+      : <a className="wordmark" href="#top" aria-label="Rise AI về đầu trang">{brand}</a>}
     <div className="nav-links">
       {sections.map(([target, label]) => {
         if (target === 'campaigns') return <Link key={target} to="/campaigns">{label}</Link>;

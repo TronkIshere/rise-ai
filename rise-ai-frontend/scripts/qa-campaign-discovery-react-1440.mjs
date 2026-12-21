@@ -111,8 +111,8 @@ try {
   check('One featured + 8 paper dossiers from 9 API records', first.lead === 1 && first.dossiers === 8, first);
   check('Hero approved community landscape, no Section 05 number badge',
     first.hero && first.artNodes >= 3 && !first.badge, first);
-  check('Section disclaimer describes Backend source and simulation',
-    first.disclaimer?.includes('Backend') && first.disclaimer?.includes('mô phỏng'), first.disclaimer);
+  check('Section disclaimer identifies Rise AI campaign records and simulation',
+    first.disclaimer?.includes('hồ sơ chiến dịch trên Rise AI') && first.disclaimer.includes('Số liệu tài trợ và giao dịch đều là mô phỏng'), first.disclaimer);
   check('Approved paper valley and featured artwork loaded',
     first.coverArt && first.valley?.includes('valley.jpg'), { valley: first.valley, coverArt: first.coverArt });
   check('ACTIVE filter and 9-record Backend page contract',

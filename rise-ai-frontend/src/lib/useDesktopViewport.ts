@@ -1,17 +1,15 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 
-const desktopViewportQuery = '(min-width: 1200px)';
+export function useMediaQuery(query: string) {
+  const media = useMemo(() => window.matchMedia(query), [query]);
+  const subscribe = useCallback((onChange: () => void) => {
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [media]);
 
-function subscribeViewport(onChange: () => void) {
-  const media = window.matchMedia(desktopViewportQuery);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
-
-function isDesktopViewport() {
-  return window.matchMedia(desktopViewportQuery).matches;
+  return useSyncExternalStore(subscribe, () => media.matches);
 }
 
 export function useDesktopViewport() {
-  return useSyncExternalStore(subscribeViewport, isDesktopViewport);
+  return useMediaQuery('(min-width: 1200px)');
 }
