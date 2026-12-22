@@ -18,6 +18,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.EnumSet;
 
@@ -26,6 +29,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(properties = {"rise.seed.enabled=true", "rise.jobs.enabled=true",
         "rise.jobs.reconciliation-cron=0 0 0 1 1 *", "rise.jobs.fundraising-close-cron=0 0 0 1 1 *"})
 class DemoDataSeederIntegrationTest extends AbstractMySqlIntegrationTest {
+    // Other integration tests populate the shared database before this context may start.
+    @DynamicPropertySource
+    static void isolatedDemoDatabase(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.hikari.jdbc-url", () -> MYSQL.getJdbcUrl()
+                .replaceFirst("/" + MYSQL.getDatabaseName() + "(?=\\?|$)", "/rise_seed_simulated")
+                + (MYSQL.getJdbcUrl().contains("?") ? "&" : "?") + "createDatabaseIfNotExist=true");
+        registry.add("spring.datasource.hikari.username", () -> "root");
+        registry.add("spring.datasource.hikari.password", MYSQL::getPassword);
+    }
+
     @Autowired
     com.riseai.repository.OutboxEventRepository outboxEventRepository;
     @Autowired
@@ -58,6 +71,24 @@ class DemoDataSeederIntegrationTest extends AbstractMySqlIntegrationTest {
 
         assertThat(escrowQueryService.reconcileAll()).allSatisfy(report -> assertThat(report.consistent()).isTrue())
                 .extracting(ReconciliationReport::ledgerEntryCount).isNotEmpty();
+    }
+
+    @Test
+    @Transactional
+    void doesNotRecreateDemoRecordsAfterLocalEdits() {
+        String slug = Slugs.slugify(DemoDataSeeder.CAMPAIGN_TITLES.get(2));
+        assertThat(jdbcTemplate.update("update campaigns set slug = 'edited-demo' where slug = ?", slug)).isOne();
+        assertThat(jdbcTemplate.update("update users set email = 'edited@riseai.example' where email = 'donor1@riseai.example'")).isOne();
+        long entries = ledgerRepository.count();
+        long events = outboxEventRepository.count();
+
+        seeder.seed();
+
+        assertThat(userRepository.findByEmailIgnoreCase("donor1@riseai.example")).isEmpty();
+        assertThat(campaignRepository.existsBySlug(slug)).isFalse();
+        assertThat(campaignRepository.existsBySlug("edited-demo")).isTrue();
+        assertThat(ledgerRepository.count()).isEqualTo(entries);
+        assertThat(outboxEventRepository.count()).isEqualTo(events);
     }
 
     @Test

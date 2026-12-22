@@ -11,7 +11,6 @@ import com.riseai.dto.request.MilestoneRequest;
 import com.riseai.dto.request.OpenDisputeRequest;
 import com.riseai.dto.request.OrganizationRequest;
 import com.riseai.entity.BudgetItem;
-import com.riseai.entity.Organization;
 import com.riseai.entity.User;
 import com.riseai.enums.CampaignCategory;
 import com.riseai.enums.DisputeType;
@@ -54,6 +53,7 @@ import java.util.HashMap;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -107,7 +107,19 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     public void seed() {
-        Map<String, AuthUser> users = transactionTemplate.execute(status -> seedUsers());
+        transactionTemplate.executeWithoutResult(status -> initializeDemo());
+    }
+
+    private void initializeDemo() {
+        // A campaign owns its milestones and financial history. Never replay part of that history.
+        if (campaignRepository.count() != 0) {
+            return;
+        }
+        Map<String, AuthUser> users = demoUsers();
+        if (users.isEmpty()) {
+            log.info("Skipping demo seed: existing users do not match the demo accounts");
+            return;
+        }
         AuthUser admin = users.get("admin");
         AuthUser donor1 = users.get("donor1");
         AuthUser donor2 = users.get("donor2");
@@ -116,64 +128,74 @@ public class DemoDataSeeder implements ApplicationRunner {
         AuthUser creator2 = users.get("creator2");
         AuthUser creator3 = users.get("creator3");
 
-        UUID sunrise = organization(creator1, admin, "Sunrise Learning Fund (Demo)", OrganizationType.CHARITY_FUND,
+        boolean createOrganizations = organizationRepository.count() == 0;
+        UUID sunrise = organization(createOrganizations, creator1, admin, "Sunrise Learning Fund (Demo)", OrganizationType.CHARITY_FUND,
                 "Fictional education fund used for demo data.", "contact@sunrise-learning.example", "District 3, Ho Chi Minh City (fictional)", VerificationStatus.VERIFIED);
-        UUID greenVillage = organization(creator2, admin, "Green Village Community Group (Demo)", OrganizationType.COMMUNITY_GROUP,
+        UUID greenVillage = organization(createOrganizations, creator2, admin, "Green Village Community Group (Demo)", OrganizationType.COMMUNITY_GROUP,
                 "Fictional neighbourhood association used for demo data.", "hello@green-village.example", "Thu Duc, Ho Chi Minh City (fictional)", VerificationStatus.VERIFIED);
-        UUID hopeKitchen = organization(creator3, admin, "Hope Kitchen Network (Demo)", OrganizationType.NGO,
+        UUID hopeKitchen = organization(createOrganizations, creator3, admin, "Hope Kitchen Network (Demo)", OrganizationType.NGO,
                 "Fictional meal-support network used for demo data.", "team@hope-kitchen.example", "Hai Ba Trung, Ha Noi (fictional)", VerificationStatus.VERIFIED);
-        UUID mekong = organization(creator3, admin, "Mekong Clean Water Initiative (Demo)", OrganizationType.SOCIAL_ENTERPRISE,
+        UUID mekong = organization(createOrganizations, creator3, admin, "Mekong Clean Water Initiative (Demo)", OrganizationType.SOCIAL_ENTERPRISE,
                 "Fictional water-access initiative awaiting platform review.", "info@mekong-water.example", "Can Tho (fictional)", VerificationStatus.PENDING_REVIEW);
-        organization(creator1, admin, "Bright Steps Youth Club (Demo)", OrganizationType.OTHER,
+        organization(createOrganizations, creator1, admin, "Bright Steps Youth Club (Demo)", OrganizationType.OTHER,
                 "Fictional youth club that has not requested review.", "club@bright-steps.example", "Da Nang (fictional)", VerificationStatus.UNVERIFIED);
 
-        seedCampaign(CAMPAIGN_TITLES.get(0), () -> educationCampaign(admin, creator1, donor1, donor2, donor3, sunrise));
-        seedCampaign(CAMPAIGN_TITLES.get(1), () -> libraryCampaign(admin, creator2, donor1, donor2, donor3, greenVillage));
-        seedCampaign(CAMPAIGN_TITLES.get(2), () -> mealCampaign(admin, creator3, donor1, donor2, donor3, hopeKitchen));
-        seedCampaign(CAMPAIGN_TITLES.get(3), () -> waterCampaign(creator3, mekong));
-        seedCampaign(CAMPAIGN_TITLES.get(4), () -> scholarshipCampaign(creator1, sunrise));
-        seedCampaign(CAMPAIGN_TITLES.get(5), () -> facilityCampaign(admin, creator2, donor1, donor2, greenVillage));
+        if (sunrise == null || greenVillage == null || hopeKitchen == null || mekong == null) {
+            log.info("Skipping demo campaigns: required demo organizations are missing or incompatible");
+            return;
+        }
+
+        educationCampaign(admin, creator1, donor1, donor2, donor3, sunrise);
+        libraryCampaign(admin, creator2, donor1, donor2, donor3, greenVillage);
+        mealCampaign(admin, creator3, donor1, donor2, donor3, hopeKitchen);
+        waterCampaign(creator3, mekong);
+        scholarshipCampaign(creator1, sunrise);
+        facilityCampaign(admin, creator2, donor1, donor2, greenVillage);
         log.info("Demo data seeding finished (simulated data only)");
     }
 
-    private Map<String, AuthUser> seedUsers() {
+    private Map<String, AuthUser> demoUsers() {
+        boolean createUsers = userRepository.count() == 0;
         Map<String, AuthUser> result = new HashMap<>();
         for (DemoUser demo : USERS) {
-            User user = userRepository.findByEmailIgnoreCase(demo.email()).orElseGet(() -> {
-                User created = new User();
-                created.setEmail(demo.email());
-                created.setFullName(demo.fullName());
-                created.setPasswordHash(passwordEncoder.encode(properties.seed().demoPassword()));
-                created.setStatus(demo.status());
-                created.setEmailVerified(true);
-                created.getRoles().add(demo.role());
-                return userRepository.saveAndFlush(created);
-            });
+            User user = createUsers ? createUser(demo) : userRepository.findByEmailIgnoreCase(demo.email()).orElse(null);
+            if (user == null || user.getStatus() != demo.status() || !user.getRoles().equals(Set.of(demo.role()))
+                    || !demo.fullName().equals(user.getFullName())) {
+                return Map.of();
+            }
             result.put(demo.alias(), new AuthUser(user.getId(), user.getEmail(), user.getRoles()));
         }
         return result;
     }
 
-    private UUID organization(AuthUser owner, AuthUser admin, String name, OrganizationType type, String description, String email,
-                              String address, VerificationStatus target) {
-        return organizationRepository.findBySlug(Slugs.slugify(name)).map(Organization::getId).orElseGet(() -> transactionTemplate.execute(status -> {
-            UUID id = organizationService.create(owner, new OrganizationRequest(name, DEMO_NOTE + description, type, email, "+84 28 0000 0000", address)).id();
-            if (target != VerificationStatus.UNVERIFIED) {
-                organizationService.submitForVerification(owner, id);
-            }
-            if (target == VerificationStatus.VERIFIED) {
-                organizationService.verify(admin, id, "Simulated platform review of fictional demo data. This is not a legal verification of a real organization.");
-            }
-            return id;
-        }));
+    private User createUser(DemoUser demo) {
+        User user = new User();
+        user.setEmail(demo.email());
+        user.setFullName(demo.fullName());
+        user.setPasswordHash(passwordEncoder.encode(properties.seed().demoPassword()));
+        user.setStatus(demo.status());
+        user.setEmailVerified(true);
+        user.getRoles().add(demo.role());
+        return userRepository.save(user);
     }
 
-    private void seedCampaign(String title, Runnable scenario) {
-        if (campaignRepository.existsBySlug(Slugs.slugify(title))) {
-            return;
+    private UUID organization(boolean create, AuthUser owner, AuthUser admin, String name, OrganizationType type,
+                              String description, String email, String address, VerificationStatus target) {
+        if (!create) {
+            return organizationRepository.findBySlug(Slugs.slugify(name))
+                    .filter(org -> owner.id().equals(org.getCreatedBy()) && org.getVerificationStatus() == target)
+                    .filter(org -> email.equals(org.getContactEmail()) && org.getOrganizationType() == type)
+                    .map(org -> org.getId()).orElse(null);
         }
-        transactionTemplate.executeWithoutResult(status -> scenario.run());
-        log.info("Seeded demo campaign: {}", title);
+        UUID id = organizationService.create(owner, new OrganizationRequest(name, DEMO_NOTE + description, type,
+                email, "+84 28 0000 0000", address)).id();
+        if (target != VerificationStatus.UNVERIFIED) {
+            organizationService.submitForVerification(owner, id);
+        }
+        if (target == VerificationStatus.VERIFIED) {
+            organizationService.verify(admin, id, "Simulated platform review of fictional demo data. This is not a legal verification of a real organization.");
+        }
+        return id;
     }
 
     private void educationCampaign(AuthUser admin, AuthUser creator, AuthUser donor1, AuthUser donor2, AuthUser donor3, UUID org) {

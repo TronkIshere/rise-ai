@@ -10,7 +10,7 @@ Java 21, Maven 3.9+, Docker (for MySQL and integration tests). There is no Maven
 ## Run locally
 ```bash
 docker compose up -d                 # MySQL 8.4 on localhost:3306 (rise_ai / rise_dev / rise_dev_password)
-mvn spring-boot:run                  # Flyway migrates V1–V9, demo data is seeded
+mvn spring-boot:run                  # Flyway migrates the schema and initializes empty demo tables
 ```
 - API: http://localhost:8080/api/v1
 - Swagger UI: http://localhost:8080/swagger-ui.html
@@ -74,6 +74,15 @@ docs/api/openapi-v1.json           frozen API contract
 docs/                              start with docs/README.md
 ```
 Layer responsibilities and dependency rules: `docs/architecture.md`. Where to add a new controller, service, repository, entity or DTO: `docs/development-guide.md`.
+
+## Demo initialization
+
+With `RISE_SEED_ENABLED=true`, the backend creates demo users and organizations only in empty tables.
+Existing accounts and organizations must match the expected demo identities before dependent records can be created.
+Any existing campaign skips initialization. The six campaign scenarios and their related transactions run together
+in a single database transaction. Restarting does not restore renamed or removed demo rows in populated tables.
+Use a fresh local database for a complete demo. Set `RISE_SEED_ENABLED=false` outside the demo.
+Fuji read-only mode disables the seeder.
 
 ## Reset demo data
 `docker compose down -v && docker compose up -d`, then restart the app.
