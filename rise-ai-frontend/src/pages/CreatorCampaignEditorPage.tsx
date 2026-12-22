@@ -6,7 +6,7 @@ import {AlbumView} from './AlbumView';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ArrowRight, AlertTriangle } from 'lucide-react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useBeforeUnload, useBlocker, useNavigate, useParams } from 'react-router';
 import { useAuth } from '@/auth/auth-context';
 import { getCreatorCampaign, myOrganizations } from '@/api/creator';
 import type { CampaignCategory, CampaignRequest, CampaignResponse } from '@/api/contracts';
@@ -50,6 +50,24 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
   const [session]=useState(()=>new MediaSave(initial));
   const [history,setHistory]=useState([session.original]);
   const album=history[history.length-1]!;
+  const [originalDraft] = useState(() => JSON.stringify(form));
+  const unsaved = changed(session.original, album) || JSON.stringify(form) !== originalDraft;
+  const saved = useRef(false);
+  const { state, proceed, reset } = useBlocker(({ currentLocation, nextLocation }) =>
+    unsaved && !saved.current && currentLocation.pathname !== nextLocation.pathname
+  );
+  useEffect(() => {
+    if (state !== 'blocked') return;
+    if (window.confirm('Bạn có thay đổi chưa lưu. Rời trang và bỏ các thay đổi này?')) proceed();
+    else reset();
+  }, [state, proceed, reset]);
+  useBeforeUnload(event => {
+    if (unsaved && !saved.current) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
+
   const [checking,setChecking]=useState(false);
   const [home,setHome]=useState(false);
   const [progress,setProgress]=useState({message:'',cancelable:false});
@@ -96,7 +114,10 @@ function EditForm({ initial, id }: {initial?:CampaignResponse;id?:string}) {
       void queryClient.invalidateQueries({queryKey:['public-campaigns']});
       void queryClient.invalidateQueries({queryKey:['campaign']});
       void queryClient.invalidateQueries({queryKey:['creator',user?.id]});
-      if(data.id)navigate('/creator/campaigns/'+encodeURIComponent(data.id),{replace:true});
+      if (data.id) {
+        saved.current = true;
+        navigate('/creator/campaigns/' + encodeURIComponent(data.id), { replace: true });
+      }
     },
   });
   const change=<K extends keyof Draft>(key:K,value:Draft[K])=>setForm(prev=>({...prev,[key]:value}));

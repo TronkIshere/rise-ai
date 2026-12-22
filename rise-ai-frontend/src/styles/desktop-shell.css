@@ -620,6 +620,36 @@
 /* Guest Login · desktop editorial composition. All styling stays inside /login. */
 .rise-entry-page .paper-login-thread, .rise-entry-page .paper-login-meadow, .rise-entry-page .paper-login-field > svg { display: none; }
 
+@media (width < 1200px) {
+  .rise-entry-art .paper-login-story { color: var(--color-soft-sand); }
+  .rise-entry-art h1 > * { display: block; }
+  .rise-entry-art .paper-login-story p { margin-top: 12px; font-size: 14px; line-height: 1.55; }
+  .rise-entry-art .paper-login-values { display: grid; gap: 16px; margin-top: 24px; }
+  .rise-entry-art .paper-login-values li { display: flex; align-items: center; gap: 12px; }
+  .rise-entry-art .paper-login-values svg {
+    width: 42px;
+    height: 42px;
+    flex: none;
+    padding: 7px;
+    border-radius: 50%;
+    background: var(--color-soft-sand);
+    fill: var(--color-brand-ink);
+  }
+  .rise-entry-page .rise-entry-art { min-height: 0; padding: 32px; }
+  .rise-entry-art .paper-login-story h1 { margin-top: 0; }
+}
+
+@media (max-width: 1050px) {
+  .rise-entry-page .rise-entry-layout { gap: 16px; padding-top: 16px; max-width: 712px; }
+  .rise-entry-layout .rise-entry-art .paper-login-values { display: none; }
+  .rise-entry-page .rise-entry-layout .rise-entry-art { padding: 18px 20px; }
+  .rise-entry-art .paper-login-story h1 { font-size: clamp(24px, 7vw, 32px) !important; }
+  .rise-entry-art .paper-login-story p { margin-top: 8px; font-size: 13px; }
+  .rise-entry-paper .paper-login-emblem { width: 36px; height: 36px; }
+  .rise-entry-paper .rise-entry-form { gap: 14px; margin-top: 18px; }
+  .rise-entry-paper .rise-entry-form input { font-size: 16px; }
+}
+
 @media (min-width: 1200px) {
   .desktop-shell-main:has(> .rise-entry-page), .desktop-shell-main > .rise-entry-page { display: grid; }
   .desktop-shell-main .rise-entry-page .rise-entry-layout {
