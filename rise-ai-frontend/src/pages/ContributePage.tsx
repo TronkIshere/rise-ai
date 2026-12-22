@@ -22,6 +22,16 @@ type DisputeCode = Awaited<ReturnType<typeof newDisputeCode>>;
 type RecoveryCode = { key: string; code: string; amount: string; verified: boolean };
 const leaveMessage = 'Bạn còn mã tranh chấp chưa lưu. Rise AI không thể cấp lại mã sau khi rời trang. Bạn vẫn muốn rời đi?';
 
+function revealConfirmation(heading: HTMLHeadingElement | null) {
+  if (!heading || !window.matchMedia('(max-width: 760px)').matches) return;
+
+  const { top, bottom } = heading.getBoundingClientRect();
+  const headerBottom = document.querySelector('header.sticky')?.getBoundingClientRect().bottom ?? 0;
+  if (top < headerBottom || bottom > window.innerHeight) {
+    heading.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+}
+
 function ContributionFlow({ slug }: { slug: string }) {
   const { user } = useAuth();
   const cache = useQueryClient();
@@ -185,7 +195,7 @@ function ContributionFlow({ slug }: { slug: string }) {
             {result ? <div className="campaign-flow-success" role="status">
                 <div className="campaign-flow-confirmation-title">
                   <span><CheckCircle2 size={24} aria-hidden="true"/></span>
-                  <div><h2>Đã gửi yêu cầu đóng góp mô phỏng</h2>
+                  <div><h2 ref={revealConfirmation}>Đã gửi yêu cầu đóng góp mô phỏng</h2>
                     <p>Yêu cầu đã được ghi nhận trong bản mô phỏng.</p></div>
                 </div>
                 <dl className="campaign-flow-request-info" aria-label="Thông tin yêu cầu">
