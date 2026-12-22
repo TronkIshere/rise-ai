@@ -1,3 +1,4 @@
+import { useAuth } from '@/auth/auth-context';
 import { useState } from 'react';
 import type { CampaignCategory } from '@/api/contracts';
 import { HomeHero } from '@/components/ui/HomeHero';
@@ -10,6 +11,7 @@ import { HomeCampaigns } from './HomeCampaigns';
 
 /** Owner-approved high-fidelity Homepage B2 v1.3.2, 1440px desktop baseline. */
 export function HomePage() {
+  const { user } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<CampaignCategory>();
   return <div className="paper-homepage">
     <a className="sr-only focus:not-sr-only" href="#paper-main-content">Bỏ qua điều hướng</a>
@@ -22,6 +24,6 @@ export function HomePage() {
       <HomeMilestones />
       <HomeTransparency />
     </main>
-    <SiteFooter />
+    <SiteFooter signedIn={Boolean(user)} />
   </div>;
 }

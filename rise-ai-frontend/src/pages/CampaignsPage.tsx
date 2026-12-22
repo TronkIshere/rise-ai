@@ -1,6 +1,7 @@
+import { useAuth } from '@/auth/auth-context';
 import { CategoryIllustration } from './CategoryIllustration';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useCampaignImage } from '@/lib/useCampaignImage';
 import { RotateCcw, Search } from 'lucide-react';
@@ -8,6 +9,7 @@ import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
 import { listActiveCampaigns } from '@/api/campaigns';
 import { albumOf } from '@/lib/campaign-media';
 import { CampaignMedia } from '@/components/ui/CampaignMedia';
+import { FooterAccountLinks } from '@/components/ui/SiteFooter';
 import { SectionLink } from '@/components/ui/SectionLink';
 import { amountLabel, campaignPath, categoryLabel, categoryOptions } from '@/lib/campaign-display';
 import {
@@ -63,6 +65,7 @@ function CampaignHeader() {
 }
 
 function CampaignFooter() {
+  const { user } = useAuth();
   return <>
     <StaticArt html={campaignFooterWaveArt} />
     <footer id="footer" className="site-footer"><div className="site-content">
@@ -75,8 +78,7 @@ function CampaignFooter() {
           <Link to="/">Trang chủ</Link><Link to="/campaigns">Tất cả chiến dịch</Link><a href="#search">Tìm chiến dịch</a>
         </div>
         <div className="footer-col"><h2>Tài khoản</h2>
-          <Link to="/login">Đăng nhập</Link><Link to="/workspace">Khu vực cá nhân</Link>
-          <small>Cần có phiên đăng nhập<br />và quyền hợp lệ.</small>
+          <FooterAccountLinks signedIn={Boolean(user)} />
         </div>
         <div className="footer-disclaimer"><span className="footer-warning">BẢN TRÌNH DIỄN MÔ PHỎNG</span>
           <p>Không nhận hoặc chuyển tiền thật. AI chỉ đưa cảnh báo tham khảo; con người có thẩm quyền xét duyệt và quyết định.</p>
@@ -281,6 +283,14 @@ export function CampaignsPage() {
   const [lead, ...dossiers] = results.slice(0, 9);
   const total = campaigns.data?.totalElements;
   const pages = campaigns.data?.totalPages ?? (results.length ? page + 1 : 0);
+
+  // A bookmarked page can disappear when campaigns close. Keep the active filters.
+  if (campaigns.isSuccess && page > 0 && !results.length && page >= pages) {
+    const params = new URLSearchParams(searchParams);
+    if (pages > 1) params.set('page', String(pages - 1));
+    else params.delete('page');
+    return <Navigate replace to={{ search: params.toString(), hash: '#results' }} />;
+  }
 
   function updateParams(next: { q?: string; category?: CampaignCategory; page?: number }) {
     const params = new URLSearchParams();

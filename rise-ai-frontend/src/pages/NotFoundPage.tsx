@@ -167,14 +167,11 @@ export function NotFoundPage() {
         }
       }
     };
-    const previousTitle = document.title;
-    document.title = '404 · Không tìm thấy trang | Rise AI';
     preference.addEventListener('change', change);
     return () => {
       preference.removeEventListener('change', change);
       if (frame.current !== null) window.cancelAnimationFrame(frame.current);
       if (exitTimer.current !== null) window.clearTimeout(exitTimer.current);
-      document.title = previousTitle;
     };
   }, [navigate]);
 
