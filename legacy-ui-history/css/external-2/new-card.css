@@ -1,0 +1,158 @@
+  .deep-admin-finding .deep-inner .investigation-explanation {
+    color: var(--ops-ink);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: pre-wrap;
+  }
+  .deep-admin-finding .deep-inner .investigation-subheading,
+  .deep-admin-finding .deep-inner .investigation-event-title {
+    color: var(--ops-ink);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .deep-admin-finding .investigation-panel .text-sm { font-size: 16px; }
+  .deep-admin-finding .investigation-panel .text-xs { font-size: 14px; }
+  .deep-admin-finding .investigation-copy,
+  .deep-admin-finding .investigation-meta {
+    color: var(--ops-ink);
+    font-weight: 500;
+    line-height: 1.55;
+  }
+  .deep-admin-finding .investigation-copy { font-size: 16px; }
+  .deep-admin-finding .investigation-meta { font-size: 14px; }
+  .deep-admin-finding .investigation-meta.font-bold { font-weight: 750; }
+  .deep-admin-finding .investigation-meta.font-semibold { font-weight: 650; }
+
+  .deep-admin-finding .investigation-panel .admin-ops-state,
+  .deep-admin-finding .investigation-advisory {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .deep-admin-finding .investigation-panel .admin-ops-state svg,
+  .deep-admin-finding .investigation-advisory svg { width: 19px; height: 19px; flex: none; stroke-width: 2.5; }
+  .deep-admin-finding .investigation-advisory { background: var(--ops-paper); color: var(--ops-ink); }
+
+  .deep-admin-finding .admin-finding-timing {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.42fr)) minmax(0, 1fr);
+    gap: 0;
+    margin: 16px 0 0;
+    padding: 12px 0;
+    border-radius: 8px;
+    background: var(--ops-cyan);
+  }
+  .deep-admin-finding .admin-finding-timing > div { min-width: 0; padding: 2px 12px; }
+  .deep-admin-finding .admin-finding-timing > div + div { border-inline-start: 2px solid var(--ops-navy); }
+  .deep-admin-finding .admin-finding-timing dt { color: var(--ops-ink); font-size: 14px; font-weight: 650; }
+  .deep-admin-finding .admin-finding-timing dd {
+    margin-top: 4px;
+    color: var(--ops-ink);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.22;
+    font-variant-numeric: tabular-nums;
+  }
+  .deep-admin-finding .admin-finding-timing > :is(:first-child, :last-child) dd { font-size: 24px; }
+  .deep-admin-finding .admin-review-identifiers { margin-top: 12px; }
+  .deep-admin-finding .admin-review-fields dt { color: var(--ops-ink); font-size: 14px; }
+
+  .deep-admin-finding .admin-finding-facts .investigation-band { background: var(--ops-amber); }
+  .deep-admin-finding .investigation-fact-list { display: grid; gap: 14px; margin-top: 14px; }
+  .deep-admin-finding .admin-finding-fact {
+    min-width: 0;
+    padding: 4px 14px 8px;
+    border: 0;
+    background: transparent;
+  }
+  .deep-admin-finding .admin-finding-fact:nth-child(odd) {
+    padding-block: 12px;
+    border-radius: 8px;
+    background: var(--ops-paper);
+  }
+  .deep-admin-finding .deep-inner .admin-finding-fact h3 { font-size: 18px; font-weight: 750; }
+  .deep-admin-finding .investigation-fact-value {
+    color: var(--ops-ink); font-size: 21px; font-weight: 800; line-height: 1.3; white-space: pre-wrap;
+  }
+  .deep-admin-finding .deep-inner :is(.investigation-technical, .admin-review-identifiers) summary {
+    width: fit-content;
+    max-width: 100%;
+    padding-block: 7px;
+    color: var(--ops-navy);
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .deep-admin-finding .investigation-fact-data {
+    margin-top: 5px;
+    padding: 10px;
+    border-radius: 6px;
+    background: #eef5f8;
+    color: var(--ops-ink);
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .deep-admin-finding .admin-finding-sequence .investigation-band { background: var(--ops-navy); color: white; }
+  .deep-admin-finding .investigation-timeline { position: relative; margin-top: 16px; padding-inline-start: 44px; }
+  .deep-admin-finding .investigation-timeline::before {
+    content: '';
+    position: absolute;
+    inset: 14px auto 12px 14px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--ops-rule);
+  }
+  .deep-admin-finding .investigation-timeline .admin-finding-occurrence {
+    position: relative;
+    padding: 1px 0 4px;
+    border: 0;
+    background: transparent;
+  }
+  .deep-admin-finding .investigation-timeline .admin-finding-occurrence + li { margin-top: 20px; }
+  .deep-admin-finding .investigation-marker {
+    position: absolute;
+    inset: 0 auto auto -44px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--finding-frame);
+    border-radius: 8px;
+    background: var(--ops-cyan);
+    color: var(--ops-ink);
+    box-shadow: 2px 2px 0 var(--finding-frame);
+  }
+  .deep-admin-finding .investigation-review-marker { background: var(--ops-amber); }
+  .deep-admin-finding .investigation-event-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .deep-admin-finding .investigation-event-facts,
+  .deep-admin-finding .investigation-review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 8px;
+    color: var(--ops-ink);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .deep-admin-finding .investigation-event-facts > div { min-width: 0; }
+  .deep-admin-finding .investigation-event-facts dt { font-size: 14px; font-weight: 600; }
+  .deep-admin-finding .investigation-event-facts dd { font-weight: 750; }
+  .deep-admin-finding .investigation-event-note {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-inline-start: 4px solid var(--ops-navy);
+    border-radius: 0 7px 7px 0;
+    background: #e5f4fc;
+  }
+  .deep-admin-finding .investigation-event-note > p + p { margin-top: 2px; }

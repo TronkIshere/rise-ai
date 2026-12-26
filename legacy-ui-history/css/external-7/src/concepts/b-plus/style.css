@@ -1,0 +1,1836 @@
+/**
+ * CONCEPT B+ — CỘNG ĐỒNG ĐỒNG HÀNH (COMMUNITY SIGNATURE)
+ * Visual Identity System: "Rise Path — Connected Moments of Impact"
+ *
+ * Scoped under `.cbp` with `cbp-` class prefixes so that Baseline Concept B (`.cb`)
+ * remains 100% untouched for side-by-side Before / After comparison.
+ */
+
+.cbp {
+  /* Core Concept B Palette Foundation */
+  --cbp-forest: #174E41;
+  --cbp-forest-deep: #113B31;
+  --cbp-ink: #163D35;
+  --cbp-soft: #EAF1E8;
+  --cbp-soft-mid: #D8E6D5;
+  --cbp-lime: #D9E7B3;
+  --cbp-lime-bright: #E4F0C2;
+  --cbp-ivory: #F8F5EC;
+  --cbp-ivory-warm: #F2EDE0;
+  --cbp-white: #FFFFFF;
+  --cbp-muted: #42635A;
+  --cbp-border: #C2D5C0;
+  --cbp-border-strong: #8FB19B;
+
+  /* Restrained Functional Secondary Accents (WCAG AA compliant) */
+  --cbp-clay: #A84E2E;
+  --cbp-clay-soft: #F9ECE6;
+  --cbp-clay-border: #E5C1B0;
+
+  --cbp-teal: #1B5966;
+  --cbp-teal-soft: #E5F2F4;
+  --cbp-teal-border: #ABD0D8;
+
+  --cbp-amber: #7D490E;
+  --cbp-amber-soft: #FDF3DF;
+  --cbp-amber-border: #E8C98E;
+
+  --cbp-crimson: #962631;
+  --cbp-crimson-soft: #FCEBEC;
+  --cbp-crimson-border: #E7B3B8;
+
+  /* Typography */
+  --cbp-font-display: 'Bricolage Grotesque', 'Be Vietnam Pro', system-ui, sans-serif;
+  --cbp-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --cbp-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  background: var(--cbp-ivory);
+  color: var(--cbp-ink);
+  font-family: var(--cbp-font-sans);
+  line-height: 1.62;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+.cbp *,
+.cbp *::before,
+.cbp *::after {
+  box-sizing: border-box;
+}
+
+.cbp a:not([class]) {
+  color: inherit;
+}
+
+.cbp :focus-visible {
+  outline: 3px solid var(--cbp-forest);
+  outline-offset: 3px;
+}
+
+.cbp-wrap {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+@media (max-width: 720px) {
+  .cbp-wrap {
+    padding: 0 1.1rem;
+  }
+}
+
+/* ───────────────────────── TOP BANNER & NAVIGATION ───────────────────────── */
+.cbp-sim-banner {
+  background: var(--cbp-forest-deep);
+  color: var(--cbp-ivory);
+  font-size: 0.8rem;
+  border-bottom: 1px solid rgba(217, 231, 179, 0.24);
+  padding: 0.48rem 0;
+}
+
+.cbp-sim-banner__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+}
+
+.cbp-sim-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.62rem;
+  border-radius: 999px;
+}
+
+.cbp-sim-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--cbp-forest);
+}
+
+.cbp-header {
+  position: sticky;
+  top: var(--studio-bar-h, 0px);
+  z-index: 30;
+  background: var(--cbp-ivory);
+  border-bottom: 1.5px solid var(--cbp-border);
+}
+
+.cbp-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.78rem 0;
+  flex-wrap: wrap;
+}
+
+.cbp-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  color: var(--cbp-ink);
+}
+
+.cbp-brand__emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: var(--cbp-forest);
+  color: var(--cbp-lime);
+  display: grid;
+  place-items: center;
+  box-shadow: 3px 3px 0 var(--cbp-lime);
+  flex-shrink: 0;
+}
+
+.cbp-brand__title {
+  font-family: var(--cbp-font-display);
+  font-weight: 800;
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+  display: block;
+  line-height: 1.1;
+}
+
+.cbp-brand__sub {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--cbp-muted);
+  font-weight: 600;
+}
+
+.cbp-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  background: var(--cbp-white);
+  padding: 0.28rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--cbp-border);
+}
+
+.cbp-nav__group-sep {
+  width: 1px;
+  height: 20px;
+  background: var(--cbp-border);
+  margin: 0 0.2rem;
+}
+
+.cbp-nav__link {
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cbp-ink);
+  padding: 0.4rem 0.82rem;
+  border-radius: 999px;
+  transition: background 140ms ease, color 140ms ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cbp-nav__link:hover {
+  background: var(--cbp-soft);
+}
+
+.cbp-nav__link[aria-current='page'] {
+  background: var(--cbp-forest);
+  color: var(--cbp-white);
+}
+
+.cbp-nav__role-tag {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  font-weight: 800;
+}
+
+.cbp-nav__link[aria-current='page'] .cbp-nav__role-tag {
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+}
+
+.cbp-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cbp-compare-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.44rem 0.85rem;
+  border-radius: 999px;
+  background: var(--cbp-soft);
+  color: var(--cbp-forest);
+  border: 1.5px solid var(--cbp-border-strong);
+}
+
+.cbp-compare-pill:hover {
+  background: var(--cbp-lime);
+}
+
+/* ───────────────────────── RISE PATH SIGNATURE MOTIF ───────────────────────── */
+.cbp-sec-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 999px;
+  padding: 0.25rem 0.85rem 0.25rem 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--cbp-forest);
+  margin-bottom: 0.75rem;
+  box-shadow: 0 2px 0 rgba(23, 78, 65, 0.08);
+}
+
+.cbp-sec-index__node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 0.58rem;
+  border-radius: 999px;
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  font-family: var(--cbp-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cbp-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 1.85rem;
+}
+
+.cbp-sec-title {
+  font-family: var(--cbp-font-display);
+  font-size: clamp(1.65rem, 2.7vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: var(--cbp-ink);
+  margin: 0;
+}
+
+.cbp-sec-sub {
+  font-size: 0.96rem;
+  color: var(--cbp-muted);
+  max-width: 62ch;
+  margin: 0.45rem 0 0;
+}
+
+.cbp-path-divider {
+  width: 100%;
+  height: 28px;
+  display: block;
+  overflow: visible;
+  margin: 0.25rem 0;
+}
+
+/* Buttons */
+.cbp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-family: var(--cbp-font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.72rem 1.3rem;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+}
+
+.cbp-btn:active {
+  transform: translateY(1px);
+}
+
+.cbp-btn--lime {
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  border-color: var(--cbp-forest-deep);
+  box-shadow: 0 3px 0 var(--cbp-forest-deep);
+}
+
+.cbp-btn--lime:hover {
+  background: var(--cbp-lime-bright);
+}
+
+.cbp-btn--forest {
+  background: var(--cbp-forest);
+  color: var(--cbp-white);
+  border-color: var(--cbp-forest-deep);
+  box-shadow: 0 3px 0 var(--cbp-lime);
+}
+
+.cbp-btn--forest:hover {
+  background: var(--cbp-forest-deep);
+}
+
+.cbp-btn--outline {
+  background: var(--cbp-white);
+  color: var(--cbp-forest);
+  border-color: var(--cbp-border-strong);
+}
+
+.cbp-btn--outline:hover {
+  background: var(--cbp-soft);
+  border-color: var(--cbp-forest);
+}
+
+.cbp-btn--ghost-light {
+  background: #1E5D4E;
+  color: var(--cbp-white);
+  border-color: #8FB19B;
+}
+
+.cbp-btn--ghost-light:hover {
+  background: #266E5D;
+}
+
+.cbp-btn--sm {
+  font-size: 0.8rem;
+  padding: 0.44rem 0.88rem;
+}
+
+/* ───────────────────────── SIGNATURE #9: STATUS & VERIFICATION SEALS ───────────────────────── */
+.cbp-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.24rem 0.65rem 0.24rem 0.48rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--cbp-border-strong);
+  background: var(--cbp-white);
+  color: var(--cbp-ink);
+  white-space: nowrap;
+}
+
+.cbp-seal__glyph {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cbp-seal__code {
+  font-family: var(--cbp-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding-right: 0.35rem;
+  border-right: 1px solid currentColor;
+  opacity: 0.85;
+}
+
+.cbp-seal--verified,
+.cbp-seal--done {
+  background: var(--cbp-soft);
+  border-color: var(--cbp-forest);
+  color: var(--cbp-forest-deep);
+}
+.cbp-seal--verified .cbp-seal__glyph,
+.cbp-seal--done .cbp-seal__glyph {
+  background: var(--cbp-forest);
+  color: var(--cbp-lime);
+}
+
+.cbp-seal--active {
+  background: var(--cbp-lime-bright);
+  border-color: var(--cbp-forest);
+  color: var(--cbp-forest-deep);
+}
+.cbp-seal--active .cbp-seal__glyph {
+  background: var(--cbp-forest-deep);
+  color: var(--cbp-lime);
+}
+
+.cbp-seal--pending,
+.cbp-seal--advisory {
+  background: var(--cbp-amber-soft);
+  border-color: var(--cbp-amber-border);
+  border-style: dashed;
+  color: var(--cbp-amber);
+}
+.cbp-seal--pending .cbp-seal__glyph,
+.cbp-seal--advisory .cbp-seal__glyph {
+  background: var(--cbp-amber);
+  color: var(--cbp-white);
+}
+
+.cbp-seal--planned,
+.cbp-seal--neutral {
+  background: var(--cbp-ivory);
+  border-color: var(--cbp-border-strong);
+  color: var(--cbp-muted);
+}
+.cbp-seal--planned .cbp-seal__glyph,
+.cbp-seal--neutral .cbp-seal__glyph {
+  background: var(--cbp-border-strong);
+  color: var(--cbp-ink);
+}
+
+.cbp-seal--alert {
+  background: var(--cbp-crimson-soft);
+  border-color: var(--cbp-crimson-border);
+  color: var(--cbp-crimson);
+}
+.cbp-seal--alert .cbp-seal__glyph {
+  background: var(--cbp-crimson);
+  color: var(--cbp-white);
+}
+
+.cbp-seal--civic {
+  background: var(--cbp-teal-soft);
+  border-color: var(--cbp-teal-border);
+  color: var(--cbp-teal);
+}
+.cbp-seal--civic .cbp-seal__glyph {
+  background: var(--cbp-teal);
+  color: var(--cbp-white);
+}
+
+/* ───────────────────────── SIGNATURE #5: SIMULATED FUNDING PROGRESS GAUGE ───────────────────────── */
+.cbp-gauge {
+  background: var(--cbp-ivory);
+  border: 1.5px solid var(--cbp-border);
+  border-radius: 16px;
+  padding: 0.9rem 1rem;
+}
+
+.cbp-gauge--compact {
+  padding: 0.7rem 0.85rem;
+  border-radius: 14px;
+}
+
+.cbp-gauge__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.cbp-gauge__raised {
+  font-family: var(--cbp-font-display);
+  font-weight: 800;
+  font-size: 1.12rem;
+  color: var(--cbp-forest-deep);
+}
+
+.cbp-gauge--compact .cbp-gauge__raised {
+  font-size: 0.98rem;
+}
+
+.cbp-gauge__sim-tag {
+  font-family: var(--cbp-font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--cbp-muted);
+  background: var(--cbp-soft);
+  padding: 0.1rem 0.42rem;
+  border-radius: 6px;
+  margin-left: 0.35rem;
+}
+
+.cbp-gauge__pct {
+  font-family: var(--cbp-font-mono);
+  font-weight: 700;
+  font-size: 0.84rem;
+  color: var(--cbp-forest);
+  background: var(--cbp-lime);
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+}
+
+.cbp-gauge__track {
+  position: relative;
+  height: 12px;
+  background: var(--cbp-soft-mid);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(23, 78, 65, 0.16);
+}
+
+.cbp-gauge__fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--cbp-forest) 0%, #24735F 75%, var(--cbp-lime) 100%);
+  border-radius: 999px;
+}
+
+.cbp-gauge__ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cbp-gauge__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(248, 245, 236, 0.92);
+}
+
+.cbp-gauge__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-top: 0.48rem;
+  font-size: 0.76rem;
+  color: var(--cbp-muted);
+}
+
+/* ───────────────────────── SIGNATURE #3: COMMUNITY PULSE HERO (HOME) ───────────────────────── */
+.cbp-hero {
+  position: relative;
+  background: var(--cbp-forest);
+  color: var(--cbp-ivory);
+  padding: 3.2rem 0 3.6rem;
+  border-bottom: 4px solid var(--cbp-lime);
+  overflow: hidden;
+}
+
+.cbp-hero__bg-arc {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.cbp-hero__grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 2.6rem;
+  align-items: center;
+}
+
+@media (max-width: 960px) {
+  .cbp-hero__grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+.cbp-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: rgba(217, 231, 179, 0.14);
+  border: 1px solid rgba(217, 231, 179, 0.45);
+  color: var(--cbp-lime);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.32rem 0.88rem;
+  border-radius: 999px;
+  margin-bottom: 1.1rem;
+}
+
+.cbp-hero__title {
+  font-family: var(--cbp-font-display);
+  font-size: clamp(2.15rem, 4.1vw, 3.45rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  margin: 0 0 1rem;
+  color: var(--cbp-white);
+}
+
+.cbp-hero__title-accent {
+  color: var(--cbp-lime);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 231, 179, 0.45);
+  text-underline-offset: 6px;
+}
+
+.cbp-hero__lead {
+  font-size: 1.04rem;
+  color: rgba(248, 245, 236, 0.9);
+  max-width: 56ch;
+  margin: 0 0 1.5rem;
+}
+
+.cbp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1.85rem;
+}
+
+/* Rise Path 3-Node Pulse Strip inside Hero */
+.cbp-pulse-ribbon {
+  background: var(--cbp-forest-deep);
+  border: 1.5px solid #357A68;
+  border-radius: 20px;
+  padding: 1rem 1.15rem;
+}
+
+.cbp-pulse-ribbon__label {
+  font-family: var(--cbp-font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cbp-lime);
+  margin: 0 0 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cbp-pulse-nodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .cbp-pulse-nodes {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-pulse-node {
+  background: #184D40;
+  border: 1px solid #357A68;
+  border-radius: 14px;
+  padding: 0.68rem 0.8rem;
+}
+
+.cbp-pulse-node__step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--cbp-font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--cbp-lime);
+}
+
+.cbp-pulse-node strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--cbp-white);
+  margin-top: 0.18rem;
+}
+
+.cbp-pulse-node span {
+  display: block;
+  font-size: 0.74rem;
+  color: rgba(248, 245, 236, 0.78);
+  margin-top: 0.15rem;
+}
+
+/* Layered Offset Arch Visual Frame in Hero Right Column */
+.cbp-hero-stage {
+  position: relative;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+.cbp-hero-stage__backplate {
+  position: absolute;
+  top: 18px;
+  right: 0;
+  bottom: 0;
+  left: 22px;
+  background: var(--cbp-lime);
+  border-radius: 36px 36px 24px 24px;
+  opacity: 0.92;
+}
+
+.cbp-hero-stage__card {
+  position: relative;
+  background: var(--cbp-ivory);
+  color: var(--cbp-ink);
+  border-radius: 32px 32px 22px 22px;
+  border: 2px solid var(--cbp-forest-deep);
+  overflow: hidden;
+  box-shadow: 0 18px 36px rgba(9, 32, 26, 0.28);
+}
+
+.cbp-hero-stage__art {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-bottom: 2px solid var(--cbp-forest-deep);
+  overflow: hidden;
+}
+
+.cbp-hero-stage__art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cbp-hero-stage__floating-pill {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  background: var(--cbp-forest-deep);
+  color: var(--cbp-lime);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--cbp-lime);
+}
+
+.cbp-hero-stage__loc-pill {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.85rem;
+  background: rgba(248, 245, 236, 0.96);
+  color: var(--cbp-forest-deep);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.26rem 0.7rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--cbp-forest);
+}
+
+.cbp-hero-stage__body {
+  padding: 1.15rem 1.3rem 1.25rem;
+}
+
+.cbp-hero-stage__title {
+  font-family: var(--cbp-font-display);
+  font-size: 1.26rem;
+  font-weight: 800;
+  margin: 0.35rem 0 0.4rem;
+  line-height: 1.22;
+}
+
+.cbp-hero-stage__title a {
+  color: var(--cbp-ink);
+  text-decoration: none;
+}
+
+.cbp-hero-stage__title a:hover {
+  color: var(--cbp-forest);
+  text-decoration: underline;
+}
+
+.cbp-hero-stage__mini-path {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  margin: 0.75rem 0;
+  padding: 0.5rem 0.68rem;
+  background: var(--cbp-soft);
+  border-radius: 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* ───────────────────────── HOME SPOTLIGHT (ASYMMETRIC EDITORIAL SHOWCASE) ───────────────────────── */
+.cbp-section {
+  padding: 3.4rem 0;
+}
+
+.cbp-section--soft {
+  background: var(--cbp-soft);
+  border-top: 1.5px solid var(--cbp-border);
+  border-bottom: 1.5px solid var(--cbp-border);
+}
+
+.cbp-section--white {
+  background: var(--cbp-white);
+  border-top: 1.5px solid var(--cbp-border);
+  border-bottom: 1.5px solid var(--cbp-border);
+}
+
+.cbp-spotlight {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+@media (max-width: 960px) {
+  .cbp-spotlight {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-spotlight__main {
+  background: var(--cbp-white);
+  border: 2px solid var(--cbp-forest);
+  border-radius: 28px;
+  padding: 1.6rem;
+  box-shadow: 6px 6px 0 var(--cbp-lime);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.cbp-spotlight__side {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cbp-spotlight__dossier {
+  background: var(--cbp-forest-deep);
+  color: var(--cbp-ivory);
+  border-radius: 24px;
+  padding: 1.35rem;
+  border: 1.5px solid var(--cbp-forest);
+  flex: 1;
+}
+
+.cbp-spotlight__dossier h3 {
+  font-family: var(--cbp-font-display);
+  font-size: 1.08rem;
+  color: var(--cbp-lime);
+  margin: 0 0 0.75rem;
+}
+
+.cbp-spotlight__ms-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.cbp-spotlight__ms-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.55rem 0.7rem;
+  border-radius: 12px;
+  background: #184D40;
+  border: 1px solid #357A68;
+  font-size: 0.82rem;
+}
+
+.cbp-spotlight__ms-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  font-family: var(--cbp-font-mono);
+  font-weight: 700;
+  font-size: 0.75rem;
+  display: grid;
+  place-items: center;
+}
+
+/* ───────────────────────── SIGNATURE #2: CATEGORY PATH SELECTOR ───────────────────────── */
+.cbp-cat-rail {
+  position: relative;
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 22px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.cbp-cat-rail__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--cbp-muted);
+  font-weight: 700;
+}
+
+.cbp-cat-rail__track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cbp-cat-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.9rem 0.48rem 0.55rem;
+  border-radius: 14px;
+  border: 1.5px solid var(--cbp-border);
+  background: var(--cbp-ivory);
+  color: var(--cbp-ink);
+  font-family: var(--cbp-font-sans);
+  font-size: 0.83rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 130ms ease;
+}
+
+.cbp-cat-node:hover {
+  border-color: var(--cbp-forest);
+  background: var(--cbp-soft);
+  transform: translateY(-1px);
+}
+
+.cbp-cat-node[aria-pressed='true'],
+.cbp-cat-node[data-active='true'] {
+  background: var(--cbp-forest);
+  color: var(--cbp-white);
+  border-color: var(--cbp-forest-deep);
+  box-shadow: 0 3px 0 var(--cbp-lime);
+}
+
+.cbp-cat-node__icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--cbp-white);
+  color: var(--cbp-forest);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cbp-cat-node[aria-pressed='true'] .cbp-cat-node__icon,
+.cbp-cat-node[data-active='true'] .cbp-cat-node__icon {
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+}
+
+.cbp-cat-node__count {
+  font-family: var(--cbp-font-mono);
+  font-size: 0.72rem;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(23, 78, 65, 0.1);
+}
+
+.cbp-cat-node[aria-pressed='true'] .cbp-cat-node__count,
+.cbp-cat-node[data-active='true'] .cbp-cat-node__count {
+  background: rgba(217, 231, 179, 0.22);
+  color: var(--cbp-lime);
+}
+
+/* ───────────────────────── SIGNATURE #1: CAMPAIGN STORY CARDS & DISCOVERY MOSAIC ───────────────────────── */
+.cbp-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.35rem;
+}
+
+.cbp-mosaic__span-12 {
+  grid-column: span 12;
+}
+.cbp-mosaic__span-7 {
+  grid-column: span 7;
+}
+.cbp-mosaic__span-5 {
+  grid-column: span 5;
+}
+.cbp-mosaic__span-4 {
+  grid-column: span 4;
+}
+.cbp-mosaic__span-6 {
+  grid-column: span 6;
+}
+
+@media (max-width: 1024px) {
+  .cbp-mosaic__span-7,
+  .cbp-mosaic__span-5,
+  .cbp-mosaic__span-4,
+  .cbp-mosaic__span-6 {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 680px) {
+  .cbp-mosaic__span-12,
+  .cbp-mosaic__span-7,
+  .cbp-mosaic__span-5,
+  .cbp-mosaic__span-4,
+  .cbp-mosaic__span-6 {
+    grid-column: span 12;
+  }
+}
+
+.cbp-card {
+  position: relative;
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 24px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+.cbp-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--cbp-forest);
+  box-shadow: 0 8px 22px rgba(22, 61, 53, 0.1), 4px 4px 0 var(--cbp-lime);
+}
+
+/* Signature Notched Top Tab on Cards */
+.cbp-card__notch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 1rem;
+  background: var(--cbp-soft);
+  border-bottom: 1.5px solid var(--cbp-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.cbp-card__cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--cbp-forest-deep);
+  background: var(--cbp-lime);
+  padding: 0.14rem 0.6rem;
+  border-radius: 999px;
+  font-weight: 800;
+}
+
+.cbp-card__loc {
+  color: var(--cbp-muted);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cbp-card__art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-bottom: 1.5px solid var(--cbp-border);
+  overflow: hidden;
+  background: var(--cbp-soft);
+}
+
+.cbp-card--portrait .cbp-card__art {
+  aspect-ratio: 16 / 10;
+}
+
+.cbp-card__art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Milestone Mini-Path Overlay at bottom of Card Artwork */
+.cbp-card__ms-strip {
+  position: absolute;
+  left: 0.7rem;
+  right: 0.7rem;
+  bottom: 0.65rem;
+  background: var(--cbp-forest-deep);
+  color: var(--cbp-ivory);
+  padding: 0.32rem 0.65rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.72rem;
+  border: 1px solid #357A68;
+}
+
+.cbp-card__ms-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.cbp-ms-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cbp-lime);
+}
+
+.cbp-ms-dot--done {
+  background: var(--cbp-lime);
+}
+
+.cbp-ms-dot--active {
+  background: #38B28B;
+  box-shadow: 0 0 0 2px rgba(217, 231, 179, 0.35);
+}
+
+.cbp-ms-dot--planned {
+  background: transparent;
+}
+
+.cbp-card__body {
+  padding: 1.15rem 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex: 1;
+}
+
+.cbp-card__title {
+  font-family: var(--cbp-font-display);
+  font-size: 1.16rem;
+  font-weight: 800;
+  line-height: 1.24;
+  margin: 0;
+  color: var(--cbp-ink);
+}
+
+.cbp-card__title a {
+  color: var(--cbp-ink);
+  text-decoration: none;
+}
+
+.cbp-card__title a:hover {
+  color: var(--cbp-forest);
+  text-decoration: underline;
+}
+
+.cbp-card__desc {
+  font-size: 0.88rem;
+  color: var(--cbp-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cbp-card__org {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--cbp-border);
+  font-size: 0.78rem;
+}
+
+.cbp-card__org-name {
+  font-weight: 700;
+  color: var(--cbp-ink);
+}
+
+.cbp-card__foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+}
+
+/* Featured Wide Banner Card in Discovery Mosaic */
+.cbp-card--feature {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  border: 2px solid var(--cbp-forest);
+  box-shadow: 6px 6px 0 var(--cbp-lime);
+}
+
+@media (max-width: 860px) {
+  .cbp-card--feature {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-card--feature .cbp-card__art {
+  aspect-ratio: auto;
+  min-height: 270px;
+  border-bottom: 0;
+  border-right: 2px solid var(--cbp-forest);
+}
+
+@media (max-width: 860px) {
+  .cbp-card--feature .cbp-card__art {
+    border-right: 0;
+    border-bottom: 2px solid var(--cbp-forest);
+  }
+}
+
+/* Horizon Compact Card Variant */
+.cbp-card--horizon {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .cbp-card--horizon {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-card--horizon .cbp-card__art {
+  aspect-ratio: auto;
+  min-height: 165px;
+  border-bottom: 0;
+  border-right: 1.5px solid var(--cbp-border);
+}
+
+/* ───────────────────────── SIGNATURE #4: RISE PATH MILESTONE TIMELINE ───────────────────────── */
+.cbp-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.cbp-ms-node-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .cbp-ms-node-card {
+    grid-template-columns: 44px 1fr;
+    gap: 0.7rem;
+  }
+}
+
+.cbp-ms-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cbp-ms-marker {
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-family: var(--cbp-font-mono);
+  font-weight: 700;
+  font-size: 0.88rem;
+  border: 2px solid var(--cbp-border-strong);
+  background: var(--cbp-white);
+  color: var(--cbp-ink);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.cbp-ms-marker--done {
+  background: var(--cbp-forest);
+  color: var(--cbp-lime);
+  border-color: var(--cbp-forest-deep);
+  border-radius: 999px;
+  box-shadow: 0 0 0 4px var(--cbp-soft);
+}
+
+.cbp-ms-marker--active {
+  background: var(--cbp-lime);
+  color: var(--cbp-forest-deep);
+  border-color: var(--cbp-forest-deep);
+  box-shadow: 0 0 0 4px rgba(217, 231, 179, 0.55);
+}
+
+.cbp-ms-marker--planned {
+  background: var(--cbp-ivory);
+  color: var(--cbp-muted);
+  border-style: dashed;
+}
+
+.cbp-ms-connector {
+  width: 3px;
+  flex: 1;
+  min-height: 24px;
+  background: var(--cbp-border-strong);
+  margin: 4px 0;
+}
+
+.cbp-ms-connector--done {
+  background: var(--cbp-forest);
+}
+
+.cbp-ms-connector--planned {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--cbp-border-strong) 0,
+    var(--cbp-border-strong) 6px,
+    transparent 6px,
+    transparent 11px
+  );
+}
+
+.cbp-ms-panel {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 22px;
+  padding: 1.2rem 1.35rem;
+}
+
+.cbp-ms-panel--done {
+  border-left: 5px solid var(--cbp-forest);
+}
+
+.cbp-ms-panel--active {
+  border: 2px solid var(--cbp-forest);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F9F3 100%);
+  box-shadow: 4px 4px 0 var(--cbp-lime);
+}
+
+.cbp-ms-panel--planned {
+  background: var(--cbp-ivory);
+  border-style: dashed;
+}
+
+.cbp-ms-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.55rem;
+}
+
+.cbp-ms-panel__title {
+  font-family: var(--cbp-font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.cbp-ms-SpecGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--cbp-border);
+}
+
+.cbp-ms-spec {
+  background: var(--cbp-soft);
+  border-radius: 12px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.cbp-ms-spec dt {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cbp-muted);
+  font-weight: 700;
+  margin-bottom: 0.15rem;
+}
+
+.cbp-ms-spec dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--cbp-ink);
+}
+
+/* ───────────────────────── DETAIL PAGE DISTINCT FUNCTIONAL ZONES ───────────────────────── */
+.cbp-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 390px;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .cbp-detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-detail-sticky {
+  position: sticky;
+  top: calc(var(--studio-bar-h, 0px) + 74px);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* Zone 1: Editorial Story Frame (Warm Ivory + Terracotta Accent Bar) */
+.cbp-story-sheet {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-top: 5px solid var(--cbp-clay);
+  border-radius: 24px;
+  padding: 1.65rem;
+  margin-bottom: 1.6rem;
+}
+
+/* Zone 2: Expected Outcomes Matrix (Soft Green + Lime Accents) */
+.cbp-outcome-matrix {
+  background: var(--cbp-soft);
+  border: 1.5px solid var(--cbp-forest);
+  border-radius: 24px;
+  padding: 1.5rem;
+  margin-bottom: 1.6rem;
+}
+
+/* Zone 3: Civic Transparency & Budget Dossier (Teal/Slate Ledger Style) */
+.cbp-civic-dossier {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-teal-border);
+  border-left: 5px solid var(--cbp-teal);
+  border-radius: 22px;
+  padding: 1.45rem;
+  margin-top: 1.6rem;
+}
+
+.cbp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.cbp-table th,
+.cbp-table td {
+  padding: 0.68rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--cbp-border);
+}
+
+.cbp-table th {
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cbp-muted);
+  background: var(--cbp-ivory);
+}
+
+.cbp-table td.cbp-num,
+.cbp-table th.cbp-num {
+  text-align: right;
+  font-family: var(--cbp-font-mono);
+}
+
+/* ───────────────────────── SIGNATURE #6: DONOR CONTRIBUTION JOURNEY ITEM ───────────────────────── */
+.cbp-journey-card {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 22px;
+  padding: 1.25rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  position: relative;
+}
+
+.cbp-journey-card--pending {
+  border-left: 6px solid var(--cbp-amber);
+}
+
+.cbp-journey-card--confirmed {
+  border-left: 6px solid var(--cbp-forest);
+}
+
+.cbp-journey-card--refund {
+  border-left: 6px solid var(--cbp-teal);
+}
+
+.cbp-journey-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.cbp-receipt-code {
+  font-family: var(--cbp-font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--cbp-ivory);
+  border: 1px solid var(--cbp-border);
+  padding: 0.2rem 0.55rem;
+  border-radius: 8px;
+  color: var(--cbp-forest-deep);
+}
+
+.cbp-journey-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  background: var(--cbp-ivory);
+  border: 1px solid var(--cbp-border);
+  border-radius: 14px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.76rem;
+}
+
+@media (max-width: 640px) {
+  .cbp-journey-steps {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-journey-step {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--cbp-muted);
+}
+
+.cbp-journey-step[data-reached='true'] {
+  color: var(--cbp-forest-deep);
+  font-weight: 700;
+}
+
+.cbp-journey-step__dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.64rem;
+  flex-shrink: 0;
+}
+
+.cbp-journey-step[data-reached='true'] .cbp-journey-step__dot {
+  background: var(--cbp-forest);
+  color: var(--cbp-lime);
+  border-color: var(--cbp-forest);
+}
+
+/* ───────────────────────── SIGNATURE #7: CREATOR WORKFLOW STEP MAP ───────────────────────── */
+.cbp-phase-map {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (max-width: 900px) {
+  .cbp-phase-map {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-phase-cluster {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 22px;
+  padding: 1.15rem;
+}
+
+.cbp-phase-cluster--planning {
+  border-top: 5px solid var(--cbp-clay);
+}
+
+.cbp-phase-cluster--execution {
+  border-top: 5px solid var(--cbp-forest);
+}
+
+.cbp-phase-cluster--evidence {
+  border-top: 5px solid var(--cbp-teal);
+}
+
+.cbp-phase-cluster__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.cbp-phase-cluster__title {
+  font-family: var(--cbp-font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.cbp-wf-step {
+  background: var(--cbp-ivory);
+  border: 1px solid var(--cbp-border);
+  border-radius: 14px;
+  padding: 0.7rem 0.85rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.cbp-wf-step:last-child {
+  margin-bottom: 0;
+}
+
+.cbp-wf-step--current {
+  background: var(--cbp-soft);
+  border: 1.5px solid var(--cbp-forest);
+  box-shadow: 3px 3px 0 var(--cbp-lime);
+}
+
+/* ───────────────────────── SIGNATURE #8: ADMIN TRUST OPERATIONS QUEUE ITEM ───────────────────────── */
+.cbp-ops-item {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-left: 6px solid var(--cbp-forest);
+  border-radius: 18px;
+  padding: 1.15rem 1.3rem;
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .cbp-ops-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-ops-item--urgent {
+  border-left-color: var(--cbp-crimson);
+  background: linear-gradient(90deg, #FFF8F8 0%, #FFFFFF 18%);
+}
+
+.cbp-ops-item--review {
+  border-left-color: var(--cbp-amber);
+}
+
+.cbp-ops-decision-box {
+  background: var(--cbp-ivory);
+  border: 1.5px solid var(--cbp-border);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* ───────────────────────── SIGNATURE #10: EMPTY / LOADING / ERROR STATES ───────────────────────── */
+.cbp-state-box {
+  background: var(--cbp-white);
+  border: 2px dashed var(--cbp-border-strong);
+  border-radius: 26px;
+  padding: 2.4rem 1.6rem;
+  text-align: center;
+  max-width: 640px;
+  margin: 1.5rem auto;
+}
+
+.cbp-state-box--error {
+  border-color: var(--cbp-crimson-border);
+  background: var(--cbp-crimson-soft);
+}
+
+.cbp-state-box__art {
+  width: 140px;
+  height: 76px;
+  margin: 0 auto 1rem;
+  display: block;
+}
+
+/* Search & Filter Controls */
+.cbp-filter-bar {
+  background: var(--cbp-white);
+  border: 1.5px solid var(--cbp-border-strong);
+  border-radius: 20px;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+
+.cbp-search-input-wrap {
+  position: relative;
+  flex: 1 1 300px;
+  display: flex;
+  align-items: center;
+}
+
+.cbp-search-input {
+  width: 100%;
+  font-family: var(--cbp-font-sans);
+  font-size: 0.92rem;
+  padding: 0.65rem 1rem 0.65rem 2.4rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--cbp-border-strong);
+  background: var(--cbp-ivory);
+  color: var(--cbp-ink);
+}
+
+.cbp-search-icon {
+  position: absolute;
+  left: 0.9rem;
+  color: var(--cbp-muted);
+  pointer-events: none;
+}
+
+.cbp-input,
+.cbp-select,
+.cbp-textarea {
+  width: 100%;
+  font-family: var(--cbp-font-sans);
+  font-size: 0.88rem;
+  padding: 0.58rem 0.8rem;
+  border-radius: 12px;
+  border: 1.5px solid var(--cbp-border-strong);
+  background: var(--cbp-white);
+  color: var(--cbp-ink);
+}
+
+.cbp-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cbp-ink);
+  margin-bottom: 0.3rem;
+}
+
+/* Footer */
+.cbp-footer {
+  background: var(--cbp-forest-deep);
+  color: rgba(248, 245, 236, 0.88);
+  padding: 2.8rem 0 2.4rem;
+  margin-top: 3rem;
+  border-top: 4px solid var(--cbp-lime);
+}
+
+.cbp-footer__grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr;
+  gap: 2rem;
+}
+
+@media (max-width: 820px) {
+  .cbp-footer__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cbp-footer h3 {
+  font-family: var(--cbp-font-display);
+  color: var(--cbp-lime);
+  font-size: 0.98rem;
+  margin: 0 0 0.65rem;
+}
+
+.cbp-footer ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.cbp-footer a {
+  color: rgba(248, 245, 236, 0.88);
+  text-decoration: none;
+}
+
+.cbp-footer a:hover {
+  color: var(--cbp-lime);
+  text-decoration: underline;
+}

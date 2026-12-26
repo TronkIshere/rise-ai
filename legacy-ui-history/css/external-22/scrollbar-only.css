@@ -1,0 +1,14 @@
+/* Rise AI PR #42 — U2 sidebar: hide the visual scrollbar only.
+   Keep overflow-y:auto, sticky, height, padding and scroll behavior unchanged.
+   Scoped to Campaign Detail on desktop; document scrollbar is unaffected. */
+@media (min-width: 1001px) {
+  .campaign-detail-flow .campaign-flow-aside {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .campaign-detail-flow .campaign-flow-aside::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
