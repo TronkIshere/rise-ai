@@ -1,0 +1,1711 @@
+diff --git a/rise-ai-backend/docs/api/openapi-v1.json b/rise-ai-backend/docs/api/openapi-v1.json
+index 80fb99d..72cc870 100644
+--- a/rise-ai-backend/docs/api/openapi-v1.json
++++ b/rise-ai-backend/docs/api/openapi-v1.json
+@@ -165,6 +165,37 @@
+         },
+         "type" : "object"
+       },
++      "ApiError" : {
++        "properties" : {
++          "code" : {
++            "type" : "string"
++          },
++          "correlationId" : {
++            "type" : "string"
++          },
++          "message" : {
++            "type" : "string"
++          },
++          "path" : {
++            "type" : "string"
++          },
++          "status" : {
++            "format" : "int32",
++            "type" : "integer"
++          },
++          "timestamp" : {
++            "format" : "date-time",
++            "type" : "string"
++          },
++          "violations" : {
++            "items" : {
++              "$ref" : "#/components/schemas/FieldViolation"
++            },
++            "type" : "array"
++          }
++        },
++        "type" : "object"
++      },
+       "AssignDisputeRequest" : {
+         "properties" : {
+           "reviewerId" : {
+@@ -303,6 +334,111 @@
+         },
+         "type" : "object"
+       },
++      "CampaignMedia" : {
++        "properties" : {
++          "cover" : {
++            "allOf" : [ {
++              "$ref" : "#/components/schemas/CampaignMediaItem"
++            } ],
++            "nullable" : true,
++            "type" : "object"
++          },
++          "gallery" : {
++            "items" : {
++              "$ref" : "#/components/schemas/CampaignMediaItem"
++            },
++            "type" : "array"
++          }
++        },
++        "type" : "object"
++      },
++      "CampaignMediaChange" : {
++        "properties" : {
++          "cover" : {
++            "allOf" : [ {
++              "$ref" : "#/components/schemas/CampaignMediaRef"
++            } ],
++            "nullable" : true,
++            "type" : "object"
++          },
++          "expectedVersion" : {
++            "format" : "int64",
++            "type" : "integer"
++          },
++          "gallery" : {
++            "items" : {
++              "$ref" : "#/components/schemas/CampaignMediaRef"
++            },
++            "maxItems" : 10,
++            "minItems" : 0,
++            "type" : "array"
++          }
++        },
++        "required" : [ "cover", "gallery" ],
++        "type" : "object"
++      },
++      "CampaignMediaItem" : {
++        "properties" : {
++          "height" : {
++            "format" : "int32",
++            "type" : "integer"
++          },
++          "id" : {
++            "format" : "uuid",
++            "type" : "string"
++          },
++          "source" : {
++            "enum" : [ "UPLOAD", "LEGACY_URL" ],
++            "type" : "string"
++          },
++          "url" : {
++            "type" : "string"
++          },
++          "width" : {
++            "format" : "int32",
++            "type" : "integer"
++          }
++        },
++        "type" : "object"
++      },
++      "CampaignMediaRef" : {
++        "properties" : {
++          "mediaId" : {
++            "format" : "uuid",
++            "type" : "string"
++          },
++          "uploadId" : {
++            "format" : "uuid",
++            "type" : "string"
++          }
++        },
++        "type" : "object"
++      },
++      "CampaignMediaUpload" : {
++        "properties" : {
++          "bytes" : {
++            "format" : "int32",
++            "type" : "integer"
++          },
++          "expiresAt" : {
++            "format" : "date-time",
++            "type" : "string"
++          },
++          "height" : {
++            "format" : "int32",
++            "type" : "integer"
++          },
++          "uploadId" : {
++            "format" : "uuid",
++            "type" : "string"
++          },
++          "width" : {
++            "format" : "int32",
++            "type" : "integer"
++          }
++        },
++        "type" : "object"
++      },
+       "CampaignRequest" : {
+         "properties" : {
+           "beneficiaryCount" : {
+@@ -364,6 +500,9 @@
+             "minLength" : 0,
+             "type" : "string"
+           },
++          "mediaChange" : {
++            "$ref" : "#/components/schemas/CampaignMediaChange"
++          },
+           "minimumDonationAmount" : {
+             "exclusiveMinimum" : false,
+             "minimum" : 1.0,
+@@ -487,6 +626,9 @@
+           "location" : {
+             "type" : "string"
+           },
++          "media" : {
++            "$ref" : "#/components/schemas/CampaignMedia"
++          },
+           "minimumDonationAmount" : {
+             "type" : "number"
+           },
+@@ -529,6 +671,10 @@
+           "updatedAt" : {
+             "format" : "date-time",
+             "type" : "string"
++          },
++          "version" : {
++            "format" : "int64",
++            "type" : "integer"
+           }
+         },
+         "type" : "object"
+@@ -1232,6 +1378,17 @@
+         },
+         "type" : "object"
+       },
++      "FieldViolation" : {
++        "properties" : {
++          "field" : {
++            "type" : "string"
++          },
++          "message" : {
++            "type" : "string"
++          }
++        },
++        "type" : "object"
++      },
+       "FindingDetailResponse" : {
+         "properties" : {
+           "finding" : {
+@@ -2749,6 +2906,21 @@
+         },
+         "type" : "object"
+       },
++      "ResponseAPICampaignMediaUpload" : {
++        "properties" : {
++          "code" : {
++            "format" : "int32",
++            "type" : "integer"
++          },
++          "data" : {
++            "$ref" : "#/components/schemas/CampaignMediaUpload"
++          },
++          "message" : {
++            "type" : "string"
++          }
++        },
++        "type" : "object"
++      },
+       "ResponseAPICampaignResponse" : {
+         "properties" : {
+           "code" : {
+@@ -5678,6 +5850,96 @@
+         "tags" : [ "Authentication" ]
+       }
+     },
++    "/api/v1/campaign-media/uploads" : {
++      "post" : {
++        "description" : "One static JPEG, PNG or WebP, up to 5 MiB. Omit campaignId for creation. Temporary uploads expire after 24 hours.",
++        "operationId" : "uploadCampaignMedia",
++        "parameters" : [ {
++          "in" : "query",
++          "name" : "campaignId",
++          "required" : false,
++          "schema" : {
++            "format" : "uuid",
++            "type" : "string"
++          }
++        }, {
++          "in" : "header",
++          "name" : "Idempotency-Key",
++          "required" : false,
++          "schema" : {
++            "type" : "string"
++          }
++        } ],
++        "requestBody" : {
++          "content" : {
++            "multipart/form-data" : {
++              "schema" : {
++                "properties" : {
++                  "file" : {
++                    "format" : "binary",
++                    "type" : "string"
++                  }
++                },
++                "required" : [ "file" ],
++                "type" : "object"
++              }
++            }
++          }
++        },
++        "responses" : {
++          "201" : {
++            "content" : {
++              "*/*" : {
++                "schema" : {
++                  "$ref" : "#/components/schemas/ResponseAPICampaignMediaUpload"
++                }
++              }
++            },
++            "description" : "Temporary upload"
++          },
++          "429" : {
++            "content" : {
++              "application/json" : {
++                "schema" : {
++                  "$ref" : "#/components/schemas/ApiError"
++                }
++              }
++            },
++            "description" : "RATE_LIMITED or IMAGE_QUOTA_EXCEEDED",
++            "headers" : {
++              "Retry-After" : {
++                "description" : "Seconds to wait for RATE_LIMITED only",
++                "schema" : {
++                  "type" : "integer"
++                },
++                "style" : "simple"
++              }
++            }
++          }
++        },
++        "tags" : [ "campaign-media-controller" ]
++      }
++    },
++    "/api/v1/campaign-media/uploads/{uploadId}" : {
++      "delete" : {
++        "operationId" : "cancelCampaignUpload",
++        "parameters" : [ {
++          "in" : "path",
++          "name" : "uploadId",
++          "required" : true,
++          "schema" : {
++            "format" : "uuid",
++            "type" : "string"
++          }
++        } ],
++        "responses" : {
++          "204" : {
++            "description" : "No Content"
++          }
++        },
++        "tags" : [ "campaign-media-controller" ]
++      }
++    },
+     "/api/v1/campaigns" : {
+       "get" : {
+         "operationId" : "search_1",
+@@ -5736,6 +5998,14 @@
+       },
+       "post" : {
+         "operationId" : "create_2",
++        "parameters" : [ {
++          "in" : "header",
++          "name" : "Idempotency-Key",
++          "required" : false,
++          "schema" : {
++            "type" : "string"
++          }
++        } ],
+         "requestBody" : {
+           "content" : {
+             "application/json" : {
+@@ -6420,6 +6690,42 @@
+         "tags" : [ "Campaigns" ]
+       }
+     },
++    "/api/v1/campaigns/{id}/media/{mediaId}" : {
++      "get" : {
++        "operationId" : "readCampaignMedia",
++        "parameters" : [ {
++          "in" : "path",
++          "name" : "id",
++          "required" : true,
++          "schema" : {
++            "format" : "uuid",
++            "type" : "string"
++          }
++        }, {
++          "in" : "path",
++          "name" : "mediaId",
++          "required" : true,
++          "schema" : {
++            "format" : "uuid",
++            "type" : "string"
++          }
++        } ],
++        "responses" : {
++          "200" : {
++            "content" : {
++              "image/webp" : {
++                "schema" : {
++                  "format" : "binary",
++                  "type" : "string"
++                }
++              }
++            },
++            "description" : "Static WebP"
++          }
++        },
++        "tags" : [ "campaign-media-controller" ]
++      }
++    },
+     "/api/v1/campaigns/{id}/pause" : {
+       "post" : {
+         "operationId" : "pause",
+diff --git a/rise-ai-backend/src/main/java/com/riseai/configuration/OpenApiConfig.java b/rise-ai-backend/src/main/java/com/riseai/configuration/OpenApiConfig.java
+index 23ecc48..3efd342 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/configuration/OpenApiConfig.java
++++ b/rise-ai-backend/src/main/java/com/riseai/configuration/OpenApiConfig.java
+@@ -14,4 +14,22 @@ import org.springframework.context.annotation.Configuration;
+         security = @SecurityRequirement(name = "bearerAuth"))
+ @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
+ public class OpenApiConfig {
++    // OpenAPI 3.0 ignores nullable next to a bare reference. Wrap just these two properties.
++    @org.springframework.context.annotation.Bean
++    public org.springdoc.core.customizers.OpenApiCustomizer optionalCampaignCover() {
++        return api -> {
++            for (String name : java.util.List.of("CampaignMedia", "CampaignMediaChange")) {
++                var model = api.getComponents().getSchemas().get(name);
++                if (model == null) continue;
++                Object value = model.getProperties().get("cover");
++                if (value instanceof io.swagger.v3.oas.models.media.Schema<?> cover && cover.get$ref() != null) {
++                    var property = new io.swagger.v3.oas.models.media.ComposedSchema();
++                    property.setNullable(true);
++                    property.setType("object");
++                    property.addAllOfItem(cover);
++                    model.addProperty("cover", property);
++                }
++            }
++        };
++    }
+ }
+diff --git a/rise-ai-backend/src/main/java/com/riseai/configuration/RequestSizeLimitFilter.java b/rise-ai-backend/src/main/java/com/riseai/configuration/RequestSizeLimitFilter.java
+index 7f9619b..bebfbe0 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/configuration/RequestSizeLimitFilter.java
++++ b/rise-ai-backend/src/main/java/com/riseai/configuration/RequestSizeLimitFilter.java
+@@ -34,7 +34,7 @@ public class RequestSizeLimitFilter extends OncePerRequestFilter {
+     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+         long declared = request.getContentLengthLong();
+         boolean upload = "POST".equals(request.getMethod())
+-                && request.getRequestURI().matches("/api/v1/campaigns/[0-9a-fA-F-]{36}/milestone-images")
++                && (request.getRequestURI().equals("/api/v1/campaign-media/uploads") || request.getRequestURI().matches("/api/v1/campaigns/[0-9a-fA-F-]{36}/milestone-images"))
+                 && request.getContentType() != null
+                 && request.getContentType().toLowerCase(java.util.Locale.ROOT).startsWith("multipart/form-data;");
+         long limit = upload ? 6L * 1024 * 1024 : maxBytes;
+diff --git a/rise-ai-backend/src/main/java/com/riseai/configuration/ScheduledJobs.java b/rise-ai-backend/src/main/java/com/riseai/configuration/ScheduledJobs.java
+index 8a1749e..fc77d32 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/configuration/ScheduledJobs.java
++++ b/rise-ai-backend/src/main/java/com/riseai/configuration/ScheduledJobs.java
+@@ -23,10 +23,12 @@ import java.util.UUID;
+ @RequiredArgsConstructor
+ public class ScheduledJobs {
+     private final com.riseai.service.MilestoneImages milestoneImages;
++    private final com.riseai.service.CampaignService campaigns;
+ 
+     @Scheduled(fixedDelayString = "PT15M", initialDelayString = "PT1M")
+     public void purgeMilestoneImages() {
+         milestoneImages.purge();
++        campaigns.purgeMedia();
+     }
+ 
+     private final ReconciliationService reconciliationService;
+diff --git a/rise-ai-backend/src/main/java/com/riseai/configuration/SecurityConfig.java b/rise-ai-backend/src/main/java/com/riseai/configuration/SecurityConfig.java
+index 3d09e73..221ea7b 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/configuration/SecurityConfig.java
++++ b/rise-ai-backend/src/main/java/com/riseai/configuration/SecurityConfig.java
+@@ -79,7 +79,7 @@ public class SecurityConfig {
+         config.setAllowedOrigins(properties.security().corsAllowedOrigins());
+         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+         config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key", CorrelationIdFilter.HEADER));
+-        config.setExposedHeaders(List.of(CorrelationIdFilter.HEADER));
++        config.setExposedHeaders(List.of(CorrelationIdFilter.HEADER, "Retry-After"));
+         config.setMaxAge(3600L);
+         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+         source.registerCorsConfiguration("/**", config);
+diff --git a/rise-ai-backend/src/main/java/com/riseai/controller/CampaignController.java b/rise-ai-backend/src/main/java/com/riseai/controller/CampaignController.java
+index ad06944..bc97ab6 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/controller/CampaignController.java
++++ b/rise-ai-backend/src/main/java/com/riseai/controller/CampaignController.java
+@@ -21,6 +21,7 @@ import org.springframework.data.web.PageableDefault;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.security.access.prepost.PreAuthorize;
+ import org.springframework.security.core.annotation.AuthenticationPrincipal;
++import org.springframework.web.bind.annotation.RequestHeader;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
+@@ -44,8 +45,9 @@ public class CampaignController {
+     @PostMapping
+     @ResponseStatus(HttpStatus.CREATED)
+     @PreAuthorize("hasRole('CAMPAIGN_CREATOR')")
+-    public ResponseAPI<CampaignResponse> create(@AuthenticationPrincipal AuthUser actor, @Valid @RequestBody CampaignRequest request) {
+-        return ResponseAPI.created(campaignService.create(actor, request));
++    public ResponseAPI<CampaignResponse> create(@AuthenticationPrincipal AuthUser actor, @Valid @RequestBody CampaignRequest request,
++            @RequestHeader(name = "Idempotency-Key", required = false) String key) {
++        return ResponseAPI.created(campaignService.create(actor, request, key));
+     }
+ 
+     @PutMapping("/{id}")
+diff --git a/rise-ai-backend/src/main/java/com/riseai/controller/CampaignMediaController.java b/rise-ai-backend/src/main/java/com/riseai/controller/CampaignMediaController.java
+new file mode 100644
+index 0000000..2b9bc1c
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/controller/CampaignMediaController.java
+@@ -0,0 +1,73 @@
++package com.riseai.controller;
++
++import com.riseai.dto.response.CampaignMedia;
++import com.riseai.dto.response.ResponseAPI;
++import com.riseai.exception.ApplicationException;
++import com.riseai.exception.ErrorCode;
++import com.riseai.security.AuthUser;
++import com.riseai.service.CampaignService;
++import lombok.RequiredArgsConstructor;
++import org.springframework.http.CacheControl;
++import org.springframework.http.HttpStatus;
++import org.springframework.http.MediaType;
++import org.springframework.http.ResponseEntity;
++import org.springframework.security.access.prepost.PreAuthorize;
++import org.springframework.security.core.annotation.AuthenticationPrincipal;
++import org.springframework.web.bind.annotation.*;
++import org.springframework.web.multipart.MultipartFile;
++import org.springframework.web.multipart.MultipartHttpServletRequest;
++
++import java.io.IOException;
++import java.util.UUID;
++
++@RestController
++@RequiredArgsConstructor
++@RequestMapping("/api/v1")
++public class CampaignMediaController {
++    private final CampaignService images;
++
++    @io.swagger.v3.oas.annotations.Operation(description = "One static JPEG, PNG or WebP, up to 5 MiB. Omit campaignId for creation. Temporary uploads expire after 24 hours.")
++    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "429", description = "RATE_LIMITED or IMAGE_QUOTA_EXCEEDED",
++            content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "application/json",
++                    schema = @io.swagger.v3.oas.annotations.media.Schema(implementation = com.riseai.dto.response.ApiError.class)),
++            headers = @io.swagger.v3.oas.annotations.headers.Header(name = "Retry-After", description = "Seconds to wait for RATE_LIMITED only",
++                    schema = @io.swagger.v3.oas.annotations.media.Schema(type = "integer")))
++    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Temporary upload", useReturnTypeSchema = true)
++    @PostMapping(value = "/campaign-media/uploads", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
++    @PreAuthorize("hasRole('CAMPAIGN_CREATOR')")
++    @ResponseStatus(HttpStatus.CREATED)
++    public ResponseAPI<CampaignMedia.Upload> uploadCampaignMedia(
++            @AuthenticationPrincipal AuthUser actor, @RequestParam(required = false) UUID campaignId,
++            @RequestPart("file") MultipartFile file, MultipartHttpServletRequest request,
++            @RequestHeader(name = "Idempotency-Key", required = false) String key) {
++        boolean validQuery = campaignId == null ? request.getParameterMap().isEmpty()
++                : request.getParameterMap().size() == 1 && request.getParameterValues("campaignId").length == 1
++                && ("campaignId=" + campaignId).equalsIgnoreCase(request.getQueryString());
++        if (!validQuery || file.isEmpty() || request.getMultiFileMap().size() != 1 || request.getFiles("file").size() != 1) {
++            throw new ApplicationException(ErrorCode.INVALID_REQUEST);
++        }
++        try {
++            return ResponseAPI.created(images.uploadMedia(actor, campaignId, file.getBytes(), file.getContentType(), key));
++        } catch (IOException e) {
++            throw new ApplicationException(ErrorCode.IMAGE_UNAVAILABLE);
++        }
++    }
++
++    @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Static WebP",
++            content = @io.swagger.v3.oas.annotations.media.Content(mediaType = "image/webp",
++                    schema = @io.swagger.v3.oas.annotations.media.Schema(type = "string", format = "binary")))
++    @GetMapping(value = "/campaigns/{id}/media/{mediaId}", produces = "image/webp")
++    public ResponseEntity<byte[]> readCampaignMedia(@AuthenticationPrincipal AuthUser actor,
++                                                     @PathVariable UUID id, @PathVariable UUID mediaId) {
++        return ResponseEntity.ok().cacheControl(CacheControl.noStore().cachePrivate())
++                .header("X-Content-Type-Options", "nosniff")
++                .contentType(MediaType.parseMediaType("image/webp")).body(images.readMedia(actor, id, mediaId));
++    }
++
++    @DeleteMapping("/campaign-media/uploads/{uploadId}")
++    @PreAuthorize("hasRole('CAMPAIGN_CREATOR')")
++    @ResponseStatus(HttpStatus.NO_CONTENT)
++    public void cancelCampaignUpload(@AuthenticationPrincipal AuthUser actor, @PathVariable UUID uploadId) {
++        images.cancelMedia(actor,uploadId);
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignMediaChange.java b/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignMediaChange.java
+new file mode 100644
+index 0000000..bf5e7ae
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignMediaChange.java
+@@ -0,0 +1,36 @@
++package com.riseai.dto.request;
++
++import com.fasterxml.jackson.annotation.JsonProperty;
++import jakarta.validation.constraints.NotNull;
++import jakarta.validation.constraints.Size;
++import java.util.List;
++import java.util.UUID;
++
++public record CampaignMediaChange(Long expectedVersion,
++        @com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.ALWAYS)
++        @io.swagger.v3.oas.annotations.media.Schema(nullable = true, description = "Send null to remove the cover")
++        @JsonProperty(required = true) Ref cover,
++        @NotNull @Size(max = 10) List<@NotNull Ref> gallery) {
++    @io.swagger.v3.oas.annotations.media.Schema(name = "CampaignMediaRef")
++    public record Ref(UUID mediaId, UUID uploadId) {}
++
++    // Jackson record creators normally treat a missing component exactly like explicit null.
++    public static final class OptionalChange extends com.fasterxml.jackson.databind.JsonDeserializer<CampaignMediaChange> {
++        @Override
++        public CampaignMediaChange deserialize(com.fasterxml.jackson.core.JsonParser parser,
++                com.fasterxml.jackson.databind.DeserializationContext context) throws java.io.IOException {
++            return context.readValue(parser, CampaignMediaChange.class);
++        }
++
++        @Override
++        public CampaignMediaChange getNullValue(com.fasterxml.jackson.databind.DeserializationContext context)
++                throws com.fasterxml.jackson.databind.JsonMappingException {
++            return context.reportInputMismatch(CampaignMediaChange.class,"Omit mediaChange to keep existing images");
++        }
++
++        @Override
++        public CampaignMediaChange getAbsentValue(com.fasterxml.jackson.databind.DeserializationContext context) {
++            return null;
++        }
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignRequest.java b/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignRequest.java
+index f5fb9b0..9f691c6 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignRequest.java
++++ b/rise-ai-backend/src/main/java/com/riseai/dto/request/CampaignRequest.java
+@@ -1,5 +1,6 @@
+ package com.riseai.dto.request;
+ 
++import com.fasterxml.jackson.annotation.JsonInclude;
+ import com.riseai.entity.BudgetItem;
+ import com.riseai.enums.CampaignCategory;
+ import jakarta.validation.Valid;
+@@ -35,5 +36,32 @@ public record CampaignRequest(
+         @NotBlank @Size(max = 5000) String problemStatement,
+         @NotBlank @Size(max = 5000) String solutionDescription,
+         @NotBlank @Size(max = 5000) String impactGoals,
+-        @Size(max = 50) List<@Valid BudgetItem> budgetBreakdown) {
++        @Size(max = 50) List<@Valid BudgetItem> budgetBreakdown,
++        @Valid @JsonInclude(JsonInclude.Include.NON_NULL)
++        @com.fasterxml.jackson.databind.annotation.JsonDeserialize(using = CampaignMediaChange.OptionalChange.class)
++        CampaignMediaChange mediaChange) {
++    public CampaignRequest(
++        UUID organizationId,
++        String title,
++        String shortDescription,
++        String fullDescription,
++        String coverImageUrl,
++        List<String> galleryImageUrls,
++        CampaignCategory category,
++        String beneficiaryDescription,
++        BigDecimal targetAmount,
++        String currency,
++        BigDecimal minimumDonationAmount,
++        Instant startAt,
++        Instant endAt,
++        String location,
++        Integer beneficiaryCount,
++        String problemStatement,
++        String solutionDescription,
++        String impactGoals,
++        List<BudgetItem> budgetBreakdown) {
++        this(organizationId, title, shortDescription, fullDescription, coverImageUrl, galleryImageUrls, category,
++                beneficiaryDescription, targetAmount, currency, minimumDonationAmount, startAt, endAt, location,
++                beneficiaryCount, problemStatement, solutionDescription, impactGoals, budgetBreakdown, null);
++    }
+ }
+diff --git a/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignMedia.java b/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignMedia.java
+new file mode 100644
+index 0000000..f005853
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignMedia.java
+@@ -0,0 +1,17 @@
++package com.riseai.dto.response;
++
++import com.fasterxml.jackson.annotation.JsonInclude;
++import java.time.Instant;
++import java.util.List;
++import java.util.UUID;
++
++public record CampaignMedia(@io.swagger.v3.oas.annotations.media.Schema(nullable = true)
++                            @JsonInclude(JsonInclude.Include.ALWAYS) Item cover,
++                            @JsonInclude(JsonInclude.Include.NON_NULL) List<Item> gallery) {
++    public enum Source { UPLOAD, LEGACY_URL }
++    @JsonInclude(JsonInclude.Include.NON_NULL)
++    @io.swagger.v3.oas.annotations.media.Schema(name = "CampaignMediaItem")
++    public record Item(UUID id, Source source, Integer width, Integer height, String url) {}
++    @io.swagger.v3.oas.annotations.media.Schema(name = "CampaignMediaUpload")
++    public record Upload(UUID uploadId, Instant expiresAt, int width, int height, int bytes) {}
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignResponse.java b/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignResponse.java
+index 591e466..e041d64 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignResponse.java
++++ b/rise-ai-backend/src/main/java/com/riseai/dto/response/CampaignResponse.java
+@@ -20,14 +20,14 @@ public record CampaignResponse(UUID id, String campaignCode, UUID creatorId, Org
+                                String problemStatement, String solutionDescription, String impactGoals, List<BudgetItem> budgetBreakdown,
+                                CampaignStatus campaignStatus, ReviewStatus reviewStatus, String reviewNote, Instant publishedAt,
+                                Instant completedAt, Instant cancelledAt, Instant createdAt, Instant updatedAt, FundingSummary funding,
+-                               Instant fundraisingClosedAt, boolean acceptingDonations) {
+-    public static CampaignResponse from(Campaign c, OrganizationRepository.SummaryView org, EscrowAccount account) {
++                               Instant fundraisingClosedAt, boolean acceptingDonations, long version, CampaignMedia media) {
++    public static CampaignResponse from(Campaign c, OrganizationRepository.SummaryView org, EscrowAccount account, CampaignMedia media) {
+         return new CampaignResponse(c.getId(), c.getCampaignCode(), c.getCreatorId(), OrganizationSummary.from(org), c.getTitle(), c.getSlug(),
+                 c.getShortDescription(), c.getFullDescription(), c.getCoverImageUrl(), c.getGalleryImageUrls(), c.getCategory(),
+                 c.getBeneficiaryDescription(), c.getTargetAmount(), c.getCurrency(), c.getMinimumDonationAmount(), c.getStartAt(),
+                 c.getEndAt(), c.getLocation(), c.getBeneficiaryCount(), c.getProblemStatement(), c.getSolutionDescription(),
+                 c.getImpactGoals(), c.getBudgetBreakdown(), c.getCampaignStatus(), c.getReviewStatus(), c.getReviewNote(),
+                 c.getPublishedAt(), c.getCompletedAt(), c.getCancelledAt(), c.getCreatedAt(), c.getUpdatedAt(),
+-                FundingSummary.from(account, c.getTargetAmount()), c.getFundraisingClosedAt(), c.isAcceptingDonations(Instant.now()));
++                FundingSummary.from(account, c.getTargetAmount()), c.getFundraisingClosedAt(), c.isAcceptingDonations(Instant.now()), c.getVersion(), media);
+     }
+ }
+diff --git a/rise-ai-backend/src/main/java/com/riseai/entity/Campaign.java b/rise-ai-backend/src/main/java/com/riseai/entity/Campaign.java
+index a53e01b..dcde686 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/entity/Campaign.java
++++ b/rise-ai-backend/src/main/java/com/riseai/entity/Campaign.java
+@@ -85,6 +85,8 @@ public class Campaign extends BaseEntity {
+     private Instant publishedAt;
+     private Instant completedAt;
+     private Instant cancelledAt;
++    private long mediaRevision;
++
+     @Version
+     private Long version;
+ 
+diff --git a/rise-ai-backend/src/main/java/com/riseai/exception/ErrorCode.java b/rise-ai-backend/src/main/java/com/riseai/exception/ErrorCode.java
+index f4eb328..d21e705 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/exception/ErrorCode.java
++++ b/rise-ai-backend/src/main/java/com/riseai/exception/ErrorCode.java
+@@ -10,6 +10,7 @@ public enum ErrorCode {
+     REFRESH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "Refresh token is invalid or expired"),
+     ACCOUNT_SUSPENDED(HttpStatus.FORBIDDEN, "Account is suspended"),
+     ACCESS_DENIED(HttpStatus.FORBIDDEN, "Access is denied"),
++    IMAGE_QUOTA_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Image storage quota exceeded"),
+     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many requests; retry later"),
+     REQUEST_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "Request body is too large"),
+     SELF_APPROVAL_NOT_ALLOWED(HttpStatus.FORBIDDEN, "You cannot review or approve a request you are a party to"),
+diff --git a/rise-ai-backend/src/main/java/com/riseai/exception/GlobalExceptionHandler.java b/rise-ai-backend/src/main/java/com/riseai/exception/GlobalExceptionHandler.java
+index 1bffb24..72fcba5 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/exception/GlobalExceptionHandler.java
++++ b/rise-ai-backend/src/main/java/com/riseai/exception/GlobalExceptionHandler.java
+@@ -47,6 +47,20 @@ public class GlobalExceptionHandler {
+         return respond(ErrorCode.UNSUPPORTED_MEDIA_TYPE, "Unsupported media type", request, null);
+     }
+ 
++    @ExceptionHandler({org.springframework.dao.DataAccessResourceFailureException.class, org.springframework.transaction.CannotCreateTransactionException.class})
++    public ResponseEntity<ApiError> unavailable(RuntimeException ex, HttpServletRequest request) {
++        if (!request.getRequestURI().matches("/api/v1/(campaigns|campaign-media)(/.*)?"))
++            return handleUnexpected(ex,request);
++        ErrorCode code = ErrorCode.IMAGE_UNAVAILABLE;
++        return respond(code, code.getMessage(), request, null);
++    }
++
++    @ExceptionHandler(ImageRateLimitException.class)
++    public ResponseEntity<ApiError> handleImageRate(ImageRateLimitException ex, HttpServletRequest request) {
++        return ResponseEntity.status(429).header("Retry-After", Integer.toString(ex.seconds))
++                .body(ApiError.of(ex.getErrorCode(), ex.getMessage(), request.getRequestURI(), null));
++    }
++
+     @ExceptionHandler(ApplicationException.class)
+     public ResponseEntity<ApiError> handleApplication(ApplicationException ex, HttpServletRequest request) {
+         return respond(ex.getErrorCode(), ex.getMessage(), request, null);
+diff --git a/rise-ai-backend/src/main/java/com/riseai/exception/ImageRateLimitException.java b/rise-ai-backend/src/main/java/com/riseai/exception/ImageRateLimitException.java
+new file mode 100644
+index 0000000..d25caad
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/exception/ImageRateLimitException.java
+@@ -0,0 +1,10 @@
++package com.riseai.exception;
++
++public class ImageRateLimitException extends ApplicationException {
++    public final int seconds;
++
++    public ImageRateLimitException(int seconds) {
++        super(ErrorCode.RATE_LIMITED);
++        this.seconds = seconds;
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/repository/CampaignMediaStore.java b/rise-ai-backend/src/main/java/com/riseai/repository/CampaignMediaStore.java
+new file mode 100644
+index 0000000..332e805
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/repository/CampaignMediaStore.java
+@@ -0,0 +1,134 @@
++package com.riseai.repository;
++
++import com.riseai.dto.response.CampaignMedia;
++import com.riseai.dto.response.CampaignMedia.Item;
++import com.riseai.dto.response.CampaignMedia.Source;
++import com.riseai.dto.response.CampaignMedia.Upload;
++import com.riseai.exception.ApplicationException;
++import com.riseai.exception.ErrorCode;
++import lombok.RequiredArgsConstructor;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
++import org.springframework.stereotype.Repository;
++
++import java.security.MessageDigest;
++import java.time.LocalDateTime;
++import java.time.ZoneOffset;
++import java.util.*;
++
++@Repository
++@RequiredArgsConstructor
++public class CampaignMediaStore {
++    private final JdbcTemplate db;
++
++    public UUID replay(UUID owner, String operation, String key, byte[] hash) {
++        if (key == null) return null;
++        if (!key.matches("[!-~]{1,100}")) throw new ApplicationException(ErrorCode.INVALID_REQUEST);
++        return db.query("""
++                SELECT result_id,fingerprint FROM campaign_media_operation
++                WHERE owner_id=? AND operation_type=? AND request_key=?
++                """, (rs,n) -> {
++            if (!MessageDigest.isEqual(hash,rs.getBytes(2))) throw new ApplicationException(ErrorCode.DUPLICATE_OPERATION);
++            return UUID.fromString(rs.getString(1));
++        },owner.toString(),operation,key).stream().findFirst().orElse(null);
++    }
++
++    public void remember(UUID owner, String operation, String key, byte[] hash, UUID id) {
++        if (key != null) db.update("""
++                INSERT INTO campaign_media_operation(owner_id,operation_type,request_key,fingerprint,result_id,created_at)
++                VALUES (?,?,?,?,?,UTC_TIMESTAMP(6))
++                """,owner.toString(),operation,key,hash,id.toString());
++    }
++
++    public void insert(UUID owner, UUID campaign, Upload upload, byte[] bytes) {
++        db.update("""
++                INSERT INTO campaign_media(id,owner_id,campaign_id,source,state,width,height,byte_count,content,expires_at)
++                VALUES (?,?,?,'UPLOAD','TEMP',?,?,?,?,?)
++                """,upload.uploadId().toString(),owner.toString(),Objects.toString(campaign,null),
++                upload.width(),upload.height(),bytes.length,bytes,LocalDateTime.ofInstant(upload.expiresAt(),ZoneOffset.UTC));
++    }
++
++    public Upload previous(UUID owner, UUID id) {
++        return db.query("""
++                SELECT expires_at,width,height,byte_count FROM campaign_media
++                WHERE id=? AND owner_id=? AND state<>'RETIRED' AND expires_at>UTC_TIMESTAMP(6) FOR UPDATE
++                """,(rs,n) -> new Upload(id,rs.getObject(1,LocalDateTime.class).toInstant(ZoneOffset.UTC),
++                rs.getInt(2),rs.getInt(3),rs.getInt(4)),id.toString(),owner.toString()).stream()
++                .findFirst().orElseThrow(() -> new ApplicationException(ErrorCode.IMAGE_EXPIRED));
++    }
++
++    public void cancel(UUID owner, UUID id) {
++        String state = db.query("SELECT state FROM campaign_media WHERE id=? AND owner_id=? AND source='UPLOAD' FOR UPDATE",
++                (rs,n) -> rs.getString(1),id.toString(),owner.toString()).stream().findFirst()
++                .orElseThrow(() -> ApplicationException.notFound("Upload"));
++        if (!state.equals("TEMP")) throw new ApplicationException(ErrorCode.CONCURRENT_MODIFICATION);
++        db.update("DELETE FROM campaign_media WHERE id=? AND state='TEMP' AND slot IS NULL",id.toString());
++    }
++
++    public byte[] read(UUID campaign, UUID id) {
++        return db.query("""
++                SELECT content FROM campaign_media WHERE campaign_id=? AND id=? AND source='UPLOAD'
++                AND state='ATTACHED' AND slot IS NOT NULL
++                """,(rs,n) -> rs.getBytes(1),campaign.toString(),id.toString()).stream()
++                .findFirst().orElseThrow(() -> ApplicationException.notFound("Image"));
++    }
++
++    // A single projection per page. No LONGBLOB in campaign queries.
++    public Map<UUID, CampaignMedia> fetch(Collection<UUID> ids, boolean detail) {
++        Map<UUID,CampaignMedia> result = new HashMap<>();
++        for (UUID id : ids) result.put(id,new CampaignMedia(null,detail ? new ArrayList<>() : null));
++        new NamedParameterJdbcTemplate(db).query("""
++                SELECT campaign_id,slot,id,source,width,height,legacy_url FROM campaign_media
++                WHERE campaign_id IN (:ids) AND state='ATTACHED'
++                """ + (detail ? " ORDER BY slot" : " AND slot=0"),
++                Map.of("ids",ids.stream().map(UUID::toString).toList()),rs -> {
++                    UUID campaign = UUID.fromString(rs.getString(1));
++                    var item = new Item(UUID.fromString(rs.getString(3)),Source.valueOf(rs.getString(4)),
++                            rs.getObject(5,Integer.class),rs.getObject(6,Integer.class),rs.getString(7));
++                    var gallery = result.get(campaign).gallery();
++                    if (rs.getInt(2)==0) result.put(campaign,new CampaignMedia(item,gallery));
++                    else gallery.add(item);
++                });
++        return result;
++    }
++
++    public void release(UUID campaign) {
++        db.update("""
++                UPDATE campaign_media SET state='RETIRED',slot=NULL
++                WHERE campaign_id=? AND state='ATTACHED'
++                """,campaign.toString());
++    }
++
++    public void place(UUID owner, UUID campaign, UUID id, int slot, boolean upload, boolean creating) {
++        String target = campaign.toString();
++        if (upload) {
++            boolean expired = db.query("""
++                    SELECT expires_at<=UTC_TIMESTAMP(6) FROM campaign_media
++                    WHERE id=? AND owner_id=? AND campaign_id <=> ? AND state='TEMP' FOR UPDATE
++                    """,(rs,n) -> rs.getBoolean(1),id.toString(),owner.toString(),creating ? null : target)
++                    .stream().findFirst().orElseThrow(() -> ApplicationException.notFound("Upload"));
++            if (expired) throw new ApplicationException(ErrorCode.IMAGE_EXPIRED);
++        }
++        if (db.update("""
++                UPDATE campaign_media SET state='ATTACHED',slot=?,campaign_id=?
++                WHERE id=? AND owner_id=? AND state=? AND campaign_id <=> ?
++                """,slot,target,id.toString(),owner.toString(),upload ? "TEMP" : "RETIRED",
++                upload && creating ? null : target)!=1) throw new ApplicationException(ErrorCode.CONCURRENT_MODIFICATION);
++    }
++
++    public void legacy(UUID owner, UUID campaign, UUID id, int slot, String url) {
++        db.update("""
++                INSERT INTO campaign_media(id,owner_id,campaign_id,source,state,slot,legacy_url)
++                VALUES (?,?,?,'LEGACY_URL','ATTACHED',?,?)
++                """,id.toString(),owner.toString(),campaign.toString(),slot,url);
++    }
++
++    public int purge() {
++        db.update("DELETE FROM image_write_window WHERE written_at<=UTC_TIMESTAMP(6)-INTERVAL 60 SECOND LIMIT 5000");
++        db.update("DELETE FROM campaign_media_operation WHERE created_at<UTC_TIMESTAMP(6)-INTERVAL 24 HOUR LIMIT 500");
++        return db.update("""
++                DELETE FROM campaign_media WHERE slot IS NULL AND
++                (state='RETIRED' OR (state='TEMP' AND expires_at<=UTC_TIMESTAMP(6))) LIMIT 50
++                """);
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/repository/ImageQuota.java b/rise-ai-backend/src/main/java/com/riseai/repository/ImageQuota.java
+new file mode 100644
+index 0000000..7e46974
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/repository/ImageQuota.java
+@@ -0,0 +1,40 @@
++package com.riseai.repository;
++
++import com.riseai.exception.ApplicationException;
++import com.riseai.exception.ErrorCode;
++import com.riseai.exception.ImageRateLimitException;
++import lombok.RequiredArgsConstructor;
++import org.springframework.jdbc.core.JdbcTemplate;
++import org.springframework.stereotype.Repository;
++
++import java.util.UUID;
++
++@Repository
++@RequiredArgsConstructor
++public class ImageQuota {
++    private final JdbcTemplate db;
++
++    public void lockOwner(UUID owner) {
++        db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE", String.class, owner.toString());
++    }
++
++    // Called in the same READ_COMMITTED transaction as the image write.
++    public void reserve(UUID owner, int size) {
++        lockOwner(owner);
++        String user = owner.toString();
++        boolean allowed = Boolean.TRUE.equals(db.queryForObject("""
++                SELECT COUNT(*) < 100 AND COALESCE(SUM(byte_count),0) + ? <= 104857600 FROM (
++                    SELECT byte_count FROM milestone_image WHERE owner_id=?
++                    UNION ALL SELECT byte_count FROM campaign_media WHERE owner_id=? AND source='UPLOAD'
++                ) stored_images
++                """, Boolean.class, size, user, user));
++        if (!allowed) throw new ApplicationException(ErrorCode.IMAGE_QUOTA_EXCEEDED);
++        Integer wait = db.queryForObject("""
++                SELECT IF(COUNT(*)<10,0,CEIL(TIMESTAMPDIFF(MICROSECOND,UTC_TIMESTAMP(6),
++                    MIN(written_at) + INTERVAL 60 SECOND)/1000000))
++                FROM image_write_window WHERE owner_id=? AND written_at>UTC_TIMESTAMP(6)-INTERVAL 60 SECOND
++                """, Integer.class, user);
++        if (wait != null && wait > 0) throw new ImageRateLimitException(wait);
++        db.update("INSERT INTO image_write_window VALUES (?,UTC_TIMESTAMP(6))", user);
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/repository/MilestoneImageStore.java b/rise-ai-backend/src/main/java/com/riseai/repository/MilestoneImageStore.java
+index d315d94..28c0ff3 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/repository/MilestoneImageStore.java
++++ b/rise-ai-backend/src/main/java/com/riseai/repository/MilestoneImageStore.java
+@@ -20,18 +20,6 @@ public class MilestoneImageStore {
+ 
+     public record Image(UUID id, int width, int height, String state, Instant expiresAt) {}
+ 
+-    public void reserveQuota(UUID owner, int size) {
+-        // Serialize quota checks across campaigns and application instances for this owner.
+-        String user = owner.toString();
+-        db.queryForObject("SELECT id FROM users WHERE id=? FOR UPDATE", String.class, user);
+-        boolean allowed = Boolean.TRUE.equals(db.queryForObject("""
+-                SELECT COUNT(*) < 100 AND COALESCE(SUM(byte_count),0) + ? <= 104857600
+-                  AND COALESCE(SUM(created_at > UTC_TIMESTAMP(6) - INTERVAL 1 MINUTE),0) < 10
+-                FROM milestone_image WHERE owner_id=?
+-                """, Boolean.class, size, user));
+-        if (!allowed) throw new ApplicationException(ErrorCode.RATE_LIMITED);
+-    }
+-
+     public void insert(UUID campaign, UUID owner, Image image, byte[] webp) {
+         try {
+             db.update("""
+diff --git a/rise-ai-backend/src/main/java/com/riseai/service/CampaignService.java b/rise-ai-backend/src/main/java/com/riseai/service/CampaignService.java
+index 20a2aea..17169a9 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/service/CampaignService.java
++++ b/rise-ai-backend/src/main/java/com/riseai/service/CampaignService.java
+@@ -1,5 +1,6 @@
+ package com.riseai.service;
+ 
++import com.riseai.dto.response.CampaignMedia;
+ import com.riseai.dto.request.CampaignRequest;
+ import com.riseai.dto.response.CampaignResponse;
+ import com.riseai.dto.response.CampaignStatistics;
+@@ -21,6 +22,16 @@ public interface CampaignService {
+ 
+     CampaignResponse create(AuthUser actor, CampaignRequest request);
+ 
++    CampaignResponse create(AuthUser actor, CampaignRequest request, String key);
++
++    CampaignMedia.Upload uploadMedia(AuthUser actor, UUID target, byte[] input, String type, String key);
++
++    byte[] readMedia(AuthUser actor, UUID id, UUID mediaId);
++
++    void cancelMedia(AuthUser actor, UUID uploadId);
++
++    int purgeMedia();
++
+     CampaignResponse update(AuthUser actor, UUID id, CampaignRequest request);
+ 
+     CampaignResponse submit(AuthUser actor, UUID id);
+diff --git a/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignMediaManager.java b/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignMediaManager.java
+new file mode 100644
+index 0000000..e6a6ccf
+--- /dev/null
++++ b/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignMediaManager.java
+@@ -0,0 +1,148 @@
++package com.riseai.service.impl;
++
++import com.fasterxml.jackson.core.JsonProcessingException;
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.riseai.dto.request.CampaignMediaChange.Ref;
++import com.riseai.dto.request.CampaignRequest;
++import com.riseai.dto.response.CampaignMedia;
++import com.riseai.dto.response.CampaignMedia.Item;
++import com.riseai.dto.response.CampaignMedia.Source;
++import com.riseai.dto.response.CampaignMedia.Upload;
++import com.riseai.entity.Campaign;
++import com.riseai.exception.ApplicationException;
++import com.riseai.exception.ErrorCode;
++import com.riseai.repository.CampaignMediaStore;
++import com.riseai.repository.ImageQuota;
++import com.riseai.service.AuditService;
++import com.riseai.util.MilestoneImageCodec;
++import lombok.RequiredArgsConstructor;
++import org.springframework.stereotype.Component;
++
++import java.time.Instant;
++import java.time.temporal.ChronoUnit;
++import java.util.*;
++
++@Component
++@RequiredArgsConstructor
++class CampaignMediaManager {
++    private final CampaignMediaStore store;
++    private final MilestoneImageCodec codec;
++    private final ImageQuota quota;
++    private final AuditService audit;
++    private final ObjectMapper mapper;
++
++    byte[] fingerprint(Object input) {
++        try {
++            return MilestoneImagesImpl.digest(mapper.writeValueAsBytes(input));
++        } catch (JsonProcessingException e) {
++            throw new ApplicationException(ErrorCode.INVALID_REQUEST);
++        }
++    }
++
++    UUID replayCreate(UUID owner, String key, byte[] hash) {
++        quota.lockOwner(owner);
++        return store.replay(owner,"CREATE",key,hash);
++    }
++
++    Upload upload(UUID owner, UUID target, byte[] input, String type, String key) {
++        byte[] hash = key == null ? null : fingerprint(Arrays.asList(target,type,MilestoneImagesImpl.digest(input)));
++        quota.lockOwner(owner);
++        UUID previous = store.replay(owner,"UPLOAD",key,hash);
++        if (previous != null) return store.previous(owner,previous);
++        var encoded = codec.encode(input,type);
++        quota.reserve(owner,encoded.bytes().length);
++        var result = new Upload(UUID.randomUUID(),Instant.now().truncatedTo(ChronoUnit.MICROS).plus(24,ChronoUnit.HOURS),
++                encoded.width(),encoded.height(),encoded.bytes().length);
++        store.insert(owner,target,result,encoded.bytes());
++        store.remember(owner,"UPLOAD",key,hash,result.uploadId());
++        audit.record(owner,"CAMPAIGN_MEDIA_UPLOADED","CAMPAIGN_MEDIA",result.uploadId(),null,"TEMP",
++                AuditService.meta("campaignId",target));
++        return result;
++    }
++
++    private static void require(boolean valid) {
++        if (!valid) throw new ApplicationException(ErrorCode.INVALID_REQUEST);
++    }
++
++    void apply(Campaign c, CampaignRequest request, boolean creating) {
++        var change = request.mediaChange();
++        if (change == null && request.coverImageUrl()==null && request.galleryImageUrls()==null) return;
++        if (change != null) {
++            require(request.coverImageUrl()==null && request.galleryImageUrls()==null);
++            require(creating == (change.expectedVersion()==null));
++            if (!creating && !change.expectedVersion().equals(c.getVersion()))
++                throw new ApplicationException(ErrorCode.CONCURRENT_MODIFICATION);
++            require(change.gallery()!=null && change.gallery().size()<=10);
++        }
++        UUID id = c.getId();
++        CampaignMedia current = store.fetch(List.of(id),true).get(id);
++        List<Item> old = new ArrayList<>(current.gallery());
++        if (current.cover()!=null) old.addFirst(current.cover());
++        Map<UUID,Item> attached = new LinkedHashMap<>();
++        old.forEach(item -> attached.put(item.id(),item));
++        List<Ref> slots = new ArrayList<>();
++        Map<UUID,String> added = new HashMap<>();
++        if (change == null) {
++            String cover = request.coverImageUrl()==null ? c.getCoverImageUrl() : request.coverImageUrl();
++            if ("".equals(cover)) cover = null;
++            List<String> gallery = request.galleryImageUrls()==null ? c.getGalleryImageUrls() : request.galleryImageUrls();
++            if (gallery==null) gallery = List.of();
++            if (Objects.equals(cover,c.getCoverImageUrl()) && Objects.equals(gallery,c.getGalleryImageUrls())) return;
++            if (old.stream().anyMatch(item -> item.source()==Source.UPLOAD))
++                throw new ApplicationException(ErrorCode.CONCURRENT_MODIFICATION);
++            slots.add(cover==null ? null : legacy(cover,old,added));
++            for (String url : gallery) slots.add(legacy(url,old,added));
++        } else {
++            slots.add(change.cover());
++            slots.addAll(change.gallery());
++        }
++
++        Set<UUID> chosen = new LinkedHashSet<>();
++        for (int i=0; i<slots.size(); i++) {
++            Ref ref = slots.get(i);
++            if (i==0 && ref==null) continue;
++            require(ref!=null && (ref.mediaId()==null)!=(ref.uploadId()==null));
++            require(chosen.add(ref.uploadId()!=null ? ref.uploadId() : ref.mediaId()));
++            if (ref.mediaId()!=null && !added.containsKey(ref.mediaId())) {
++                require(!creating);
++                if (!attached.containsKey(ref.mediaId())) throw ApplicationException.notFound("Image");
++            }
++        }
++        // All slots move together under the campaign lock. Any failed claim rolls back the release.
++        store.release(id);
++        String cover = null;
++        List<String> gallery = new ArrayList<>();
++        for (int i=0; i<slots.size(); i++) {
++            Ref ref = slots.get(i);
++            if (ref==null) continue;
++            UUID image = ref.uploadId()!=null ? ref.uploadId() : ref.mediaId();
++            String url = added.get(image);
++            if (url!=null) store.legacy(c.getCreatorId(),id,image,i,url);
++            else {
++                store.place(c.getCreatorId(),id,image,i,ref.uploadId()!=null,creating);
++                if (ref.mediaId()!=null) url = attached.get(image).url();
++            }
++            if (i==0) cover = url;
++            else if (url!=null) gallery.add(url);
++        }
++        c.setCoverImageUrl(cover);
++        c.setGalleryImageUrls(gallery);
++        c.setMediaRevision(c.getMediaRevision()+1);
++        audit.record(c.getCreatorId(),"CAMPAIGN_MEDIA_UPDATED","CAMPAIGN",id,null,null,
++                AuditService.meta("previousIds",attached.keySet(),"mediaIds",chosen));
++    }
++
++    private Ref legacy(String url, List<Item> available, Map<UUID,String> added) {
++        require(url!=null && url.length()<=500 && url.matches("https://\\S+"));
++        for (var it=available.iterator(); it.hasNext();) {
++            Item item = it.next();
++            if (url.equals(item.url())) {
++                it.remove();
++                return new Ref(item.id(),null);
++            }
++        }
++        UUID id = UUID.randomUUID();
++        added.put(id,url);
++        return new Ref(id,null);
++    }
++}
+diff --git a/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignServiceImpl.java b/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignServiceImpl.java
+index e9b81a6..de36912 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignServiceImpl.java
++++ b/rise-ai-backend/src/main/java/com/riseai/service/impl/CampaignServiceImpl.java
+@@ -2,6 +2,7 @@ package com.riseai.service.impl;
+ 
+ import com.riseai.configuration.RiseProperties;
+ import com.riseai.dto.request.CampaignRequest;
++import com.riseai.dto.response.CampaignMedia;
+ import com.riseai.dto.response.CampaignResponse;
+ import com.riseai.dto.response.CampaignStatistics;
+ import com.riseai.dto.response.FundingSummary;
+@@ -24,6 +25,7 @@ import com.riseai.enums.VerificationStatus;
+ import com.riseai.exception.ApplicationException;
+ import com.riseai.exception.ErrorCode;
+ import com.riseai.mapper.RiseEvents;
++import com.riseai.repository.CampaignMediaStore;
+ import com.riseai.repository.CampaignRepository;
+ import com.riseai.repository.DisbursementRepository;
+ import com.riseai.repository.DisputeRepository;
+@@ -45,6 +47,7 @@ import org.springframework.data.domain.Page;
+ import org.springframework.data.domain.PageImpl;
+ import org.springframework.data.domain.Pageable;
+ import org.springframework.stereotype.Service;
++import org.springframework.transaction.annotation.Isolation;
+ import org.springframework.transaction.annotation.Transactional;
+ 
+ import java.math.BigDecimal;
+@@ -78,11 +81,56 @@ public class CampaignServiceImpl implements CampaignService {
+     private final AuditService auditService;
+     private final DomainEventPublisher domainEvents;
+     private final RiseProperties properties;
++    private final CampaignMediaManager media;
++    private final CampaignMediaStore mediaStore;
+ 
++    @Override
++    @Transactional(isolation = Isolation.READ_COMMITTED)
++    public CampaignMedia.Upload uploadMedia(AuthUser actor, UUID target, byte[] input, String type, String key) {
++        AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
++        if (target!=null) {
++            lock(target);
++            MilestoneImagesImpl.editable(loadOwned(actor,target));
++        }
++        return media.upload(actor.id(),target,input,type,key);
++    }
++
++    @Override
++    @Transactional(readOnly = true)
++    public byte[] readMedia(AuthUser actor, UUID id, UUID mediaId) {
++        loadVisible(id,actor);
++        return mediaStore.read(id,mediaId);
++    }
++
++    @Override
+     @Transactional
++    public void cancelMedia(AuthUser actor, UUID uploadId) {
++        AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
++        mediaStore.cancel(actor.id(),uploadId);
++        auditService.record(actor.id(),"CAMPAIGN_MEDIA_CANCELLED","CAMPAIGN_MEDIA",uploadId,"TEMP",null,null);
++    }
++
++    @Override
++    @Transactional
++    public int purgeMedia() {
++        return mediaStore.purge();
++    }
++
++    @Transactional(isolation = Isolation.READ_COMMITTED)
+     @Override
+     public CampaignResponse create(AuthUser actor, CampaignRequest request) {
++        return create(actor,request,null);
++    }
++
++    @Transactional(isolation = Isolation.READ_COMMITTED)
++    @Override
++    public CampaignResponse create(AuthUser actor, CampaignRequest request, String key) {
+         AuthUser.require(actor).requireRole(Role.CAMPAIGN_CREATOR);
++        byte[] hash = key == null ? null : media.fingerprint(request);
++        if (key != null) {
++            UUID replay = media.replayCreate(actor.id(),key,hash);
++            if (replay != null) return toResponse(loadOwned(actor,replay));
++        }
+         Campaign campaign = new Campaign();
+         campaign.setCreatorId(actor.id());
+         campaign.setCampaignCode(Codes.generate("CMP"));
+@@ -91,6 +139,9 @@ public class CampaignServiceImpl implements CampaignService {
+         campaign.setCampaignStatus(CampaignStatus.DRAFT);
+         campaign.setReviewStatus(ReviewStatus.NOT_SUBMITTED);
+         campaignRepository.saveAndFlush(campaign);
++        media.apply(campaign,request,true);
++        mediaStore.remember(actor.id(),"CREATE",key,hash,campaign.getId());
++        campaignRepository.flush();
+         auditService.transition(actor.id(), "CAMPAIGN_CREATED", ENTITY, campaign.getId(), null, CampaignStatus.DRAFT, null);
+         domainEvents.publish(RiseEvents.campaignCreated(campaign, actor));
+         return toResponse(campaign);
+@@ -99,9 +150,12 @@ public class CampaignServiceImpl implements CampaignService {
+     @Transactional
+     @Override
+     public CampaignResponse update(AuthUser actor, UUID id, CampaignRequest request) {
++        lock(id);
+         Campaign campaign = loadOwned(actor, id);
+         States.require(campaign.getCampaignStatus(), EDITABLE);
+         apply(campaign, request, actor);
++        media.apply(campaign,request,false);
++        campaignRepository.flush();
+         auditService.record(actor.id(), "CAMPAIGN_UPDATED", ENTITY, id, null, null, null);
+         return toResponse(campaign);
+     }
+@@ -374,6 +428,7 @@ public class CampaignServiceImpl implements CampaignService {
+     private void move(Campaign campaign, CampaignStatus target, AuthUser actor, String action, String reason) {
+         CampaignStatus previous = campaign.getCampaignStatus();
+         campaign.setCampaignStatus(target);
++        campaignRepository.flush();
+         auditService.transition(actor.id(), action, ENTITY, campaign.getId(), previous, target, reason);
+     }
+ 
+@@ -413,8 +468,6 @@ public class CampaignServiceImpl implements CampaignService {
+         campaign.setTitle(request.title().trim());
+         campaign.setShortDescription(request.shortDescription());
+         campaign.setFullDescription(request.fullDescription());
+-        campaign.setCoverImageUrl(request.coverImageUrl());
+-        campaign.setGalleryImageUrls(request.galleryImageUrls() == null ? new ArrayList<>() : new ArrayList<>(request.galleryImageUrls()));
+         campaign.setCategory(request.category());
+         campaign.setBeneficiaryDescription(request.beneficiaryDescription());
+         campaign.setTargetAmount(target);
+@@ -443,7 +496,7 @@ public class CampaignServiceImpl implements CampaignService {
+     private CampaignResponse toResponse(Campaign campaign) {
+         OrganizationRepository.SummaryView organization = organizationRepository.findSummaries(List.of(campaign.getOrganizationId())).stream().findFirst().orElse(null);
+         EscrowAccount account = escrowAccountRepository.findByCampaignIdAndCurrency(campaign.getId(), campaign.getCurrency()).orElse(null);
+-        return CampaignResponse.from(campaign, organization, account);
++        return CampaignResponse.from(campaign, organization, account, mediaStore.fetch(List.of(campaign.getId()),true).get(campaign.getId()));
+     }
+ 
+     private Page<CampaignResponse> toResponses(Page<Campaign> page) {
+@@ -454,6 +507,7 @@ public class CampaignServiceImpl implements CampaignService {
+                 .collect(Collectors.toMap(EscrowAccount::getCampaignId, Function.identity(), (a, b) -> a));
+         Map<UUID, OrganizationRepository.SummaryView> organizations = organizationRepository.findSummaries(page.map(Campaign::getOrganizationId).toSet()).stream()
+                 .collect(Collectors.toMap(OrganizationRepository.SummaryView::getId, Function.identity()));
+-        return page.map(c -> CampaignResponse.from(c, organizations.get(c.getOrganizationId()), accounts.get(c.getId())));
++        var covers = mediaStore.fetch(page.map(Campaign::getId).toSet(),false);
++        return page.map(c -> CampaignResponse.from(c, organizations.get(c.getOrganizationId()), accounts.get(c.getId()), covers.get(c.getId())));
+     }
+ }
+diff --git a/rise-ai-backend/src/main/java/com/riseai/service/impl/MilestoneImagesImpl.java b/rise-ai-backend/src/main/java/com/riseai/service/impl/MilestoneImagesImpl.java
+index f122a50..cce5790 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/service/impl/MilestoneImagesImpl.java
++++ b/rise-ai-backend/src/main/java/com/riseai/service/impl/MilestoneImagesImpl.java
+@@ -27,6 +27,7 @@ import java.util.UUID;
+ @RequiredArgsConstructor
+ public class MilestoneImagesImpl implements MilestoneImages {
+     private final MilestoneImageStore store;
++    private final com.riseai.repository.ImageQuota quota;
+     private final MilestoneRepository milestones;
+     private final CampaignService campaigns;
+     private final MilestoneImageCodec codec;
+@@ -58,7 +59,7 @@ public class MilestoneImagesImpl implements MilestoneImages {
+             return new MilestoneImageUpload(replay, image.expiresAt(), image.width(), image.height());
+         }
+         var encoded = codec.encode(input, type);
+-        store.reserveQuota(actor.id(), encoded.bytes().length);
++        quota.reserve(actor.id(), encoded.bytes().length);
+         var image = new MilestoneImageStore.Image(UUID.randomUUID(), encoded.width(), encoded.height(),
+                 "TEMP", Instant.now().truncatedTo(ChronoUnit.MICROS).plus(24, ChronoUnit.HOURS));
+         store.insert(campaign, actor.id(), image, encoded.bytes());
+diff --git a/rise-ai-backend/src/main/java/com/riseai/util/MilestoneImageCodec.java b/rise-ai-backend/src/main/java/com/riseai/util/MilestoneImageCodec.java
+index 1e3f04f..4320378 100644
+--- a/rise-ai-backend/src/main/java/com/riseai/util/MilestoneImageCodec.java
++++ b/rise-ai-backend/src/main/java/com/riseai/util/MilestoneImageCodec.java
+@@ -36,7 +36,7 @@ public class MilestoneImageCodec {
+ 
+     public Encoded encode(byte[] input, String type) {
+         if (input.length > LIMIT) throw new ApplicationException(REQUEST_TOO_LARGE);
+-        if (!slots.tryAcquire()) throw new ApplicationException(RATE_LIMITED);
++        if (!slots.tryAcquire()) throw new com.riseai.exception.ImageRateLimitException(1);
+         try {
+             var header = ByteBuffer.wrap(input);
+             if (input.length < 12) throw new ApplicationException(INVALID_IMAGE);
+diff --git a/rise-ai-backend/src/main/resources/db/migration/V16__campaign_media.sql b/rise-ai-backend/src/main/resources/db/migration/V16__campaign_media.sql
+new file mode 100644
+index 0000000..a9fca31
+--- /dev/null
++++ b/rise-ai-backend/src/main/resources/db/migration/V16__campaign_media.sql
+@@ -0,0 +1,58 @@
++ALTER TABLE campaigns ADD COLUMN media_revision BIGINT NOT NULL DEFAULT 0;
++
++CREATE TABLE campaign_media (
++    id CHAR(36) NOT NULL PRIMARY KEY,
++    owner_id CHAR(36) NOT NULL,
++    campaign_id CHAR(36),
++    source VARCHAR(12) NOT NULL,
++    state VARCHAR(12) NOT NULL,
++    slot TINYINT UNSIGNED,
++    width INT,
++    height INT,
++    byte_count INT,
++    content LONGBLOB,
++    legacy_url VARCHAR(500),
++    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
++    expires_at DATETIME(6),
++    UNIQUE KEY uq_media_slot(campaign_id,slot),
++    INDEX ix_media_cleanup(state,expires_at),
++    INDEX ix_media_quota(owner_id,source),
++    FOREIGN KEY (campaign_id) REFERENCES campaigns(id),
++    FOREIGN KEY (owner_id) REFERENCES users(id),
++    CHECK ((state='ATTACHED' AND campaign_id IS NOT NULL AND slot IS NOT NULL AND slot<=10)
++        OR (state='TEMP' AND slot IS NULL AND expires_at IS NOT NULL) OR (state='RETIRED' AND slot IS NULL)),
++    CHECK ((source='LEGACY_URL' AND legacy_url IS NOT NULL AND content IS NULL)
++        OR (source='UPLOAD' AND legacy_url IS NULL AND content IS NOT NULL AND width IS NOT NULL
++            AND height IS NOT NULL AND byte_count IS NOT NULL))
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++
++INSERT INTO campaign_media(id,owner_id,campaign_id,source,state,slot,legacy_url)
++SELECT UUID(), creator_id,id,'LEGACY_URL','ATTACHED',0,cover_image_url
++FROM campaigns WHERE REGEXP_LIKE(cover_image_url,'^https://[^[:space:]]+$','c');
++
++INSERT INTO campaign_media(id,owner_id,campaign_id,source,state,slot,legacy_url)
++SELECT UUID(),c.creator_id,c.id,'LEGACY_URL','ATTACHED',j.pos,j.url
++FROM campaigns c JOIN JSON_TABLE(COALESCE(c.gallery_image_urls,JSON_ARRAY()), '$[*]'
++    COLUMNS(pos FOR ORDINALITY,url VARCHAR(500) PATH '$')) j
++WHERE j.pos<=10 AND REGEXP_LIKE(j.url,'^https://[^[:space:]]+$','c');
++
++CREATE TABLE campaign_media_operation (
++    owner_id CHAR(36) NOT NULL,
++    operation_type VARCHAR(12) NOT NULL,
++    request_key VARBINARY(100) NOT NULL,
++    fingerprint BINARY(32) NOT NULL,
++    result_id CHAR(36) NOT NULL,
++    created_at DATETIME(6) NOT NULL,
++    PRIMARY KEY(owner_id,operation_type,request_key),
++    INDEX ix_media_operation_expiry(created_at)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++
++-- Keep a short rolling window even when the associated file is cancelled or purged.
++CREATE TABLE image_write_window (
++    owner_id CHAR(36) NOT NULL,
++    written_at DATETIME(6) NOT NULL,
++    INDEX ix_write_owner(owner_id,written_at),
++    INDEX ix_write_cleanup(written_at)
++) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
++INSERT INTO image_write_window SELECT owner_id,created_at FROM milestone_image
++WHERE created_at > UTC_TIMESTAMP(6) - INTERVAL 60 SECOND;
+diff --git a/rise-ai-backend/src/test/java/com/riseai/integration/CampaignMediaIntegrationTest.java b/rise-ai-backend/src/test/java/com/riseai/integration/CampaignMediaIntegrationTest.java
+new file mode 100644
+index 0000000..fcf1a84
+--- /dev/null
++++ b/rise-ai-backend/src/test/java/com/riseai/integration/CampaignMediaIntegrationTest.java
+@@ -0,0 +1,307 @@
++package com.riseai.integration;
++
++import com.fasterxml.jackson.databind.ObjectMapper;
++import com.fasterxml.jackson.databind.node.ObjectNode;
++import com.riseai.dto.request.CampaignMediaChange;
++import com.riseai.dto.request.CampaignMediaChange.Ref;
++import com.riseai.dto.request.CampaignRequest;
++import com.riseai.dto.request.LoginRequest;
++import com.riseai.dto.response.CampaignMedia.Item;
++import com.riseai.enums.Role;
++import com.riseai.exception.ApplicationException;
++import com.riseai.security.AuthUser;
++import com.riseai.service.AuthService;
++import com.riseai.service.MilestoneImages;
++import com.riseai.support.AbstractMySqlIntegrationTest;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
++import org.springframework.mock.web.MockMultipartFile;
++import org.springframework.test.web.servlet.MockMvc;
++
++import javax.imageio.ImageIO;
++import java.awt.image.BufferedImage;
++import java.io.ByteArrayOutputStream;
++import java.util.*;
++import java.util.concurrent.*;
++
++import static com.riseai.exception.ErrorCode.*;
++import static org.assertj.core.api.Assertions.assertThat;
++import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
++import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
++
++@AutoConfigureMockMvc
++class CampaignMediaIntegrationTest extends AbstractMySqlIntegrationTest {
++    static final String UPLOADS = "/api/v1/campaign-media/uploads";
++    static final String CAMPAIGNS = "/api/v1/campaigns";
++    @Autowired AuthService auth;
++    @Autowired MockMvc mvc;
++    @Autowired ObjectMapper mapper;
++    @Autowired MilestoneImages images;
++    AuthUser owner, admin;
++    CampaignRequest form;
++    byte[] png;
++
++    @BeforeEach
++    void setup() throws Exception {
++        owner = user(Role.CAMPAIGN_CREATOR);
++        admin = user(Role.ADMIN);
++        form = campaignRequest(verifiedOrganization(owner,admin),1000000);
++        var out = new ByteArrayOutputStream();
++        ImageIO.write(new BufferedImage(48,24,BufferedImage.TYPE_INT_ARGB),"png",out);
++        png = out.toByteArray();
++    }
++
++    String bearer() {
++        return "Bearer " + auth.login(new LoginRequest(owner.email(),PASSWORD)).accessToken();
++    }
++
++    UUID upload(UUID target) {
++        return campaignService.uploadMedia(owner,target,png,"image/png",null).uploadId();
++    }
++
++    Ref temp(UUID id) { return new Ref(null,id); }
++    Ref saved(UUID id) { return new Ref(id,null); }
++
++    CampaignRequest change(Long version, Ref cover, Ref... gallery) {
++        ObjectNode body = mapper.valueToTree(form);
++        body.set("mediaChange",mapper.valueToTree(new CampaignMediaChange(version,cover,List.of(gallery))));
++        return mapper.convertValue(body,CampaignRequest.class);
++    }
++
++    @Test
++    void httpDraftAndPublicVisibility() throws Exception {
++        String token = bearer();
++        var file = new MockMultipartFile("file","a.png","image/png",png);
++        mvc.perform(multipart(UPLOADS).file(file)).andExpect(status().isUnauthorized());
++        mvc.perform(multipart(UPLOADS).file(file).file(file).header("Authorization",token)).andExpect(status().isBadRequest());
++        var json = mvc.perform(multipart(UPLOADS).file(file).header("Authorization",token).header("Idempotency-Key","one"))
++                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.bytes").isNumber())
++                .andExpect(jsonPath("$.data.url").doesNotExist()).andReturn().getResponse().getContentAsString();
++        UUID photo = UUID.fromString(mapper.readTree(json).at("/data/uploadId").asText());
++        var body = mapper.writeValueAsBytes(change(null,temp(photo)));
++        var result = mvc.perform(post(CAMPAIGNS).header("Authorization",token).header("Idempotency-Key","one")
++                .contentType("application/json").content(body)).andExpect(status().isCreated())
++                .andExpect(jsonPath("$.data.media.cover.source").value("UPLOAD"))
++                .andExpect(jsonPath("$.data.version").isNumber()).andReturn().getResponse().getContentAsString();
++        UUID id = UUID.fromString(mapper.readTree(result).at("/data/id").asText());
++        String path = CAMPAIGNS+"/"+id+"/media/"+photo;
++        mvc.perform(get(path)).andExpect(status().isNotFound());
++        mvc.perform(get(path).header("Authorization",token)).andExpect(status().isOk())
++                .andExpect(content().contentType("image/webp")).andExpect(header().string("X-Content-Type-Options","nosniff"))
++                .andExpect(header().string("Cache-Control",org.hamcrest.Matchers.containsString("no-store")));
++        mvc.perform(delete(UPLOADS+"/"+photo).header("Authorization",token)).andExpect(status().isConflict());
++        mvc.perform(multipart(UPLOADS+"?campaignId="+id).file(file).header("Authorization",token)).andExpect(status().isCreated());
++        milestoneService.create(owner,id,milestoneRequest(1000000));
++        campaignService.submit(owner,id);
++        assertError(() -> upload(id),INVALID_STATE_TRANSITION);
++        campaignService.approve(admin,id,"approved");
++        campaignService.publish(owner,id);
++        mvc.perform(get(path)).andExpect(status().isOk());
++    }
++
++    @Test
++    void missingChangeIsSafeAndExplicitNullIsRejected() throws Exception {
++        String token = bearer();
++        ObjectNode body = mapper.valueToTree(form);
++        mvc.perform(post(CAMPAIGNS).header("Authorization",token).contentType("application/json").content(body.toString()))
++                .andExpect(status().isCreated()).andExpect(jsonPath("$.data.media.cover").value(org.hamcrest.Matchers.nullValue()));
++        for (String value : List.of("null","{}","{\"gallery\":[]}","{\"cover\":null}")) {
++            body.set("mediaChange",mapper.readTree(value));
++            mvc.perform(post(CAMPAIGNS).header("Authorization",token).contentType("application/json").content(body.toString()))
++                    .andExpect(status().isBadRequest());
++        }
++    }
++
++    @Test
++    void retryAndWrongScope() {
++        var file = campaignService.uploadMedia(owner,null,png,"image/png","u1");
++        assertThat(campaignService.uploadMedia(owner,null,png,"image/png","u1")).isEqualTo(file);
++        assertError(() -> campaignService.uploadMedia(owner,null,png,"image/jpeg","u1"),DUPLICATE_OPERATION);
++        var request = change(null,temp(file.uploadId()));
++        var c = campaignService.create(owner,request,"create");
++        assertThat(campaignService.create(owner,request,"create").id()).isEqualTo(c.id());
++        assertError(() -> campaignService.create(owner,form,"create"),DUPLICATE_OPERATION);
++        UUID bound = upload(c.id());
++        assertError(() -> campaignService.create(owner,change(null,temp(bound))),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.update(owner,c.id(),change(c.version(),temp(upload(null)))),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.readMedia(owner,c.id(),bound),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.cancelMedia(user(Role.CAMPAIGN_CREATOR),bound),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.uploadMedia(admin,null,png,"image/png",null),ACCESS_DENIED);
++        campaignService.cancelMedia(owner,bound);
++        assertError(() -> campaignService.update(owner,c.id(),change(c.version(),temp(bound))),RESOURCE_NOT_FOUND);
++    }
++
++    @Test
++    void swapAndRemoveWithoutImplicitPromotion() {
++        UUID a = upload(null), b = upload(null), d = upload(null);
++        var c = campaignService.create(owner,change(null,temp(a),temp(b),temp(d)));
++        var swap = change(c.version(),saved(b),saved(d),saved(a));
++        var next = campaignService.update(owner,c.id(),swap);
++        assertThat(next.version()).isGreaterThan(c.version());
++        assertThat(next.media().cover().id()).isEqualTo(b);
++        assertThat(next.media().gallery()).extracting(Item::id).containsExactly(d,a);
++        assertError(() -> campaignService.update(owner,c.id(),swap),CONCURRENT_MODIFICATION);
++        var kept = campaignService.update(owner,c.id(),form);
++        assertThat(kept.media()).isEqualTo(next.media());
++        var removed = campaignService.update(owner,c.id(),change(kept.version(),null,saved(a)));
++        assertThat(removed.media().cover()).isNull();
++        assertError(() -> campaignService.readMedia(owner,c.id(),b),RESOURCE_NOT_FOUND);
++        campaignService.purgeMedia();
++        assertThat(campaignService.readMedia(owner,c.id(),a)).isNotEmpty();
++    }
++
++    @Test
++    void expiredSecondClaimRollsBackFirstClaimAndPreviousCover() {
++        UUID a = upload(null);
++        var c = campaignService.create(owner,change(null,temp(a)));
++        UUID b = upload(c.id()), d = upload(c.id());
++        jdbcTemplate.update("UPDATE campaign_media SET expires_at=UTC_TIMESTAMP()-INTERVAL 1 DAY WHERE id=?",d.toString());
++        assertError(() -> campaignService.update(owner,c.id(),change(c.version(),temp(b),temp(d))),IMAGE_EXPIRED);
++        assertThat(campaignService.readMedia(owner,c.id(),a)).isNotEmpty();
++        campaignService.purgeMedia();
++        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM campaign_media WHERE id=?",Integer.class,d.toString())).isZero();
++        campaignService.update(owner,c.id(),change(c.version(),temp(b)));
++    }
++
++    @Test
++    void invalidReferencesAndVersion() {
++        var a = temp(upload(null));
++        assertError(() -> campaignService.create(owner,change(null,a,a)),INVALID_REQUEST);
++        assertError(() -> campaignService.create(owner,change(null,new Ref(UUID.randomUUID(),a.uploadId()))),INVALID_REQUEST);
++        assertError(() -> campaignService.create(owner,change(null,saved(a.uploadId()))),INVALID_REQUEST);
++        assertError(() -> campaignService.create(owner,change(0L,a)),INVALID_REQUEST);
++        var c = campaignService.create(owner,change(null,null,a));
++        assertError(() -> campaignService.update(owner,c.id(),change(null,null)),INVALID_REQUEST);
++        assertError(() -> campaignService.update(owner,c.id(),change(c.version(),saved(UUID.randomUUID()))),RESOURCE_NOT_FOUND);
++    }
++
++    @Test
++    void stableLegacyIdsAndMixedProjection() {
++        ObjectNode body = mapper.valueToTree(form);
++        body.put("coverImageUrl","https://example.org/a");
++        body.putArray("galleryImageUrls").add("https://example.org/b");
++        var legacy = mapper.convertValue(body,CampaignRequest.class);
++        var c = campaignService.create(owner,legacy);
++        var updated = campaignService.update(owner,c.id(),form);
++        assertThat(updated.media()).isEqualTo(c.media());
++        var next = campaignService.update(owner,c.id(),change(updated.version(),temp(upload(c.id())),saved(c.media().cover().id())));
++        assertThat(next.coverImageUrl()).isNull();
++        assertThat(next.galleryImageUrls()).containsExactly("https://example.org/a");
++        assertThat(next.media().gallery().getFirst()).isEqualTo(c.media().cover());
++        assertError(() -> campaignService.update(owner,c.id(),legacy),CONCURRENT_MODIFICATION);
++    }
++
++    @Test
++    void fullGalleryAndSharedRollingWindow() throws Exception {
++        List<Ref> refs = new ArrayList<>();
++        for (int i=0;i<10;i++) refs.add(temp(upload(null)));
++        var file = new MockMultipartFile("file","a.png","image/png",png);
++        mvc.perform(multipart(UPLOADS).file(file).header("Authorization",bearer()))
++                .andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"));
++        jdbcTemplate.update("UPDATE image_write_window SET written_at=UTC_TIMESTAMP()-INTERVAL 61 SECOND WHERE owner_id=?",owner.id().toString());
++        var c = campaignService.create(owner,change(null,temp(upload(null)),refs.toArray(Ref[]::new)));
++        assertThat(c.media().gallery()).hasSize(10);
++        for (int i=0;i<9;i++) images.upload(owner,c.id(),png,"image/png",null);
++        assertError(() -> upload(c.id()),RATE_LIMITED);
++    }
++
++    @Test
++    void twoWritersOnlyOneWins() throws Exception {
++        var c = campaignService.create(owner,form);
++        var barrier = new CyclicBarrier(2);
++        var edits = List.of(change(c.version(),temp(upload(c.id()))),change(c.version(),temp(upload(c.id()))));
++        try (var workers = Executors.newFixedThreadPool(2)) {
++            var results = edits.stream().map(edit -> workers.submit(() -> {
++                barrier.await(10,TimeUnit.SECONDS);
++                try {
++                    campaignService.update(owner,c.id(),edit);
++                    return "OK";
++                } catch (ApplicationException e) {
++                    return e.getErrorCode().name();
++                }
++            })).toList();
++            assertThat(List.of(results.get(0).get(),results.get(1).get()))
++                    .containsExactlyInAnyOrder("OK","CONCURRENT_MODIFICATION");
++        }
++    }
++
++    @Test
++    void rejectedCampaignCanReuseItsPendingUpload() {
++        var c = campaignService.create(owner,form);
++        var photo = upload(c.id());
++        milestoneService.create(owner,c.id(),milestoneRequest(1000000));
++        campaignService.submit(owner,c.id());
++        assertError(() -> campaignService.update(owner,c.id(),change(c.version(),temp(photo))),INVALID_STATE_TRANSITION);
++        campaignService.reject(admin,c.id(),"Please clarify");
++        var current = campaignService.get(owner,c.id());
++        var next = campaignService.update(owner,c.id(),change(current.version(),temp(photo)));
++        assertThat(campaignService.getBySlug(owner,next.slug()).media()).isEqualTo(next.media());
++        var card = campaignService.mine(owner,org.springframework.data.domain.PageRequest.of(0,10)).getContent().getFirst();
++        assertThat(card.media().cover().id()).isEqualTo(photo);
++        assertThat(card.media().gallery()).isNull();
++    }
++
++    @Test
++    void crossOwnerFilesAndCrossCampaignFilesArePrivate() {
++        var stranger = user(Role.CAMPAIGN_CREATOR);
++        var other = campaignService.uploadMedia(stranger,null,png,"image/png",null);
++        assertError(() -> campaignService.create(owner,change(null,temp(other.uploadId()))),RESOURCE_NOT_FOUND);
++        UUID photo = upload(null);
++        var c = campaignService.create(owner,change(null,temp(photo)));
++        var second = campaignService.create(owner,form);
++        assertError(() -> campaignService.readMedia(stranger,c.id(),photo),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.readMedia(owner,second.id(),photo),RESOURCE_NOT_FOUND);
++        assertError(() -> campaignService.update(owner,second.id(),change(second.version(),saved(photo))),RESOURCE_NOT_FOUND);
++        UUID bound = upload(c.id());
++        assertError(() -> campaignService.update(owner,second.id(),change(second.version(),temp(bound))),RESOURCE_NOT_FOUND);
++    }
++
++    @Test
++    void storageLimitIsSeparateFromWindowAndCodecErrors() {
++        assertError(() -> campaignService.uploadMedia(owner,null,png,"image/jpeg",null),UNSUPPORTED_IMAGE);
++        assertError(() -> campaignService.uploadMedia(owner,null,new byte[5*1024*1024+1],"image/png",null),REQUEST_TOO_LARGE);
++        assertError(() -> campaignService.uploadMedia(owner,null,new byte[5],"image/png",null),INVALID_IMAGE);
++        var c = campaignService.create(owner,form);
++        var image = images.upload(owner,c.id(),png,"image/png",null);
++        jdbcTemplate.update("UPDATE milestone_image SET byte_count=104857600 WHERE id=?", image.uploadId().toString());
++        assertError(() -> upload(null),IMAGE_QUOTA_EXCEEDED);
++    }
++
++    @Test
++    void simultaneousCreateRetriesReturnOneCampaign() throws Exception {
++        var request = change(null,temp(upload(null)));
++        var barrier = new CyclicBarrier(2);
++        try (var workers = Executors.newFixedThreadPool(2)) {
++            Callable<UUID> create = () -> {
++                barrier.await(10,TimeUnit.SECONDS);
++                return campaignService.create(owner,request,"same").id();
++            };
++            var a = workers.submit(create);
++            var b = workers.submit(create);
++            assertThat(a.get()).isEqualTo(b.get());
++        }
++    }
++
++    @Test
++    void httpReplaceClearAndCancel() throws Exception {
++        String token = bearer();
++        var c = campaignService.create(owner,form);
++        UUID cancelled = upload(c.id());
++        mvc.perform(delete(UPLOADS+"/"+cancelled).header("Authorization",token)).andExpect(status().isNoContent());
++        UUID photo = upload(c.id());
++        var request = mapper.writeValueAsBytes(change(c.version(),temp(photo)));
++        String endpoint = CAMPAIGNS+"/"+c.id();
++        var response = mvc.perform(put(endpoint).header("Authorization",token).contentType("application/json").content(request))
++                .andExpect(status().isOk()).andExpect(jsonPath("$.data.media.cover.id").value(photo.toString()))
++                .andReturn().getResponse().getContentAsString();
++        mvc.perform(put(endpoint).header("Authorization",token).contentType("application/json").content(request))
++                .andExpect(status().isConflict());
++        long version = mapper.readTree(response).at("/data/version").asLong();
++        mvc.perform(put(endpoint).header("Authorization",token).contentType("application/json")
++                        .content(mapper.writeValueAsBytes(change(version,null))))
++                .andExpect(status().isOk()).andExpect(jsonPath("$.data.media.cover").value(org.hamcrest.Matchers.nullValue()));
++        mvc.perform(get(endpoint+"/media/"+photo).header("Authorization",token)).andExpect(status().isNotFound());
++    }
++}
+diff --git a/rise-ai-frontend/deploy/default.conf.template b/rise-ai-frontend/deploy/default.conf.template
+index 1ab3731..f8a2a4d 100644
+--- a/rise-ai-frontend/deploy/default.conf.template
++++ b/rise-ai-frontend/deploy/default.conf.template
+@@ -19,6 +19,10 @@ server {
+     # BACKEND_UPSTREAM is mandatory and must be set to a trusted Backend origin.
+     location /api/ {
+         # Keep the default limit elsewhere. Allow multipart framing around one 5 MiB image.
++        location = /api/v1/campaign-media/uploads {
++            client_max_body_size 6m;
++            proxy_pass ${BACKEND_UPSTREAM};
++        }
+         location ~ "^/api/v1/campaigns/[0-9a-fA-F-]{36}/milestone-images$" {
+             client_max_body_size 6m;
+             proxy_pass ${BACKEND_UPSTREAM};

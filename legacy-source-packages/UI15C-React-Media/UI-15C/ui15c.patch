@@ -1,0 +1,1688 @@
+diff --git a/rise-ai-frontend/scripts/ui15-media.test.mjs b/rise-ai-frontend/scripts/ui15-media.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/scripts/ui15-media.test.mjs
+@@ -0,0 +1,136 @@
++import test, { before, after, afterEach } from 'node:test';
++import assert from 'node:assert/strict';
++import { createServer } from 'vite';
++import { fileURLToPath } from 'node:url';
++import { createElement } from 'react';
++import { renderToStaticMarkup } from 'react-dom/server';
++
++let server, media, MediaSave, AlbumView;
++const original = globalThis.fetch;
++before(async () => {
++  server = await createServer({
++    configFile: false,
++    esbuild: { jsx: 'automatic' },
++    optimizeDeps: { noDiscovery: true },
++    resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
++    server: { middlewareMode: true, ws: false },
++    appType: 'custom',
++  });
++  media = await server.ssrLoadModule('/src/lib/campaign-media.ts');
++  ({ MediaSave } = await server.ssrLoadModule('/src/api/media-save.ts'));
++  ({ AlbumView } = await server.ssrLoadModule('/src/pages/AlbumView.tsx'));
++});
++afterEach(() => {
++  globalThis.fetch = original;
++});
++after(() => server.close());
++const photo = (i) => ({ file: new File(['test'], i + '.jpg', { type: 'image/jpeg' }) });
++const ok = (data) => Response.json({ data });
++const initial = {
++  id: 'c',
++  version: 2,
++  media: { cover: { id: 'a' }, gallery: [{ id: 'b' }, { id: 'c' }] },
++};
++test('swap and reorder keep the original available for undo', () => {
++  const a = media.albumOf(initial);
++  const moved = media.reorder(media.promote(a, 1), 0, 1);
++  assert.deepEqual(
++    media.slots(moved).map((p) => p.id),
++    ['c', 'a', 'b'],
++  );
++  assert.deepEqual(
++    media.slots(a).map((p) => p.id),
++    ['a', 'b', 'c'],
++  );
++  assert.equal(media.changed(a, media.promote(media.promote(a, 1), 1)), false);
++  assert.deepEqual(media.promote({ gallery: a.gallery }, 0).gallery, [{ id: 'c' }]);
++});
++test('detail shows six items and offers all ten', () => {
++  const album = { gallery: Array.from({ length: 10 }, (_, i) => ({ id: String(i) })) };
++  const html = renderToStaticMarkup(createElement(AlbumView, { album }));
++  assert.equal(html.match(/class="cm-thumb"/g).length, 6);
++  assert.match(html, /Xem tất cả 10 ảnh/);
++});
++test('unchanged media omitted, explicitly cleared album carries version', async () => {
++  const writes = [];
++  globalThis.fetch = async (_, init) => {
++    writes.push(JSON.parse(init.body));
++    return ok(initial);
++  };
++  const edit = new MediaSave(initial);
++  await edit.save({}, edit.original, () => {});
++  await edit.save({}, { cover: null, gallery: [] }, () => {});
++  assert.deepEqual(writes, [{}, { mediaChange: { expectedVersion: 2, cover: null, gallery: [] } }]);
++});
++test('partial failure reuses uploads and lost create response replays same key', async () => {
++  const keys = [],
++    creates = [];
++  globalThis.fetch = async (path, init) => {
++    if (path.includes('uploads')) {
++      assert.deepEqual([...init.body.keys()], ['file']);
++      keys.push(init.headers.get('Idempotency-Key'));
++      if (keys.length === 2) return Response.json({ message: 'busy' }, { status: 503 });
++      return ok({ uploadId: keys.length.toString() });
++    }
++    creates.push([init.headers.get('Idempotency-Key'), init.body]);
++    if (creates.length === 1) throw Error('offline');
++    return ok({ id: 'c' });
++  };
++  const session = new MediaSave(),
++    album = { cover: photo(0), gallery: [photo(1)] };
++  const save = () => session.save({}, album, () => {});
++  await assert.rejects(save(), /busy/);
++  await assert.rejects(save());
++  await save();
++  assert.equal(keys.length, 3);
++  assert.equal(keys[1], keys[2]);
++  assert.notEqual(keys[0], keys[1]);
++  assert.deepEqual(creates[0], creates[1]);
++  assert.deepEqual(JSON.parse(creates[0][1]), {
++    mediaChange: { cover: { uploadId: '1' }, gallery: [{ uploadId: '3' }] },
++  });
++});
++test('cancel during rate limit releases staged files, never posts campaign', async () => {
++  const session = new MediaSave(initial),
++    calls = [];
++  globalThis.fetch = async (path, init) => {
++    calls.push([path, init.method]);
++    if (init.method === 'DELETE') return new Response(null, { status: 204 });
++    if (calls.length === 1) return ok({ uploadId: 'temp' });
++    return Response.json(
++      { code: 'RATE_LIMITED' },
++      { status: 429, headers: { 'Retry-After': '10' } },
++    );
++  };
++  await assert.rejects(
++    session.save({}, { gallery: [photo(1), photo(2)] }, (msg) => {
++      if (msg.includes('Đợi')) queueMicrotask(() => session.cancel());
++    }),
++    /hủy/,
++  );
++  assert.deepEqual(
++    calls.map((c) => c[1]),
++    ['POST', 'POST', 'DELETE'],
++  );
++  assert.match(calls[0][0], /uploads\?campaignId=c$/);
++  assert.match(calls[2][0], /uploads\/temp$/);
++});
++test('expired upload forces a fresh ticket on retry', async () => {
++  const keys = [];
++  globalThis.fetch = async (path, init) => {
++    if (path.includes('uploads')) {
++      if (init.method === 'DELETE') return new Response(null, { status: 204 });
++      keys.push(init.headers.get('Idempotency-Key'));
++      return ok({ uploadId: 't' + keys.length });
++    }
++    return keys.length === 1 ? Response.json({}, { status: 410 }) : ok({ id: 'c' });
++  };
++  const session = new MediaSave(),
++    album = { gallery: [photo(1)] };
++  await assert.rejects(
++    session.save({}, album, () => {}),
++    /hết hạn/,
++  );
++  await session.save({}, album, () => {});
++  assert.notEqual(keys[0], keys[1]);
++});
+diff --git a/rise-ai-frontend/scripts/verify-contract.mjs b/rise-ai-frontend/scripts/verify-contract.mjs
+--- a/rise-ai-frontend/scripts/verify-contract.mjs
++++ b/rise-ai-frontend/scripts/verify-contract.mjs
+@@ -2,6 +2,11 @@
+ const url = new URL('../../rise-ai-backend/docs/api/openapi-v1.json', import.meta.url);
+ const spec = JSON.parse(readFileSync(url, 'utf8'));
+ const errors = [];
++const media = spec.paths['/api/v1/campaign-media/uploads']?.post;
++if (!media?.responses?.[201] || !media.responses[429]?.headers?.['Retry-After']
++  || !spec.paths['/api/v1/campaign-media/uploads/{uploadId}']?.delete?.responses?.[204]
++  || !spec.paths['/api/v1/campaigns/{id}/media/{mediaId}']?.get?.responses?.[200]?.content?.['image/webp'])
++  errors.push('Missing UI-15B media contract');
+ const upload = spec.paths['/api/v1/campaigns/{campaignId}/milestone-images']?.post;
+ const binary = spec.paths['/api/v1/milestones/{id}/image/{imageId}']?.get;
+ if (upload?.requestBody?.content?.['multipart/form-data']?.schema?.properties?.file?.format !== 'binary'
+@@ -119,7 +124,8 @@
+   LoginRequest: ['email','password'],
+   TokenResponse: ['accessToken','refreshToken','user'],
+   UserResponse: ['roles','email'],
+-  CampaignResponse: ['slug','title','campaignStatus','targetAmount','coverImageUrl','funding','organization','problemStatement','solutionDescription','impactGoals'],
++  CampaignMediaChange: ['cover','gallery','expectedVersion'],
++  CampaignResponse: ['media','version','slug','title','campaignStatus','targetAmount','coverImageUrl','funding','organization','problemStatement','solutionDescription','impactGoals'],
+   FundingSummary: ['netRaised','totalDisbursed','progressPercent'],
+   MilestoneImageChange: ['action','uploadId','expectedImageId'],
+   MilestoneImageUpload: ['uploadId','width','height','expiresAt'],
+diff --git a/rise-ai-frontend/src/api/client.ts b/rise-ai-frontend/src/api/client.ts
+--- a/rise-ai-frontend/src/api/client.ts
++++ b/rise-ai-frontend/src/api/client.ts
+@@ -10,6 +10,7 @@
+     message: string,
+     public readonly code?: string,
+     public readonly correlationId?: string,
++    public readonly retryAfter?: number,
+   ) {
+     super(message);
+     this.name = 'ApiError';
+@@ -17,6 +18,7 @@
+ }
+ 
+ type ApiPath =
++  | `/api/v1/campaign-media/uploads${string}`
+   | '/api/v1/auth/login'
+   | '/api/v1/auth/logout'
+   | '/api/v1/auth/me'
+@@ -89,6 +91,16 @@
+   return response;
+ }
+ 
++export async function campaignImageBlob(id:string, imageId:string, signal:AbortSignal) {
++  const response = await request(
++    `/api/v1/campaigns/${encodeURIComponent(id)}/media/${encodeURIComponent(imageId)}`,
++    {signal,cache:'no-store'}, 'image/webp, application/json;q=0.9',
++  );
++  if (!response.ok || response.headers.get('Content-Type')?.split(';')[0] !== 'image/webp')
++    throw new ApiError(response.status, 'Không tải được ảnh chiến dịch.');
++  return response.blob();
++}
++
+ export async function milestoneImageBlob(id: string, imageId: string, signal: AbortSignal) {
+   const response = await request(
+     `/api/v1/milestones/${encodeURIComponent(id)}/image/${encodeURIComponent(imageId)}`,
+@@ -110,7 +122,7 @@
+   }
+   if (!response.ok) {
+     const error = (payload ?? {}) as ApiErrorBody;
+-    throw new ApiError(response.status, error.message ?? 'Yêu cầu thất bại.', error.code, error.correlationId);
++    throw new ApiError(response.status, error.message ?? 'Yêu cầu thất bại.', error.code, error.correlationId, Number(response.headers.get('Retry-After')) || undefined);
+   }
+   if (acceptEmpty202) {
+     if (response.status !== 202) throw new ApiError(response.status, 'Backend không trả trạng thái tiếp nhận yêu cầu.');
+diff --git a/rise-ai-frontend/src/api/contracts.ts b/rise-ai-frontend/src/api/contracts.ts
+--- a/rise-ai-frontend/src/api/contracts.ts
++++ b/rise-ai-frontend/src/api/contracts.ts
+@@ -34,7 +34,12 @@
+   slug?: string;
+   verificationStatus?: string;
+ }
++type MediaItem = import('@/lib/campaign-media').MediaItem;
++type MediaRef = {mediaId:string} | {uploadId:string};
++export interface MediaUpload {uploadId:string;expiresAt:string;width:number;height:number;bytes:number}
+ export interface CampaignResponse {
++  media?: {cover?:MediaItem|null;gallery?:MediaItem[]};
++  version?: number;
+   id?: string;
+   creatorId?: string;
+   title?: string;
+@@ -152,6 +157,7 @@
+ }
+ export interface BudgetItem { item: string; amount: number; note?: string }
+ export interface CampaignRequest {
++  mediaChange?: {cover:MediaRef|null;gallery:MediaRef[];expectedVersion?:number};
+   organizationId: string; title: string; shortDescription: string; fullDescription: string;
+   category: CampaignCategory; beneficiaryDescription: string; beneficiaryCount: number;
+   targetAmount: number; minimumDonationAmount: number; startAt: string; endAt: string;
+diff --git a/rise-ai-frontend/src/api/creator.ts b/rise-ai-frontend/src/api/creator.ts
+--- a/rise-ai-frontend/src/api/creator.ts
++++ b/rise-ai-frontend/src/api/creator.ts
+@@ -11,7 +11,7 @@
+ export const requestOrganizationVerification = (id:string) => apiRequest<OrganizationResponse>(`/api/v1/organizations/${ident(id)}/submit-verification`,{method:'POST'});
+ export const myCreatorCampaigns = (n=0) => apiRequest<PageResponse<CampaignResponse>>(`/api/v1/campaigns/mine?${page(n)}`);
+ export const getCreatorCampaign = (id:string) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}`);
+-export const createCreatorCampaign = (data:CampaignRequest) => apiRequest<CampaignResponse>('/api/v1/campaigns', {method:'POST',body:JSON.stringify(data)});
++export const createCreatorCampaign = (data:CampaignRequest,key:string) => apiRequest<CampaignResponse>('/api/v1/campaigns', {method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(data)});
+ export const updateCreatorCampaign = (id:string,data:CampaignRequest) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}`,{method:'PUT',body:JSON.stringify(data)});
+ export const submitCreatorCampaign = (id:string) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}/submit`,{method:'POST'});
+ export const publishCreatorCampaign = (id:string) => apiRequest<CampaignResponse>(`/api/v1/campaigns/${ident(id)}/publish`,{method:'POST'});
+@@ -31,3 +31,12 @@
+ export const createCreatorDisbursement = (milestoneId:string,data:CreateDisbursementRequest,key:string) => apiRequest<DisbursementResponse>(`/api/v1/milestones/${ident(milestoneId)}/disbursements`,{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify(data)});
+ export const resubmitCreatorDisbursement = (id:string) => apiRequest<DisbursementResponse>(`/api/v1/disbursements/${ident(id)}/resubmit`,{method:'POST',body:JSON.stringify({reason:''})});
+ export const cancelCreatorDisbursement = (id:string,reason:string) => apiRequest<DisbursementResponse>(`/api/v1/disbursements/${ident(id)}/cancel`,{method:'POST',body:JSON.stringify({reason})});
++
++export function uploadMedia(file:File,key:string,signal:AbortSignal,id?:string){
++  const body=new FormData();
++  body.append('file',file);
++  return apiRequest<import('./contracts').MediaUpload>(
++    `/api/v1/campaign-media/uploads${id?'?campaignId='+ident(id):''}`,
++    {method:'POST',headers:{'Idempotency-Key':key},body,signal});
++}
++export const discardMedia=(id:string)=>apiRequest<void>(`/api/v1/campaign-media/uploads/${ident(id)}`,{method:'DELETE'});
+diff --git a/rise-ai-frontend/src/api/media-save.ts b/rise-ai-frontend/src/api/media-save.ts
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/api/media-save.ts
+@@ -0,0 +1,178 @@
++import { ApiError } from '@/api/client';
++import type { CampaignRequest, CampaignResponse } from '@/api/contracts';
++import {
++  createCreatorCampaign,
++  updateCreatorCampaign,
++  uploadMedia,
++  discardMedia,
++  getCreatorCampaign,
++} from '@/api/creator';
++import { albumOf, changed, slots, type Album, type Photo } from '@/lib/campaign-media';
++
++type Ticket = { key: string; uploadId?: string; expires?: number };
++function delay(signal: AbortSignal) {
++  return new Promise<void>((resolve, reject) => {
++    const stop = () => {
++      clearTimeout(timer);
++      reject(new Error('Đã hủy tải ảnh.'));
++    };
++    const timer = setTimeout(() => {
++      signal.removeEventListener('abort', stop);
++      resolve();
++    }, 1000);
++    signal.addEventListener('abort', stop, { once: true });
++  });
++}
++function uncertain(e: unknown) {
++  return !(e instanceof ApiError) || !e.status || e.status >= 500 || e.status < 300;
++}
++export class MediaSave {
++  readonly original: Album;
++  private tickets = new Map<File, Ticket>();
++  private pending?: { key: string; body: CampaignRequest; album: Album };
++  private controller?: AbortController;
++  private writing = false;
++  private conflict = false;
++  constructor(private initial?: CampaignResponse) {
++    this.original = albumOf(initial);
++  }
++  cancel() {
++    if (this.writing) return;
++    this.controller?.abort();
++    if (!this.pending) this.release();
++  }
++  private release(keep: File[] = []) {
++    for (const [file, t] of this.tickets) {
++      if (keep.includes(file)) continue;
++      this.tickets.delete(file);
++      if (t.uploadId)
++        void discardMedia(t.uploadId).catch(() => {
++          /* server TTL */
++        });
++    }
++  }
++  private async upload(file: File, signal: AbortSignal, report: (message: string) => void) {
++    let ticket = this.tickets.get(file);
++    if (!ticket || (ticket.expires && ticket.expires <= Date.now())) {
++      ticket = { key: crypto.randomUUID() };
++      this.tickets.set(file, ticket);
++    }
++    if (ticket.uploadId) return;
++    for (let attempt = 0; ; attempt++) {
++      signal.throwIfAborted();
++      try {
++        const result = await uploadMedia(file, ticket.key, signal, this.initial?.id);
++        if (!result.uploadId) throw new Error('Thiếu mã ảnh tạm.');
++        if (signal.aborted) {
++          void discardMedia(result.uploadId).catch(() => {});
++          signal.throwIfAborted();
++        }
++        ticket.uploadId = result.uploadId;
++        ticket.expires = Date.parse(result.expiresAt ?? '');
++        return;
++      } catch (e) {
++        if (signal.aborted) throw new Error('Đã hủy tải ảnh.');
++        if (e instanceof ApiError && e.code === 'IMAGE_QUOTA_EXCEEDED')
++          throw new Error('Đã hết dung lượng. Hãy gỡ ảnh không dùng trước khi thử lại.');
++        if (!(
++          e instanceof ApiError &&
++          e.code === 'RATE_LIMITED' &&
++          e.retryAfter &&
++          e.retryAfter <= 60 &&
++          attempt === 0
++        ))
++          throw new Error(
++            file.name + ' · ' + (e instanceof Error ? e.message : 'Không tải được ảnh.'),
++          );
++        for (let n = e.retryAfter; n > 0; n--) {
++          report('Đợi ' + n + ' giây để tải lại ' + file.name);
++          await delay(signal);
++        }
++      }
++    }
++  }
++  private reference(p: Photo) {
++    if (p.file) {
++      const uploadId = this.tickets.get(p.file)?.uploadId;
++      if (uploadId) return { uploadId };
++    } else if (p.id) return { mediaId: p.id };
++    throw new Error('Thiếu mã ảnh. Hãy tải lại hồ sơ.');
++  }
++  async save(
++    data: CampaignRequest,
++    album: Album,
++    report: (message: string, cancelable?: boolean) => void,
++  ) {
++    if (this.conflict) throw new Error('Hãy tải lại hồ sơ trước khi sửa tiếp.');
++    if (this.controller) throw new Error('Đang lưu.');
++    const id = this.initial?.id;
++    this.controller = new AbortController();
++    const { signal } = this.controller;
++    try {
++      const body = { ...data };
++      if (this.pending) {
++        // Replay the exact original request even if its temporary tickets have since expired.
++        const previous = { ...this.pending.body };
++        delete previous.mediaChange;
++        if (changed(this.pending.album, album) || JSON.stringify(previous) !== JSON.stringify(data))
++          throw new Error(
++            'Chưa xác nhận lần tạo trước. Kiểm tra danh sách chiến dịch trước khi thay đổi nội dung.',
++          );
++      } else if (changed(this.original, album)) {
++        if (id && this.initial?.version == null)
++          throw new Error('Thiếu phiên bản hồ sơ. Hãy tải lại.');
++        const files = slots(album).flatMap((p) => (p?.file ? [p.file] : []));
++        this.release(files);
++        for (const [i, file] of files.entries()) {
++          const prefix = 'Ảnh ' + (i + 1) + ' / ' + files.length + ' · ';
++          report(prefix + file.name, true);
++          await this.upload(file, signal, (msg) => report(prefix + msg, true));
++        }
++        body.mediaChange = {
++          ...(id ? { expectedVersion: this.initial?.version } : {}),
++          cover: album.cover ? this.reference(album.cover) : null,
++          gallery: album.gallery.map((p) => this.reference(p)),
++        };
++      } else this.release();
++      signal.throwIfAborted();
++      report('Đang lưu hồ sơ…');
++      this.writing = true;
++      if (!id) this.pending ??= { key: crypto.randomUUID(), body, album };
++      try {
++        const result = id
++          ? await updateCreatorCampaign(id, body)
++          : await createCreatorCampaign(this.pending!.body, this.pending!.key);
++        if (!result?.id) throw new Error('Chưa xác nhận hồ sơ. Thử lưu lại cùng nội dung.');
++        this.pending = undefined;
++        this.tickets.clear();
++        return result;
++      } catch (e) {
++        if (!uncertain(e)) this.pending = undefined;
++        if (e instanceof ApiError && e.status === 410) {
++          this.release();
++          throw new Error('Ảnh tạm đã hết hạn. Lưu lại để tải lại ảnh.');
++        }
++        if (id && (uncertain(e) || (e instanceof ApiError && e.status === 409))) {
++          this.conflict = true;
++          const current = await getCreatorCampaign(id).catch(() => undefined);
++          const actual = slots(albumOf(current)).map((p) => p?.id ?? null);
++          const expected = slots(album).map((p) =>
++            p?.file ? this.tickets.get(p.file)?.uploadId : (p?.id ?? null),
++          );
++          const match = current && JSON.stringify(actual) === JSON.stringify(expected);
++          throw new Error(
++            (match
++              ? 'Ảnh trên máy chủ trùng với bản xem trước. '
++              : 'Chưa xác nhận được thay đổi ảnh. ') +
++              'Tải lại để đối chiếu hồ sơ trước khi sửa tiếp.',
++          );
++        }
++        throw e;
++      }
++    } finally {
++      this.writing = false;
++      this.controller = undefined;
++      report('');
++    }
++  }
++}
+diff --git a/rise-ai-frontend/src/app/AppProviders.tsx b/rise-ai-frontend/src/app/AppProviders.tsx
+--- a/rise-ai-frontend/src/app/AppProviders.tsx
++++ b/rise-ai-frontend/src/app/AppProviders.tsx
+@@ -1,3 +1,5 @@
++import {CampaignImageReader} from '@/lib/useCampaignImage';
++import {campaignImageBlob} from '@/api/client';
+ import { useState, type ReactNode } from 'react';
+ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+ import { AuthProvider } from '@/auth/AuthProvider';
+@@ -8,7 +10,7 @@
+   }));
+   return (
+     <QueryClientProvider client={client}>
+-      <AuthProvider>{children}</AuthProvider>
++      <AuthProvider><CampaignImageReader.Provider value={campaignImageBlob}>{children}</CampaignImageReader.Provider></AuthProvider>
+     </QueryClientProvider>
+   );
+ }
+diff --git a/rise-ai-frontend/src/components/ui/CampaignMedia.tsx b/rise-ai-frontend/src/components/ui/CampaignMedia.tsx
+--- a/rise-ai-frontend/src/components/ui/CampaignMedia.tsx
++++ b/rise-ai-frontend/src/components/ui/CampaignMedia.tsx
+@@ -1,16 +1,18 @@
+ import { HeartHandshake, ImageOff } from 'lucide-react';
+ import { useState, type ReactNode } from 'react';
+-import { safeImageUrl } from '@/lib/campaign-display';
++import {useCampaignImage} from '@/lib/useCampaignImage';
++import type {Photo} from '@/lib/campaign-media';
+ 
+ interface Props {
++  photo?:Photo|null; campaignId?:string;
+   src?: string;
+   alt: string;
+   className?: string;
+   fallback?: ReactNode;
+   renderCaption?: (hasImage: boolean) => ReactNode;
+ }
+-export function CampaignMedia({ src, alt, className = '', fallback, renderCaption }: Props) {
+-  const url = safeImageUrl(src);
++export function CampaignMedia({ photo,campaignId,src, alt, className = '', fallback, renderCaption }: Props) {
++  const url = useCampaignImage(campaignId,photo,src);
+   const [failedUrl, setFailedUrl] = useState<string>();
+   const hasImage = Boolean(url && url !== failedUrl);
+   return (
+@@ -18,7 +20,7 @@
+       {!hasImage && fallback ? fallback : (
+         <div className={'relative flex items-center justify-center overflow-hidden bg-soft-mint ' + className}>
+           {hasImage ? (
+-            <img src={url} alt={alt} className="h-full w-full object-cover" loading="lazy" onError={() => setFailedUrl(url)} />
++            <img src={url} alt={alt} draggable={false} referrerPolicy="no-referrer" className="h-full w-full object-cover" loading="lazy" onError={() => setFailedUrl(url)} />
+           ) : (
+             <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-gradient-to-br from-soft-mint via-surface to-soft-sand text-brand" role="img" aria-label={'Chưa có ảnh: ' + alt}>
+               {url ? <ImageOff aria-hidden="true" size={30} /> : <HeartHandshake aria-hidden="true" size={35} />}
+diff --git a/rise-ai-frontend/src/components/ui/campaign-photos.css b/rise-ai-frontend/src/components/ui/campaign-photos.css
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/components/ui/campaign-photos.css
+@@ -0,0 +1,273 @@
++.cm-editor,
++.cm-dialog,
++.cm-tabs {
++  color: var(--color-brand-ink);
++  min-width: 0;
++  overflow-wrap: anywhere;
++}
++.cm-head,
++.cm-row,
++.cm-tools,
++.cm-tabs,
++.cm-note {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++}
++.cm-head {
++  justify-content: space-between;
++  margin: 16px 0 10px;
++}
++.cm-head h3,
++.cm-scene h3 {
++  font-weight: 800;
++  font-size: 17px;
++}
++.cm-editor button,
++.cm-dialog .cm-head button,
++.cm-tabs button,
++.cm-link {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  gap: 6px;
++  padding: 7px 12px;
++  border: 1.5px solid var(--color-brand-ink);
++  background: var(--rise-icon-cream);
++  border-radius: 10px;
++  font-weight: 700;
++  font-size: 13px;
++  min-height: 38px;
++  cursor: pointer;
++}
++.cm-editor button:disabled {
++  opacity: 0.48;
++  cursor: default;
++}
++.cm-editor button:hover:not(:disabled),
++.cm-link:hover,
++.cm-tabs button[aria-pressed='true'] {
++  background: var(--rise-icon-mint);
++}
++.cm-cover,
++.cm-tile {
++  position: relative;
++  border: 2px solid;
++  border-radius: 14px;
++  overflow: hidden;
++  background: var(--color-soft-mint);
++}
++.cm-cover {
++  height: clamp(168px, 14vw, 215px);
++  display: grid;
++  place-items: center;
++  margin-bottom: 10px;
++}
++.cm-cover .cm-photo {
++  position: absolute;
++  inset: 0;
++}
++.cm-cover b,
++.cm-tile b {
++  position: absolute;
++  left: 8px;
++  top: 8px;
++  background: var(--rise-icon-gold);
++  border: 1.5px solid;
++  border-radius: 8px;
++  padding: 3px 8px;
++  font-size: 12px;
++  box-shadow: 2px 2px var(--color-brand-ink);
++}
++.cm-tile b {
++  background: var(--rise-icon-cream);
++}
++.cm-tools {
++  position: absolute;
++  right: 10px;
++  bottom: 10px;
++}
++.cm-tiles {
++  display: grid;
++  grid-template-columns: repeat(3, minmax(0, 1fr));
++  gap: 12px;
++  margin: 12px 0;
++}
++.cm-tile .cm-photo {
++  height: 100px;
++  cursor: grab;
++}
++.cm-photo img {
++  height: 100%;
++  width: 100%;
++  object-fit: cover;
++}
++.cm-row {
++  gap: 0;
++  background: var(--color-soft-sand);
++  border-top: 1.5px solid;
++}
++.cm-row button,
++.cm-tile .cm-promote {
++  padding: 3px 0;
++  min-height: 34px;
++  flex: 1;
++  border: 0;
++  border-radius: 0;
++  background: transparent;
++}
++.cm-row button:last-child {
++  color: var(--color-danger);
++}
++.cm-tile .cm-promote {
++  width: 100%;
++  background: var(--rise-icon-cream);
++  font-size: 12px;
++  border-top: 1px solid var(--color-border);
++}
++.cm-editor .cm-add {
++  flex-direction: column;
++  background: var(--color-soft-mint);
++  min-height: 153px;
++  border: 2px dashed var(--color-brand);
++  padding: 6px;
++}
++.cm-note {
++  padding: 12px;
++  border-radius: 12px;
++  background: var(--rise-icon-cream);
++  font-size: 13px;
++  margin-bottom: 12px;
++}
++.cm-note svg {
++  flex: none;
++}
++.cm-tabs {
++  margin: 14px 0;
++}
++.cm-tabs button {
++  flex: 1;
++}
++.cm-link {
++  margin: 14px auto 0;
++}
++.deep-creator-editor .paper-preview-entry[data-home='true'] {
++  border-radius: 16px;
++  transform: none;
++  background: var(--color-surface);
++  box-shadow: 3px 4px var(--color-brand);
++}
++.deep-creator-editor .paper-preview-entry[data-home='true']:before {
++  display: none;
++}
++.cm-dialog {
++  margin: auto;
++  padding: 0;
++  width: min(1000px, 96vw);
++  max-height: 90dvh;
++  background: var(--color-soft-sand);
++  border: 2px solid;
++  border-radius: 18px;
++}
++.cm-dialog::backdrop {
++  background: color-mix(in srgb, var(--color-brand-ink) 75%, transparent);
++}
++.cm-dialog .cm-head {
++  margin: 0;
++  padding: 10px 18px;
++  position: sticky;
++  top: 0;
++  z-index: 2;
++  background: var(--rise-icon-cream);
++  border-bottom: 2px solid;
++}
++.cm-dialog .cm-scene.campaign-art {
++  position: relative;
++  inset: auto;
++  pointer-events: auto;
++  mask-image: none;
++  clip-path: none;
++  z-index: 0;
++  background: var(--campaign-picture) center/cover;
++  min-height: 60vh;
++  padding: 5%;
++}
++.cm-scene article {
++  background: var(--color-soft-sand);
++  margin: auto;
++  max-width: 640px;
++  padding: 4%;
++  border: 2px solid;
++  border-radius: 16px;
++}
++.cm-scene h2 {
++  font-size: 24px;
++  font-weight: 800;
++}
++.cm-wide {
++  width: 100%;
++  margin: 16px 0;
++}
++.cm-wide .campaign-flow-gallery-image {
++  height: 230px;
++}
++.cm-full {
++  height: 65vh;
++}
++.cm-full img {
++  object-fit: contain;
++}
++.cm-thumb,
++.cm-wide {
++  cursor: zoom-in;
++}
++@media (max-width: 640px) {
++  .cm-tiles {
++    grid-template-columns: repeat(2, minmax(0, 1fr));
++    gap: 8px;
++  }
++  .cm-row button,
++  .cm-tile .cm-promote {
++    min-height: 40px;
++  }
++  .cm-tools button {
++    padding: 6px;
++  }
++  .cm-thumb .campaign-flow-gallery-image {
++    height: 105px;
++  }
++}
++.cm-fields {
++  padding: 12px;
++  border: 1px solid var(--color-border);
++  border-radius: 12px;
++  background: var(--color-soft-sand);
++}
++.cm-fields summary {
++  cursor: pointer;
++  font-weight: 700;
++}
++.cm-fields[open] > * + * {
++  margin-top: 12px;
++}
++.cm-placeholder {
++  display: grid;
++  place-content: center;
++  justify-items: center;
++  gap: 6px;
++  font-weight: 700;
++  font-size: 13px;
++  background: var(--color-soft-mint);
++}
++.cm-category-art {
++  display: grid;
++  place-items: center;
++  height: 100%;
++  width: 100%;
++  background: var(--color-soft-sand);
++}
++.cm-category-art svg {
++  width: 100%;
++  height: 100%;
++  max-height: inherit;
++}
+diff --git a/rise-ai-frontend/src/lib/campaign-media.ts b/rise-ai-frontend/src/lib/campaign-media.ts
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/lib/campaign-media.ts
+@@ -0,0 +1,75 @@
++export type MediaItem = { width?:number; height?:number; id?: string; source?: 'UPLOAD' | 'LEGACY_URL'; url?: string };
++type CampaignResponse = {
++  media?: { cover?: MediaItem | null; gallery?: MediaItem[] };
++  coverImageUrl?: string;
++  galleryImageUrls?: string[];
++};
++import { usableCampaignImageUrl } from './campaign-display';
++
++export type Photo = MediaItem & { file?: File };
++export type Album = { cover?: Photo | null; gallery: Photo[] };
++export function albumOf(c?: CampaignResponse): Album {
++  if (c?.media) return { cover: c.media.cover, gallery: c.media.gallery ?? [] };
++  const urls = new Set(c?.galleryImageUrls?.map(usableCampaignImageUrl).filter(Boolean));
++  return {
++    cover: c?.coverImageUrl ? { source: 'LEGACY_URL', url: c.coverImageUrl } : null,
++    gallery: Array.from(urls)
++      .slice(0, 10)
++      .map((url) => ({ source: 'LEGACY_URL', url })),
++  };
++}
++export function promote(album: Album, i: number): Album {
++  const gallery = album.gallery.slice();
++  const cover = gallery[i];
++  if (!cover) return album;
++  if (album.cover) gallery[i] = album.cover;
++  else gallery.splice(i, 1);
++  return { cover, gallery };
++}
++export function reorder(album: Album, i: number, j: number): Album {
++  const gallery = album.gallery.slice();
++  const photo = gallery[i];
++  if (!photo || !gallery[j] || i === j) return album;
++  gallery.splice(i, 1);
++  gallery.splice(j, 0, photo);
++  return { ...album, gallery };
++}
++export function slots(album: Album) {
++  return [album.cover ?? null, ...album.gallery];
++}
++export function changed(a: Album, b: Album) {
++  const before = slots(a);
++  return a.gallery.length !== b.gallery.length || slots(b).some((x, i) => x !== before[i]);
++}
++
++export async function validatePhoto(file: File) {
++  if (!file.size || file.size > 5242880) throw new Error('Tệp trống hoặc vượt 5 MiB.');
++  const v = new DataView(await file.arrayBuffer());
++  const png = file.type === 'image/png',
++    webp = file.type === 'image/webp';
++  if (
++    v.byteLength < 12 ||
++    (png
++      ? v.getUint32(0) !== 0x89504e47
++      : webp
++        ? v.getUint32(0) !== 0x52494646 || v.getUint32(8) !== 0x57454250
++        : file.type !== 'image/jpeg' || v.getUint16(0) !== 65496)
++  )
++    throw new Error('Chỉ nhận JPG, PNG hoặc WebP.');
++  if (png || webp) {
++    for (let j = webp ? 12 : 8; j + 8 <= v.byteLength;) {
++      const type = v.getUint32(webp ? j : j + 4),
++        len = v.getUint32(webp ? j + 4 : j, webp);
++      // Reject APNG acTL and WebP ANIM/ANMF chunks.
++      if (png ? type === 0x6163544c : type === 0x414e494d || type === 0x414e4d46)
++        throw new Error('Chỉ nhận ảnh tĩnh.');
++      j += webp ? 8 + len + (len % 2) : 12 + len;
++    }
++  }
++  const bitmap = await createImageBitmap(file).catch(() => null);
++  if (!bitmap) throw new Error('Không đọc được ảnh.');
++  const { width, height } = bitmap;
++  bitmap.close();
++  if (width * height > 20000000 || Math.max(width, height) > 16383)
++    throw new Error('Vượt 20 triệu điểm ảnh hoặc 16.383 px mỗi cạnh.');
++}
+diff --git a/rise-ai-frontend/src/lib/useCampaignImage.ts b/rise-ai-frontend/src/lib/useCampaignImage.ts
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/lib/useCampaignImage.ts
+@@ -0,0 +1,40 @@
++import { useEffect, useState } from 'react';
++import { createContext, useContext } from 'react';
++import { usableCampaignImageUrl } from './campaign-display';
++import type { Photo } from './campaign-media';
++
++export const CampaignImageReader = createContext<
++  ((id: string, imageId: string, signal: AbortSignal) => Promise<Blob>) | null
++>(null);
++export function useCampaignImage(id?: string, photo?: Photo | null, src?: string) {
++  const campaignImageBlob = useContext(CampaignImageReader);
++  const [image, setImage] = useState<{ key: string | File; url: string }>();
++  const mediaId = photo?.source === 'UPLOAD' ? photo.id : undefined;
++  const file = photo?.file;
++  const key = file ?? (id && mediaId ? id + '/' + mediaId : undefined);
++  useEffect(() => {
++    if (!key) return;
++    const controller = new AbortController();
++    let url: string | undefined;
++    function display(blob: Blob) {
++      if (controller.signal.aborted || !key) return;
++      url = URL.createObjectURL(blob);
++      setImage({ key, url });
++    }
++    if (file) display(file);
++    else if (id && mediaId && campaignImageBlob)
++      void campaignImageBlob(id, mediaId, controller.signal)
++        .then(display)
++        .catch(() => {
++          /* show labelled fallback */
++        });
++    return () => {
++      controller.abort();
++      if (url) URL.revokeObjectURL(url);
++    };
++  }, [key, file, id, mediaId, campaignImageBlob]);
++  if (key) return image?.key === key ? image.url : undefined;
++  if (photo?.source === 'UPLOAD') return undefined;
++  const url = usableCampaignImageUrl(photo ? photo.url : src);
++  return url?.startsWith('https://') ? url : undefined;
++}
+diff --git a/rise-ai-frontend/src/pages/AlbumView.tsx b/rise-ai-frontend/src/pages/AlbumView.tsx
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/pages/AlbumView.tsx
+@@ -0,0 +1,122 @@
++import { useRef, useState } from 'react';
++import type { Album, Photo } from '@/lib/campaign-media';
++import type { CampaignCategory } from '@/api/contracts';
++import { categoryLabel } from '@/lib/campaign-display';
++import { CampaignMedia } from '@/components/ui/CampaignMedia';
++import '@/components/ui/campaign-photos.css';
++import '@/pages/CampaignArtwork.css';
++
++export function AlbumView({
++  album,
++  id,
++  preview,
++}: {
++  album: Album;
++  id?: string;
++  preview?: { title: string; shortDescription: string; category: CampaignCategory };
++}) {
++  const [open, setOpen] = useState(false);
++  const [all, setAll] = useState(false);
++  const dialog = useRef<HTMLDialogElement>(null);
++  const [selected, select] = useState<Photo>();
++  const gallery = album.gallery;
++  function tile(photo: Photo, i: number) {
++    const label = i < 0 ? 'Ảnh bìa' : 'Hình ảnh chiến dịch ' + (i + 1);
++    return (
++      <button
++        key={photo.id ?? i}
++        type="button"
++        className={i < 0 ? 'cm-wide' : 'cm-thumb'}
++        aria-label={'Xem ' + label}
++        onClick={() => {
++          select(photo);
++          if (!preview) dialog.current?.showModal();
++        }}
++      >
++        <CampaignMedia
++          photo={photo}
++          campaignId={id}
++          alt={label}
++          className="campaign-flow-gallery-image"
++        />
++      </button>
++    );
++  }
++  const grid = (
++    <>
++      {preview && album.cover && tile(album.cover, -1)}
++      {preview && <h3>Hình ảnh chiến dịch ({gallery.length})</h3>}
++      {!gallery.length && <p>Chưa có ảnh trong thư viện.</p>}
++      <div className={preview ? 'cm-tiles' : 'campaign-flow-gallery-grid'}>
++        {gallery.slice(0, all ? 10 : 6).map(tile)}
++      </div>
++      {gallery.length > 6 && (
++        <button className="cm-link" type="button" onClick={() => setAll(!all)}>
++          {all ? 'Thu gọn' : 'Xem tất cả ' + gallery.length + ' ảnh'}
++        </button>
++      )}
++    </>
++  );
++  return (
++    <>
++      {preview ? (
++        <button
++          type="button"
++          className="cm-link"
++          onClick={() => {
++            setAll(false);
++            setOpen(true);
++            dialog.current?.showModal();
++          }}
++        >
++          Xem ảnh trên trang chi tiết ↗
++        </button>
++      ) : (
++        grid
++      )}
++      <dialog
++        ref={dialog}
++        className="cm-dialog"
++        aria-label="Hình ảnh chiến dịch"
++        onClose={() => {
++          select(undefined);
++          setOpen(false);
++        }}
++      >
++        <div className="cm-head">
++          <strong>{selected ? 'Xem ảnh' : categoryLabel(preview?.category)}</strong>
++          <button type="button" onClick={() => dialog.current?.close()}>
++            Đóng ×
++          </button>
++        </div>
++        {selected ? (
++          <>
++            <CampaignMedia
++              campaignId={id}
++              photo={selected}
++              alt="Ảnh chiến dịch phóng lớn"
++              className="cm-full"
++            />
++            {preview && open && (
++              <button className="cm-link" type="button" onClick={() => select(undefined)}>
++                ← Trở lại thư viện
++              </button>
++            )}
++          </>
++        ) : (
++          preview &&
++          open && (
++            <div className="campaign-art cm-scene" data-category={preview.category}>
++              <article>
++                <small>XEM TRƯỚC · PHẦN HÌNH ẢNH</small>
++                <h2>{preview.title}</h2>
++                <p>{preview.shortDescription}</p>
++                {grid}
++              </article>
++            </div>
++          )
++        )}
++      </dialog>
++    </>
++  );
++}
+diff --git a/rise-ai-frontend/src/pages/CampaignDetailPage.tsx b/rise-ai-frontend/src/pages/CampaignDetailPage.tsx
+--- a/rise-ai-frontend/src/pages/CampaignDetailPage.tsx
++++ b/rise-ai-frontend/src/pages/CampaignDetailPage.tsx
+@@ -1,3 +1,4 @@
++import {CategoryIllustration} from './CategoryIllustration';
+ import { useQuery } from '@tanstack/react-query';
+ import { Link, useParams } from 'react-router';
+ import { ArrowLeft, CalendarDays, Heart, HeartHandshake, MapPin, ShieldCheck, Sprout, TriangleAlert, UsersRound, type LucideIcon } from 'lucide-react';
+@@ -7,10 +8,12 @@
+ import { MilestoneJourney } from './MilestoneJourney';
+ import { Container } from '@/components/layout/Container';
+ import { CampaignChainPanel, ChainBadge, CampaignReconciliation } from '@/pages/OnchainViews';
++import {AlbumView} from './AlbumView';
++import {albumOf} from '@/lib/campaign-media';
+ import { CampaignMedia } from '@/components/ui/CampaignMedia';
+ import { CampaignFunding } from './CampaignFunding';
+ import { StatusMessage } from '@/components/ui/StatusMessage';
+-import { categoryLabel, dateLabel, usableCampaignImageUrl, statusLabel } from '@/lib/campaign-display';
++import { categoryLabel, dateLabel, statusLabel } from '@/lib/campaign-display';
+ import './CampaignArtwork.css';
+ 
+ function datePeriod(start?: string, end?: string) {
+@@ -27,16 +30,12 @@
+ }
+ 
+ function DetailGallery({ campaign }: { campaign: CampaignResponse }) {
+-  const images = (campaign.galleryImageUrls ?? [])
+-    .map(usableCampaignImageUrl).filter((url): url is string => Boolean(url))
+-    .filter((url, index, all) => all.indexOf(url) === index).slice(0, 6);
+-  if (!images.length) return null;
++  const album=albumOf(campaign);
++  if (!album.gallery.length) return null;
+   return <section className="campaign-flow-gallery" aria-labelledby="detail-gallery-heading">
+     <h2 id="detail-gallery-heading">Hình ảnh chiến dịch</h2>
+     <p>Ảnh được cung cấp trong hồ sơ chiến dịch, không thay thế việc thẩm định minh chứng.</p>
+-    <div className="campaign-flow-gallery-grid">
+-      {images.map((src, i) => <CampaignMedia key={src} src={src} alt={'Hình ảnh chiến dịch ' + (i + 1)} className="campaign-flow-gallery-image" />)}
+-    </div>
++    <AlbumView key={campaign.id} id={campaign.id} album={album}/>
+   </section>;
+ }
+ 
+@@ -65,9 +64,10 @@
+       <div className="min-w-0">
+         <div className="campaign-flow-cover" data-illustration={isFood ? 'kitchen' : 'community'}>
+           <CampaignMedia
+-            src={usableCampaignImageUrl(campaign.coverImageUrl)}
++            campaignId={campaign.id} photo={albumOf(campaign).cover}
+             alt={'Ảnh đại diện: ' + title}
+             className="campaign-flow-cover-image"
++            fallback={<CategoryIllustration category={campaign.category} className="campaign-flow-cover-image"/>}
+             renderCaption={(hasImage) => <span className="campaign-flow-cover-caption">
+               {hasImage ? 'ẢNH TỪ HỒ SƠ / KHÔNG THAY THẾ MINH CHỨNG' : 'ẢNH MINH HỌA · KHÔNG PHẢI ẢNH THẬT CỦA CHIẾN DỊCH'}
+             </span>}
+diff --git a/rise-ai-frontend/src/pages/CampaignsPage.tsx b/rise-ai-frontend/src/pages/CampaignsPage.tsx
+--- a/rise-ai-frontend/src/pages/CampaignsPage.tsx
++++ b/rise-ai-frontend/src/pages/CampaignsPage.tsx
+@@ -4,9 +4,10 @@
+ import { RotateCcw, Search } from 'lucide-react';
+ import type { CampaignCategory, CampaignResponse } from '@/api/contracts';
+ import { listActiveCampaigns } from '@/api/campaigns';
++import {albumOf} from '@/lib/campaign-media';
+ import { CampaignMedia } from '@/components/ui/CampaignMedia';
+ import { SectionLink } from '@/components/ui/SectionLink';
+-import { amountLabel, categoryLabel, categoryOptions, usableCampaignImageUrl } from '@/lib/campaign-display';
++import { amountLabel, categoryLabel, categoryOptions } from '@/lib/campaign-display';
+ import {
+   campaignHeroArt, campaignLeadArt, campaignMeadowArt,
+   campaignPaperTopArt, campaignPaperBottomArt, campaignPagerArt,
+@@ -157,7 +158,7 @@
+       <div className="paper-fibers" aria-hidden="true" /><div className="holes" aria-hidden="true" />
+       <div className="photo-frame">
+         <CampaignMedia
+-          src={usableCampaignImageUrl(campaign.coverImageUrl)}
++          campaignId={campaign.id} photo={albumOf(campaign).cover}
+           alt={'Ảnh đại diện do chiến dịch cung cấp: ' + title}
+           className="cd-media"
+           fallback={<div className="cd-art-fallback" role="img" aria-label={'Minh họa lĩnh vực ' + categoryLabel(campaign.category)}>
+diff --git a/rise-ai-frontend/src/pages/CategoryIllustration.tsx b/rise-ai-frontend/src/pages/CategoryIllustration.tsx
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/pages/CategoryIllustration.tsx
+@@ -0,0 +1,24 @@
++import type { CampaignCategory } from '@/api/contracts';
++import { categoryLabel } from '@/lib/campaign-display';
++import { campaignCategoryArt } from './campaign-discovery-art';
++
++// The SVG comes exclusively from the approved, checked-in discovery artwork.
++export function CategoryIllustration({
++  category = 'OTHER',
++  className = '',
++}: {
++  category?: CampaignCategory;
++  className?: string;
++}) {
++  const art = Object.hasOwn(campaignCategoryArt, category)
++    ? campaignCategoryArt[category]
++    : campaignCategoryArt.OTHER;
++  return (
++    <div
++      className={'cm-category-art ' + className}
++      role="img"
++      aria-label={'Minh họa lĩnh vực ' + categoryLabel(category)}
++      dangerouslySetInnerHTML={{ __html: art }}
++    />
++  );
++}
+diff --git a/rise-ai-frontend/src/pages/CreatorCampaignEditorPage.tsx b/rise-ai-frontend/src/pages/CreatorCampaignEditorPage.tsx
+--- a/rise-ai-frontend/src/pages/CreatorCampaignEditorPage.tsx
++++ b/rise-ai-frontend/src/pages/CreatorCampaignEditorPage.tsx
+@@ -1,9 +1,14 @@
+-import { useRef, useState, type FormEvent } from 'react';
++import {changed} from '@/lib/campaign-media';
++import {RiseIcon} from '@/components/ui/RiseIcon';
++import {MediaSave} from '@/api/media-save';
++import {MediaEditor} from './MediaEditor';
++import {AlbumView} from './AlbumView';
++import { useEffect, useRef, useState, type FormEvent } from 'react';
+ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+-import { ArrowLeft, ArrowRight, AlertTriangle, Eye, ListOrdered, MapPin, Save } from 'lucide-react';
++import { ArrowLeft, ArrowRight, AlertTriangle, ListOrdered, MapPin } from 'lucide-react';
+ import { Link, useNavigate, useParams } from 'react-router';
+ import { useAuth } from '@/auth/auth-context';
+-import { createCreatorCampaign, getCreatorCampaign, myOrganizations, updateCreatorCampaign } from '@/api/creator';
++import { getCreatorCampaign, myOrganizations } from '@/api/creator';
+ import type { CampaignCategory, CampaignRequest, CampaignResponse } from '@/api/contracts';
+ import { Container } from '@/components/layout/Container';
+ import { CampaignMedia } from '@/components/ui/CampaignMedia';
+@@ -11,7 +16,7 @@
+ import { Input } from '@/components/ui/Input';
+ import { RecordPagination } from '@/components/ui/RecordPagination';
+ import { StatusMessage } from '@/components/ui/StatusMessage';
+-import { amountLabel, categoryLabel, categoryOptions, safeImageUrl } from '@/lib/campaign-display';
++import { amountLabel, categoryLabel, categoryOptions } from '@/lib/campaign-display';
+ import { editableCampaign, localInput, toInstant, verificationState } from '@/lib/creator-display';
+ 
+ type Draft = Omit<CampaignRequest,'startAt'|'endAt'> & {startAt:string;endAt:string};
+@@ -25,8 +30,8 @@
+     startAt:localInput(initial?.startAt),endAt:localInput(initial?.endAt),
+     location:initial?.location??'',problemStatement:initial?.problemStatement??'',
+     solutionDescription:initial?.solutionDescription??'',impactGoals:initial?.impactGoals??'',
+-    coverImageUrl:initial?.coverImageUrl??'',currency:initial?.currency??'VND',
+-    galleryImageUrls:initial?.galleryImageUrls??[],budgetBreakdown:initial?.budgetBreakdown??[],
++    currency:initial?.currency??'VND',
++    budgetBreakdown:initial?.budgetBreakdown??[],
+   };
+ }
+ const chapters = [
+@@ -42,6 +47,13 @@
+   const {user}=useAuth();
+   const queryClient=useQueryClient();
+   const [form,setForm]=useState<Draft>(()=>initialDraft(initial));
++  const [session]=useState(()=>new MediaSave(initial));
++  const [history,setHistory]=useState([session.original]);
++  const album=history[history.length-1]!;
++  const [checking,setChecking]=useState(false);
++  const [home,setHome]=useState(false);
++  const [progress,setProgress]=useState({message:'',cancelable:false});
++  useEffect(()=>()=>session.cancel(),[session]);
+   const [orgPage,setOrgPage]=useState(0);
+   const [error,setError]=useState('');
+   const [chapter, setChapter] = useState(0);
+@@ -49,7 +61,7 @@
+ 
+   function openChapter(index: number, focusTarget?: HTMLElement) {
+     const target = chapters[index]?.[0];
+-    if (save.isPending || !target) return;
++    if (save.isPending || checking || !target) return;
+     setChapter(index);
+     setError('');
+     requestAnimationFrame(() => {
+@@ -68,6 +80,7 @@
+   function advance() {
+     const invalid = invalidField(chapter);
+     if (invalid) {
++      invalid.closest('details')?.setAttribute('open','');
+       invalid.focus();
+       invalid.reportValidity();
+       setError('Vui lòng kiểm tra các trường bắt buộc trong chương này.');
+@@ -77,8 +90,11 @@
+   }
+   const organizations=useQuery({queryKey:['creator',user?.id,'orgs',orgPage],queryFn:()=>myOrganizations(orgPage)});
+   const save=useMutation({
+-    mutationFn:(data:CampaignRequest)=>id?updateCreatorCampaign(id,data):createCreatorCampaign(data),
++    mutationFn:(data:CampaignRequest)=>session.save(data,album,(message,cancelable=false)=>setProgress({message,cancelable})),
+     onSuccess(data) {
++      if (data.id) queryClient.setQueryData(['creator',user?.id,'campaign',data.id],data);
++      void queryClient.invalidateQueries({queryKey:['public-campaigns']});
++      void queryClient.invalidateQueries({queryKey:['campaign']});
+       void queryClient.invalidateQueries({queryKey:['creator',user?.id]});
+       if(data.id)navigate('/creator/campaigns/'+encodeURIComponent(data.id),{replace:true});
+     },
+@@ -90,11 +106,12 @@
+   </div>;
+   async function submit(e:FormEvent<HTMLFormElement>){
+     e.preventDefault();
+-    if (save.isPending) return;
++    if (save.isPending || checking) return;
+     if (chapter !== chapters.length - 1) { advance(); return; }
+     for (const [index] of chapters.entries()) {
+       const invalid = invalidField(index);
+       if (invalid) {
++        invalid.closest('details')?.setAttribute('open','');
+         openChapter(index, invalid);
+         setError('Vui lòng kiểm tra các trường bắt buộc trước khi lưu.');
+         return;
+@@ -102,7 +119,7 @@
+     }
+     if(!form.organizationId){setError('Chọn tổ chức thuộc tài khoản của bạn.');return;}
+     if(!Number.isSafeInteger(form.targetAmount)||form.targetAmount<1000||!Number.isSafeInteger(form.minimumDonationAmount)||form.minimumDonationAmount<1||form.minimumDonationAmount>form.targetAmount){setError('Mục tiêu phải từ 1.000 VND; khoản tối thiểu từ 1 VND và không vượt mục tiêu.');return;}
+-    if(!Number.isInteger(form.beneficiaryCount)||form.beneficiaryCount<0){setError('Số người thụ hưởng phải là số nguyên không âm.');return;}
++    if(!Number.isInteger(form.beneficiaryCount)||form.beneficiaryCount<1){setError('Số người thụ hưởng phải là số nguyên dương.');return;}
+     try {
+       const start=toInstant(form.startAt),end=toInstant(form.endAt);
+       if(new Date(end)<=new Date(start)||new Date(end)<=new Date()){setError('Ngày kết thúc phải sau ngày bắt đầu và ở trong tương lai.');return;}
+@@ -111,11 +128,10 @@
+         if(form.budgetBreakdown.some(item=>!item.item.trim()||!Number.isFinite(item.amount)||item.amount<=0)||Math.abs(total-form.targetAmount)>0.0001){setError('Dự toán phải có tên và số tiền dương; tổng dự toán phải đúng mục tiêu chiến dịch.');return;}
+       }
+       setError('');
+-      await save.mutateAsync({...form,startAt:start,endAt:end,coverImageUrl:form.coverImageUrl?.trim()||'',currency:'VND'});
++      await save.mutateAsync({...form,startAt:start,endAt:end,currency:'VND'});
+     }catch(reason){if(reason instanceof Error && reason.message==='Ngày giờ không hợp lệ.')setError(reason.message);}
+   }
+-  const cover = form.coverImageUrl?.trim();
+-  const previewUrl = cover?.startsWith('https://') ? safeImageUrl(cover) : undefined;
++
+   return <div className="paper-studio">
+     <nav className="paper-studio-chapters" aria-labelledby="creator-chapters-title">
+       <div className="paper-studio-panel-heading">
+@@ -123,7 +139,7 @@
+         <h2 id="creator-chapters-title">Các chương</h2>
+       </div>
+       <ol>{chapters.map(([target, label, detail], index) => <li key={target}>
+-        <button type="button" aria-current={chapter === index ? 'step' : undefined} aria-controls={target} disabled={save.isPending} onClick={() => openChapter(index)}><span aria-hidden="true">{index + 1}</span><span><strong>{label}</strong><small>{detail}</small></span></button>
++        <button type="button" aria-current={chapter === index ? 'step' : undefined} aria-controls={target} disabled={save.isPending||checking} onClick={() => openChapter(index)}><span aria-hidden="true">{index + 1}</span><span><strong>{label}</strong><small>{detail}</small></span></button>
+       </li>)}</ol>
+     </nav>
+     <form ref={formElement} noValidate onSubmit={e=>void submit(e)} className="paper-editor-form grid gap-6">
+@@ -139,13 +155,19 @@
+         <h2 tabIndex={-1}>1. Thông tin cơ bản</h2>
+         <p>Đặt nền móng cho chiến dịch với thông tin cốt lõi.</p>
+       </div>
++      <details className="cm-fields sm:col-span-2" open={!id}>
++        <summary>Tên, khu vực và tóm tắt</summary>
+       <div className="sm:col-span-2"><Input id="creator-title" label="Tên chiến dịch" required maxLength={200} value={form.title} onChange={e=>change('title',e.target.value)}/></div>
++      <Input id="creator-location" label="Khu vực triển khai" required maxLength={255} value={form.location} onChange={e=>change('location',e.target.value)}/>
++      <div className="sm:col-span-2">{requiredText('Tóm tắt', 'shortDescription',500,2)}</div>
++      </details>
+       <div><label className="mb-2 block text-sm font-semibold" htmlFor="creator-category">Lĩnh vực</label>
+         <select id="creator-category" className="min-h-11 w-full rounded-xl border border-border bg-surface px-3" value={form.category} onChange={e=>change('category',e.target.value as CampaignCategory)}>{categoryOptions.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select>
+       </div>
+-      <Input id="creator-location" label="Khu vực triển khai" required maxLength={255} value={form.location} onChange={e=>change('location',e.target.value)}/>
+-      <div className="sm:col-span-2">{requiredText('Tóm tắt', 'shortDescription',500,2)}</div>
+-      <div className="sm:col-span-2"><Input id="creator-cover" label="URL ảnh bìa HTTPS (tùy chọn)" type="url" pattern="https://.*" maxLength={500} value={form.coverImageUrl} onChange={e=>change('coverImageUrl',e.target.value)}/></div>
++      <small className="self-center" role="status">{changed(session.original,album)?'Ảnh chưa lưu':'Bản nháp'}</small>
++      <MediaEditor id={id} album={album} checking={checking} setChecking={setChecking}
++        change={next=>{if(next!==album)setHistory(prev=>[...prev.slice(-19),next])}}
++        undo={history.length>1?()=>setHistory(prev=>prev.slice(0,-1)):undefined}/>
+     </section>
+     <section hidden={chapter !== 1} id="creator-narrative" className="grid gap-5 sm:grid-cols-2">
+       <h2 tabIndex={-1} className="text-lg font-bold text-brand-ink sm:col-span-2">2. Câu chuyện và mục tiêu</h2>
+@@ -154,7 +176,7 @@
+       {requiredText('Giải pháp','solutionDescription',5000)}
+       <div className="sm:col-span-2">{requiredText('Mục tiêu tác động','impactGoals',5000)}</div>
+       <div className="sm:col-span-2">{requiredText('Đối tượng thụ hưởng','beneficiaryDescription',2000)}</div>
+-      <Input id="creator-beneficiaries" label="Số người thụ hưởng dự kiến" type="number" required min={0} step={1} value={String(form.beneficiaryCount)} onChange={e=>change('beneficiaryCount',Number(e.target.value))}/>
++      <Input id="creator-beneficiaries" label="Số người thụ hưởng dự kiến" type="number" required min={1} step={1} value={String(form.beneficiaryCount)} onChange={e=>change('beneficiaryCount',Number(e.target.value))}/>
+     </section>
+     <section hidden={chapter !== 2} id="creator-organization"><h2 tabIndex={-1} className="text-lg font-bold text-brand-ink">3. Thông tin tổ chức</h2>
+       <label className="mt-4 mb-2 block text-sm font-semibold" htmlFor="creator-org">Tổ chức do bạn quản lý</label>
+@@ -190,27 +212,29 @@
+     <p>Lưu chỉ tạo bản nháp, chưa công bố chiến dịch. Sau khi hoàn tất các cột mốc và thông tin tổ chức, bạn gửi xét duyệt từ trang Quản lý. Khi được Admin phê duyệt, hãy công bố chiến dịch để bắt đầu cột mốc.</p>
+     </section>
+     <div className="paper-studio-actions">
++      {progress.message&&<p role="status">{progress.message} {progress.cancelable&&<button type="button" onClick={()=>session.cancel()}>Hủy tải</button>}</p>}
+       {error && <p role="alert" className="text-danger">{error}</p>}
+       {save.isError && <p role="alert" className="text-danger">{save.error.message}</p>}
+       <div>
+-        {chapter > 0 && <Button type="button" variant="outline" disabled={save.isPending} onClick={() => openChapter(chapter - 1)}><ArrowLeft size={17} aria-hidden="true" /> Chương trước</Button>}
+-        <Button type="submit" loading={save.isPending}>
+-          {chapter === chapters.length - 1 ? <><Save size={17} aria-hidden="true" /> Lưu bản nháp</> : <>Tiếp theo <ArrowRight size={17} aria-hidden="true" /></>}
++        {chapter > 0 && <Button type="button" variant="outline" disabled={save.isPending||checking} onClick={() => openChapter(chapter - 1)}><ArrowLeft size={17} aria-hidden="true" /> Chương trước</Button>}
++        <Button type="submit" disabled={checking} loading={save.isPending}>
++          {chapter === chapters.length - 1 ? <><RiseIcon name="signed" size={20}/> Lưu bản nháp</> : <>Tiếp theo <ArrowRight size={17} aria-hidden="true" /></>}
+         </Button>
+       </div>
+     </div>
+     </form>
+     <aside className="paper-studio-preview" aria-labelledby="creator-preview-title">
+       <div className="paper-studio-panel-heading paper-studio-preview-heading">
+-        <Eye aria-hidden="true" />
++        <RiseIcon name="request" size={32}/>
+         <div>
+           <h2 id="creator-preview-title">Xem trước chiến dịch</h2>
+           <p>Cập nhật theo nội dung bạn đang nhập.</p>
+         </div>
+       </div>
+-      <div className="paper-preview-entry">
++      <div className="cm-tabs"><button type="button" aria-pressed={!home} onClick={()=>setHome(false)}>Khám phá</button><button type="button" aria-pressed={home} onClick={()=>setHome(true)}>Trang chủ</button></div>
++      <div className="paper-preview-entry" data-home={home}>
+         <div className="paper-preview-cover">
+-          <CampaignMedia key={previewUrl} src={previewUrl} alt="Ảnh bìa chiến dịch" />
++          <CampaignMedia fallback={<div className="cm-placeholder"><RiseIcon name="uploadImage" size={42}/>{album.cover?'Chưa hiển thị được ảnh':'Chưa có ảnh bìa'}</div>} campaignId={id} photo={album.cover} alt="Ảnh bìa chiến dịch" />
+           <span className="paper-preview-category">{categoryLabel(form.category)}</span>
+         </div>
+         <div className="paper-preview-copy">
+@@ -220,6 +244,7 @@
+           <dl><div><dt>Mục tiêu mô phỏng</dt><dd>{form.targetAmount > 0 ? amountLabel(form.targetAmount, 'VND') : 'Chưa nhập'}</dd></div></dl>
+         </div>
+       </div>
++      <AlbumView id={id} album={album} preview={form}/>
+     </aside>
+   </div>;
+ }
+diff --git a/rise-ai-frontend/src/pages/DisputeThreadPage.tsx b/rise-ai-frontend/src/pages/DisputeThreadPage.tsx
+--- a/rise-ai-frontend/src/pages/DisputeThreadPage.tsx
++++ b/rise-ai-frontend/src/pages/DisputeThreadPage.tsx
+@@ -8,7 +8,9 @@
+ import { Button } from '@/components/ui/Button';
+ import { RecordPagination } from '@/components/ui/RecordPagination';
+ import { StatusMessage } from '@/components/ui/StatusMessage';
+-import { dateLabel, safeImageUrl } from '@/lib/campaign-display';
++import {albumOf} from '@/lib/campaign-media';
++import {useCampaignImage} from '@/lib/useCampaignImage';
++import { dateLabel } from '@/lib/campaign-display';
+ import { disputeLabel, disputeTypeLabel } from '@/lib/donor-display';
+ 
+ export function DisputeThreadPage() {
+@@ -23,7 +25,7 @@
+   const [page,setPage]=useState(0);
+   const [message,setMessage]=useState('');
+   const [notice,setNotice]=useState('');
+-  const [coverFailed, setCoverFailed] = useState(false);
++  const [coverFailed, setCoverFailed] = useState<string>();
+   const owned=useQuery({queryKey:['donor',user?.id,'dispute-owned',id],queryFn:()=>getDispute(id)});
+   const messages=useQuery({queryKey:['donor',user?.id,'messages',id,page],queryFn:()=>disputeMessages(id,page),enabled:Boolean(owned.data)});
+   const invalidate=()=>{void client.invalidateQueries({queryKey:['donor',user?.id]});};
+@@ -43,8 +45,8 @@
+     retry: false,
+   });
+   const dispute = owned.data;
+-  const campaignCover = safeImageUrl(campaign.data?.coverImageUrl);
+-  const hasCasePhoto = Boolean(campaignCover && new URL(campaignCover).hostname !== 'placehold.co' && !coverFailed);
++  const campaignCover = useCampaignImage(campaign.data?.id,albumOf(campaign.data).cover);
++  const hasCasePhoto = Boolean(campaignCover && new URL(campaignCover).hostname !== 'placehold.co' && campaignCover!==coverFailed);
+   return <div className="rise-deep-page deep-donor-dispute">
+     <header className="paper-concept-banner paper-dispute-banner">
+       <div>
+@@ -67,7 +69,7 @@
+           <div className="paper-case-code"><span><Scale size={19} aria-hidden="true" /> Hồ sơ tranh chấp</span>{dispute.disputeCode && <strong>{dispute.disputeCode}</strong>}</div>
+           {campaign.data && <div className="paper-case-campaign">
+             <figure>
+-              {hasCasePhoto ? <img src={campaignCover} alt={campaign.data.title ?? 'Chiến dịch liên quan'} onError={() => setCoverFailed(true)} />
++              {hasCasePhoto ? <img src={campaignCover} alt={campaign.data.title ?? 'Chiến dịch liên quan'} onError={() => setCoverFailed(campaignCover)} />
+                 : <><img src="/home-art/story-community-pair.jpg" alt="" /><figcaption>Ảnh minh họa · Hồ sơ cộng đồng</figcaption></>}
+             </figure>
+             <p>Chiến dịch liên quan</p>
+diff --git a/rise-ai-frontend/src/pages/HomeCampaignCards.tsx b/rise-ai-frontend/src/pages/HomeCampaignCards.tsx
+--- a/rise-ai-frontend/src/pages/HomeCampaignCards.tsx
++++ b/rise-ai-frontend/src/pages/HomeCampaignCards.tsx
+@@ -1,7 +1,9 @@
++import {CategoryIllustration} from './CategoryIllustration';
+ import { Link } from 'react-router';
+ import type { CampaignResponse } from '@/api/contracts';
++import {albumOf} from '@/lib/campaign-media';
+ import { CampaignMedia } from '@/components/ui/CampaignMedia';
+-import { amountLabel, categoryLabel, progressLabel, progressValue, usableCampaignImageUrl } from '@/lib/campaign-display';
++import { amountLabel, categoryLabel, progressLabel, progressValue } from '@/lib/campaign-display';
+ 
+ function campaignLink(campaign: CampaignResponse): string | undefined {
+   return campaign.slug ? `/campaigns/${encodeURIComponent(campaign.slug)}` : undefined;
+@@ -22,19 +24,18 @@
+   </>;
+ }
+ 
+-function ApprovedMedia({ campaign, fallback, compact = false }: {
++function ApprovedMedia({ campaign, compact = false }: {
+   campaign: CampaignResponse;
+-  fallback: 'campaign-hope.jpg' | 'campaign-library.jpg' | 'campaign-learning.jpg';
+   compact?: boolean;
+ }) {
+   return <CampaignMedia
+-    src={usableCampaignImageUrl(campaign.coverImageUrl)}
++    campaignId={campaign.id} photo={albumOf(campaign).cover}
+     alt={campaign.title || 'Ảnh chiến dịch từ hệ thống'}
+     className="paper-campaign-media"
+-    fallback={<img src={'/home-art/' + fallback} alt="Hình ảnh concept minh họa, không phải bằng chứng hoặc ảnh chiến dịch" loading="lazy" />}
++    fallback={<CategoryIllustration category={campaign.category}/>}
+     renderCaption={(hasImage) => (
+       <span className={compact ? undefined : 'media-mark'}>
+-        {hasImage ? (compact ? 'ẢNH TỪ HỒ SƠ' : 'ẢNH DO CHIẾN DỊCH CUNG CẤP') : <>CONCEPT<br />KHÔNG PHẢI MINH CHỨNG</>}
++        {hasImage ? (compact ? 'ẢNH TỪ HỒ SƠ' : 'ẢNH DO CHIẾN DỊCH CUNG CẤP') : <> MINH HỌA LĨNH VỰC<br />KHÔNG PHẢI MINH CHỨNG</>}
+       </span>
+     )}
+   />;
+@@ -44,7 +45,7 @@
+   const to = campaignLink(campaign);
+   return <article className="campaign-main campaign-card">
+     <div className="campaign-main-media">
+-      <ApprovedMedia campaign={campaign} fallback="campaign-hope.jpg" />
++      <ApprovedMedia campaign={campaign} />
+     </div>
+     <div className="campaign-main-body">
+       <div className="campaign-meta"><span className="tag tag-peach">{categoryLabel(campaign.category)}</span><span className="tag tag-border">ACTIVE · TỪ BACKEND</span></div>
+@@ -64,7 +65,7 @@
+   const to = campaignLink(campaign);
+   return <article className="campaign-compact campaign-card">
+     <div className="compact-top">
+-      <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} fallback={index === 0 ? 'campaign-library.jpg' : 'campaign-learning.jpg'} compact /></div>
++      <div className="compact-media relative overflow-hidden"><ApprovedMedia campaign={campaign} compact /></div>
+       <div className="compact-copy">
+         <span className={'tag ' + (index === 0 ? 'tag-warm' : 'tag-blue')}>{categoryLabel(campaign.category)} · ACTIVE</span>
+         <h3>{to ? <Link to={to}>{campaign.title || 'Chiến dịch chưa có tiêu đề'}</Link> : campaign.title || 'Chiến dịch chưa có tiêu đề'}</h3>
+diff --git a/rise-ai-frontend/src/pages/MediaEditor.tsx b/rise-ai-frontend/src/pages/MediaEditor.tsx
+new file mode 100644
+--- /dev/null
++++ b/rise-ai-frontend/src/pages/MediaEditor.tsx
+@@ -0,0 +1,234 @@
++import { useRef, useState, type DragEvent } from 'react';
++import { ArrowLeft, ArrowRight, X } from 'lucide-react';
++import { RiseIcon } from '@/components/ui/RiseIcon';
++import { CampaignMedia } from '@/components/ui/CampaignMedia';
++import {
++  promote,
++  reorder,
++  slots,
++  validatePhoto,
++  type Album,
++  type Photo,
++} from '@/lib/campaign-media';
++import '@/components/ui/campaign-photos.css';
++
++export function MediaEditor({
++  id,
++  album,
++  change,
++  undo,
++  checking,
++  setChecking,
++}: {
++  id?: string;
++  album: Album;
++  change: (a: Album) => void;
++  undo?: () => void;
++  checking: boolean;
++  setChecking: (v: boolean) => void;
++}) {
++  const cover = useRef<HTMLInputElement>(null),
++    gallery = useRef<HTMLInputElement>(null);
++  const [error, setError] = useState('');
++  const drag = useRef<number | null>(null);
++  const accept = 'image/jpeg,image/png,image/webp';
++  async function pick(list: FileList | null, banner: boolean) {
++    if (checking || !list?.length) return;
++    if (banner && list.length !== 1) {
++      setError('Chỉ chọn một ảnh bìa.');
++      return;
++    }
++    setChecking(true);
++    const added: Photo[] = [],
++      errors: string[] = [];
++    try {
++      for (const file of Array.from(list)) {
++        if (!banner && album.gallery.length + added.length >= 10) {
++          errors.push('Thư viện tối đa 10 ảnh.');
++          break;
++        }
++        if (
++          [...slots(album), ...added].some(
++            (p) =>
++              p?.file?.name === file.name &&
++              p.file.size === file.size &&
++              p.file.lastModified === file.lastModified,
++          )
++        ) {
++          errors.push(file.name + ' đã có trong phiên này.');
++          continue;
++        }
++        try {
++          await validatePhoto(file);
++          added.push({ file });
++        } catch (e) {
++          errors.push(file.name + ' · ' + (e as Error).message);
++        }
++      }
++      if (added.length)
++        change(
++          banner
++            ? { ...album, cover: added[0] }
++            : { ...album, gallery: [...album.gallery, ...added] },
++        );
++      setError(errors.join(' '));
++    } finally {
++      setChecking(false);
++    }
++  }
++  function drop(e: DragEvent, target: number) {
++    e.preventDefault();
++    e.stopPropagation();
++    if (checking) return;
++    const from = drag.current;
++    drag.current = null;
++    if (e.dataTransfer.files.length) void pick(e.dataTransfer.files, target === -1);
++    else if (from !== null)
++      change(target === -1 ? promote(album, from) : reorder(album, from, target));
++  }
++  return (
++    <fieldset disabled={checking} className="cm-editor sm:col-span-2">
++      <input
++        hidden
++        type="file"
++        aria-label="Tệp bìa"
++        accept={accept}
++        ref={cover}
++        onChange={(e) => {
++          void pick(e.target.files, true);
++          e.target.value = '';
++        }}
++      />
++      <input
++        hidden
++        type="file"
++        aria-label="Tệp thư viện"
++        accept={accept}
++        multiple
++        ref={gallery}
++        onChange={(e) => {
++          void pick(e.target.files, false);
++          e.target.value = '';
++        }}
++      />
++      <div className="cm-head">
++        <h3>Ảnh bìa</h3>
++        <small>Không bắt buộc</small>
++      </div>
++      <div className="cm-cover" onDragOver={(e) => e.preventDefault()} onDrop={(e) => drop(e, -1)}>
++        {album.cover && (
++          <>
++            <CampaignMedia
++              campaignId={id}
++              photo={album.cover}
++              alt="Ảnh bìa hiện tại"
++              className="cm-photo"
++            />
++            <b>Ảnh bìa</b>
++          </>
++        )}
++        <div className={album.cover ? 'cm-tools' : 'cm-empty'}>
++          <button type="button" onClick={() => cover.current?.click()}>
++            <RiseIcon name="uploadImage" size={album.cover ? 19 : 28} />
++            {album.cover ? 'Thay ảnh' : 'Chọn ảnh bìa'}
++          </button>
++          {album.cover && (
++            <button type="button" onClick={() => change({ ...album, cover: null })}>
++              Gỡ ảnh
++            </button>
++          )}
++        </div>
++      </div>
++      <small>JPG, PNG hoặc WebP tĩnh · Tối đa 5 MiB/ảnh · Ưu tiên ảnh ngang</small>
++      <div className="cm-head">
++        <h3>Thư viện ảnh</h3>
++        <b aria-live="polite">{album.gallery.length} / 10</b>
++      </div>
++      <small>Kéo thả hoặc dùng mũi tên để đổi thứ tự.</small>
++      <div
++        aria-label="Kéo thả hoặc dùng mũi tên để đổi thứ tự"
++        className="cm-tiles"
++        onDragOver={(e) => e.preventDefault()}
++        onDrop={(e) => drop(e, album.gallery.length - 1)}
++      >
++        {album.gallery.map((p, i) => (
++          <div
++            className="cm-tile"
++            key={p.id ?? p.file?.name + '-' + p.file?.lastModified + '-' + p.file?.size}
++            draggable={!checking}
++            onDragStart={(e) => {
++              drag.current = i;
++              e.dataTransfer.setData('text/plain', String(i));
++            }}
++            onDragEnd={() => (drag.current = null)}
++            onDrop={(e) => drop(e, i)}
++          >
++            <CampaignMedia
++              campaignId={id}
++              photo={p}
++              alt={'Ảnh thư viện ' + (i + 1)}
++              className="cm-photo"
++            />
++            <b>{String(i + 1).padStart(2, '0')}</b>
++            <div className="cm-row">
++              <button
++                type="button"
++                aria-label={'Đưa ảnh ' + (i + 1) + ' về trước'}
++                disabled={!i}
++                onClick={() => change(reorder(album, i, i - 1))}
++              >
++                <ArrowLeft size={17} />
++              </button>
++              <button
++                type="button"
++                aria-label={'Đưa ảnh ' + (i + 1) + ' về sau'}
++                disabled={i === album.gallery.length - 1}
++                onClick={() => change(reorder(album, i, i + 1))}
++              >
++                <ArrowRight size={17} />
++              </button>
++              <button
++                type="button"
++                aria-label={'Gỡ ảnh ' + (i + 1)}
++                onClick={() =>
++                  change({ ...album, gallery: album.gallery.filter((_, j) => i !== j) })
++                }
++              >
++                <X size={17} />
++              </button>
++            </div>
++            <button className="cm-promote" type="button" onClick={() => change(promote(album, i))}>
++              Đặt làm bìa
++            </button>
++          </div>
++        ))}
++        {album.gallery.length < 10 && (
++          <button type="button" className="cm-add" onClick={() => gallery.current?.click()}>
++            <RiseIcon name="uploadImage" size={38} />
++            Thêm ảnh<small>Chọn hoặc kéo thả</small>
++          </button>
++        )}
++      </div>
++      {checking && <p role="status">Đang kiểm tra ảnh…</p>}
++      {error && (
++        <p className="text-danger" role="alert">
++          {error}
++        </p>
++      )}
++      <div className="cm-note">
++        <RiseIcon name="unknown" />
++        Ảnh chỉ được lưu khi bạn lưu bản nháp. Ảnh chiến dịch không thay thế minh chứng.
++      </div>
++      <button
++        type="button"
++        disabled={!undo}
++        onClick={() => {
++          setError('');
++          undo?.();
++        }}
++      >
++        Hoàn tác
++      </button>
++    </fieldset>
++  );
++}
+diff --git a/rise-ai-frontend/docs/PROGRESS.md b/rise-ai-frontend/docs/PROGRESS.md
+--- a/rise-ai-frontend/docs/PROGRESS.md
++++ b/rise-ai-frontend/docs/PROGRESS.md
+@@ -95,3 +95,7 @@
+ - Creator can choose or drop one optional image, preview, replace, remove or undo it. Upload runs after validation. Upload and creation retries use independent idempotency keys. Unsaved files stay in memory. Keeping the same route key across viewport changes preserves the editor.
+ - Campaign detail reads only the linked image through the shared client. A missing or failed image falls back to the sequence number. No usable images selects the compact UI-13B layout.
+ - Local npm run verify passed with 185 tests and 120 OpenAPI paths. Chromium covered the live creator flow through Nginx, Spring Boot and isolated MySQL, including simulated 503 and lost creation response. Public fixtures covered full, mixed, failed and absent images, six widths and eight fixed V2 backgrounds. No remote CI, deployment, commit or push.
++
++## UI-15C · 2026-12-20 · Local review
++
++Campaign media editor and dynamic readers integrated with UI-15B. Local frontend tests 191/191. Spring Boot and isolated MySQL 8.4 exercised through the TypeScript API client, including 11 uploads, retry, stale version, swap, clear and rejected reads after removal. Chromium desktop/mobile review and remote CI remain pending.
