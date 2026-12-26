@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%" aria-hidden="true">
+  <style>
+    :root {
+      --color-cb-forest: #174e41;
+      --color-cb-soft: #eaf1e8;
+      --color-cb-soft-deep: #d5e4d2;
+      --color-cb-lime: #d9e7b3;
+      --color-cb-ink: #163d35;
+      --color-cb-muted: #40635a;
+      --color-cb-ivory: #f8f5ec;
+      --color-cb-border: #c7d8c5;
+      --color-cb-sage: #bfd6c0;
+      --color-cb-mid: #5e9378;
+      --color-cb-water: #8dbba5;
+    }
+  </style>
+  <!-- Background Dawn Sky & Sun -->
+  <rect width="800" height="600" fill="var(--color-cb-soft)" />
+  <circle cx="280" cy="140" r="74" fill="var(--color-cb-lime)" />
+  <path d="M280 140 L160 30 M280 140 L240 20 M280 140 L340 20 M280 140 L410 40" stroke="var(--color-cb-ivory)" stroke-width="2" stroke-dasharray="8 6" />
+
+  <!-- Distant Mountains -->
+  <path d="M0 320 C180 280 340 320 500 290 C640 270 740 310 800 290 V600 H0 Z" fill="var(--color-cb-sage)" />
+  <path d="M0 380 C160 340 320 370 480 350 C620 330 720 360 800 340 V600 H0 Z" fill="var(--color-cb-mid)" />
+
+  <!-- Road to the Hilltop Academy -->
+  <path d="M120 600 C240 480 200 420 340 360 C420 326 460 300 520 280 L546 280 C480 306 440 334 370 370 C240 430 280 490 190 600 Z" fill="var(--color-cb-lime)" />
+  <!-- Distant Academy Building -->
+  <rect x="520" y="240" width="70" height="42" rx="3" fill="var(--color-cb-ivory)" />
+  <path d="M512 242 L555 214 L598 242 Z" fill="var(--color-cb-forest)" />
+  <path d="M555 214 V190 M555 190 L572 198 L555 206" stroke="var(--color-cb-forest)" stroke-width="2" fill="var(--color-cb-lime)" />
+
+  <!-- Avenue Trees -->
+  <rect x="367" y="340" width="4" height="34" fill="var(--color-cb-forest)" />
+  <circle cx="369" cy="336" r="20" fill="var(--color-cb-mid)" />
+  <rect x="447" y="310" width="4" height="30" fill="var(--color-cb-forest)" />
+  <circle cx="449" cy="306" r="18" fill="var(--color-cb-forest)" />
+  <rect x="657" y="360" width="5" height="42" fill="var(--color-cb-forest)" />
+  <circle cx="659" cy="354" r="26" fill="var(--color-cb-mid)" />
+
+  <!-- Scholar's Study Terrace Desk -->
+  <rect x="40" y="410" width="720" height="190" fill="var(--color-cb-forest)" />
+  <rect x="40" y="400" width="720" height="14" rx="3" fill="var(--color-cb-mid)" />
+
+  <!-- Academic Graduation Scroll (left) -->
+  <rect x="100" y="468" width="90" height="26" rx="6" fill="var(--color-cb-lime)" />
+  <ellipse cx="190" cy="481" rx="6" ry="13" fill="var(--color-cb-ivory)" stroke="var(--color-cb-forest)" stroke-width="2" />
+  <rect x="140" y="464" width="12" height="34" rx="2" fill="var(--color-cb-mid)" />
+
+  <!-- Thick Hardbound Open Textbook (center) -->
+  <path d="M410 540 C350 500 270 500 230 520 V430 C270 410 350 414 410 446 Z" fill="var(--color-cb-ivory)" />
+  <path d="M410 540 C470 500 550 500 590 520 V430 C550 410 470 414 410 446 Z" fill="var(--color-cb-ivory)" />
+  <path d="M410 446 V540" stroke="var(--color-cb-forest)" stroke-width="3" />
+  <path d="M410 540 C416 556 426 564 430 576" stroke="var(--color-cb-lime)" stroke-width="4" fill="none" stroke-linecap="round" />
+  <!-- Fanned Page Edges -->
+  <path d="M228 436 V524 M224 442 V528 M592 436 V524 M596 442 V528" stroke="var(--color-cb-sage)" stroke-width="1.5" />
+  <!-- Study Line Annotations -->
+  <path d="M250 436 H386 M248 450 H384 M250 464 H380 M248 478 H376 M250 492 H360" stroke="var(--color-cb-muted)" stroke-width="2" />
+  <path d="M434 436 H570 M436 450 H572 M434 464 H566 M436 478 H568 M434 492 H540" stroke="var(--color-cb-muted)" stroke-width="2" />
+
+  <!-- Wooden Drafting Ruler & Compass (right) -->
+  <rect x="620" y="450" width="110" height="18" rx="2" fill="var(--color-cb-sage)" />
+  <path d="M630 450 V456 M640 450 V460 M650 450 V456 M660 450 V460 M670 450 V456 M680 450 V460 M690 450 V456 M700 450 V460 M710 450 V456 M720 450 V460" stroke="var(--color-cb-forest)" stroke-width="1.5" />
+  <path d="M650 540 L670 490 L690 540 M660 514 H680" stroke="var(--color-cb-lime)" stroke-width="3" fill="none" stroke-linecap="round" />
+</svg>

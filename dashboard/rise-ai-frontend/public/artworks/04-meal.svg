@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%" aria-hidden="true">
+  <style>
+    :root {
+      --color-cb-forest: #174e41;
+      --color-cb-soft: #eaf1e8;
+      --color-cb-soft-deep: #d5e4d2;
+      --color-cb-lime: #d9e7b3;
+      --color-cb-ink: #163d35;
+      --color-cb-muted: #40635a;
+      --color-cb-ivory: #f8f5ec;
+      --color-cb-border: #c7d8c5;
+      --color-cb-sage: #bfd6c0;
+      --color-cb-mid: #5e9378;
+      --color-cb-water: #8dbba5;
+    }
+  </style>
+  <!-- Background Wall -->
+  <rect width="800" height="600" fill="var(--color-cb-soft)" />
+
+  <!-- Pantry Shelving & Storage -->
+  <rect x="140" y="110" width="520" height="12" rx="2" fill="var(--color-cb-forest)" />
+  <rect x="140" y="200" width="520" height="12" rx="2" fill="var(--color-cb-forest)" />
+  <!-- Pantry Jars -->
+  <rect x="170" y="70" width="30" height="40" rx="4" fill="var(--color-cb-lime)" />
+  <rect x="210" y="60" width="38" height="50" rx="4" fill="var(--color-cb-ivory)" />
+  <rect x="260" y="76" width="32" height="34" rx="4" fill="var(--color-cb-water)" />
+  <rect x="480" y="150" width="36" height="50" rx="4" fill="var(--color-cb-sage)" />
+  <rect x="530" y="160" width="28" height="40" rx="4" fill="var(--color-cb-lime)" />
+  <rect x="570" y="146" width="44" height="54" rx="4" fill="var(--color-cb-ivory)" />
+  <!-- Hanging Utensils -->
+  <path d="M330 122 V166 M350 122 V166 M370 122 V166" stroke="var(--color-cb-mid)" stroke-width="3" stroke-linecap="round" />
+
+  <!-- Cooking Hearth Base -->
+  <rect x="260" y="280" width="280" height="100" rx="8" fill="var(--color-cb-mid)" />
+
+  <!-- Steamer Basket (left) -->
+  <rect x="160" y="260" width="84" height="70" rx="6" fill="var(--color-cb-sage)" />
+  <ellipse cx="202" cy="260" rx="42" ry="10" fill="var(--color-cb-lime)" />
+  <path d="M202 246 C202 230 214 220 208 206" stroke="var(--color-cb-ink)" stroke-width="2.5" fill="none" stroke-linecap="round" />
+
+  <!-- Harvest Produce Basket (right) -->
+  <path d="M560 300 L570 340 H630 L640 300 Z" fill="var(--color-cb-sage)" />
+  <circle cx="586" cy="296" r="14" fill="var(--color-cb-lime)" />
+  <circle cx="612" cy="294" r="16" fill="var(--color-cb-forest)" />
+  <circle cx="598" cy="282" r="12" fill="var(--color-cb-water)" />
+
+  <!-- Communal Soup Cauldron -->
+  <path d="M300 240 H500 V280 C500 330 460 350 400 350 C340 350 300 330 300 280 Z" fill="var(--color-cb-forest)" />
+  <path d="M284 250 H300 M500 250 H516" stroke="var(--color-cb-lime)" stroke-width="5" stroke-linecap="round" />
+  <ellipse cx="400" cy="240" rx="104" ry="14" fill="var(--color-cb-lime)" />
+
+  <!-- Rising Steam Plumes -->
+  <path d="M360 220 C340 180 380 150 360 110" stroke="var(--color-cb-ink)" stroke-width="3" fill="none" stroke-linecap="round" />
+  <path d="M400 216 C420 176 390 140 410 96" stroke="var(--color-cb-ink)" stroke-width="3.5" fill="none" stroke-linecap="round" />
+  <path d="M440 220 C460 184 430 154 450 114" stroke="var(--color-cb-ink)" stroke-width="3" fill="none" stroke-linecap="round" />
+
+  <!-- Communal Dining Table -->
+  <rect x="40" y="400" width="720" height="24" rx="6" fill="var(--color-cb-forest)" />
+  <rect x="60" y="424" width="680" height="14" fill="var(--color-cb-mid)" />
+  <rect x="80" y="438" width="22" height="140" rx="3" fill="var(--color-cb-forest)" />
+  <rect x="698" y="438" width="22" height="140" rx="3" fill="var(--color-cb-forest)" />
+
+  <!-- Student Dining Bowls & Spoons -->
+  <!-- Bowl 1 -->
+  <path d="M120 400 C120 424 140 430 160 430 C180 430 200 424 200 400 Z" fill="var(--color-cb-ivory)" stroke="var(--color-cb-border)" stroke-width="2" />
+  <path d="M208 396 L224 430 M214 396 L230 430" stroke="var(--color-cb-lime)" stroke-width="2" stroke-linecap="round" />
+
+  <!-- Bowl 2 -->
+  <path d="M260 400 C260 424 280 430 300 430 C320 430 340 424 340 400 Z" fill="var(--color-cb-lime)" stroke="var(--color-cb-forest)" stroke-width="2" />
+  <path d="M350 404 L366 426" stroke="var(--color-cb-ivory)" stroke-width="2.5" stroke-linecap="round" />
+
+  <!-- Central Tureen -->
+  <path d="M366 394 H434 V408 C434 432 418 438 400 438 C382 438 366 432 366 408 Z" fill="var(--color-cb-sage)" />
+  <ellipse cx="400" cy="394" rx="38" ry="8" fill="var(--color-cb-ivory)" />
+  <path d="M400 378 L416 414" stroke="var(--color-cb-forest)" stroke-width="3.5" stroke-linecap="round" />
+
+  <!-- Bowl 3 -->
+  <path d="M460 400 C460 424 480 430 500 430 C520 430 540 424 540 400 Z" fill="var(--color-cb-lime)" stroke="var(--color-cb-forest)" stroke-width="2" />
+
+  <!-- Bowl 4 -->
+  <path d="M600 400 C600 424 620 430 640 430 C660 430 680 424 680 400 Z" fill="var(--color-cb-ivory)" stroke="var(--color-cb-border)" stroke-width="2" />
+
+  <!-- Warm Soup Steam from Bowls -->
+  <path d="M160 394 C154 382 166 374 160 362 M300 394 C294 382 306 374 300 362 M500 394 C494 382 506 374 500 362 M640 394 C634 382 646 374 640 362" stroke="var(--color-cb-ink)" stroke-width="2" fill="none" stroke-linecap="round" />
+</svg>

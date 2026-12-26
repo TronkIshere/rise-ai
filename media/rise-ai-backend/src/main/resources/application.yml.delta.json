@@ -1,0 +1,43 @@
+{
+  "file": "rise-ai-backend/src/main/resources/application.yml",
+  "base": "c228df34ad1a38cc3b01ba1444d5bf89e84e517b",
+  "edits": [
+    [
+      13,
+      13,
+      [
+        "  servlet:",
+        "    multipart:",
+        "      max-file-size: 5MB",
+        "      max-request-size: 6MB"
+      ]
+    ],
+    [
+      50,
+      58,
+      [
+        "      access-token-expiration: PT15M",
+        "      refresh-token-expiration: P7D",
+        "    cors-allowed-origins:",
+        "      - \"http://localhost:3000\"",
+        "      - \"http://localhost:5173\"",
+        "      - \"http://localhost:5174\"",
+        "      - \"http://127.0.0.1:3000\"",
+        "      - \"http://127.0.0.1:5173\"",
+        "      - \"http://127.0.0.1:5174\""
+      ]
+    ],
+    [
+      71,
+      71,
+      [
+        "    max-media-request-body: 6MB",
+        "  media:",
+        "    upload-dir: ${RISE_MEDIA_UPLOAD_DIR:./data/media/covers}",
+        "    max-file-size: 5MB"
+      ]
+    ]
+  ],
+  "crlf": [],
+  "finalLF": true
+}

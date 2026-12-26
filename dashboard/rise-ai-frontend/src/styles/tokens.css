@@ -1,0 +1,32 @@
+/* Only source for Rise AI semantic colors / dimensions. */
+@theme {
+  --color-brand: #176850;
+  --color-brand-hover: #0f513e;
+  --color-brand-ink: #102d25;
+  --color-surface: #ffffff;
+  --color-canvas: #f6f8f4;
+  --color-soft-mint: #e9f3eb;
+  --color-soft-sand: #fbf7e8;
+  --color-subtle: #e8eee8;
+  --color-border: #dce5dc;
+  --color-copy: #192b25;
+  --color-muted: #596b62;
+  --color-warning: #9e5d14;
+  --color-danger: #b63d45;
+  --color-cb-forest: #174e41;
+  --color-cb-forest-hover: #123f35;
+  --color-cb-soft: #eaf1e8;
+  --color-cb-soft-deep: #d5e4d2;
+  --color-cb-lime: #d9e7b3;
+  --color-cb-lime-hover: #cbe09a;
+  --color-cb-ink: #163d35;
+  --color-cb-muted: #40635a;
+  --color-cb-ivory: #f8f5ec;
+  --color-cb-white: #ffffff;
+  --color-cb-border: #c7d8c5;
+  --color-cb-sage: #bfd6c0;
+  --color-cb-mid: #5e9378;
+  --color-cb-water: #8dbba5;
+  --radius-card: 1.25rem;
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, sans-serif;
+}

@@ -1,0 +1,23 @@
+{
+  "file": "docker-compose.yml",
+  "base": "c228df34ad1a38cc3b01ba1444d5bf89e84e517b",
+  "edits": [
+    [
+      68,
+      68,
+      [
+        "    volumes:",
+        "      - rise_media_data:/data/media"
+      ]
+    ],
+    [
+      80,
+      80,
+      [
+        "  rise_media_data:"
+      ]
+    ]
+  ],
+  "crlf": [],
+  "finalLF": true
+}

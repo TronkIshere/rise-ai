@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%" aria-hidden="true">
+  <style>
+    :root {
+      --color-cb-forest: #174e41;
+      --color-cb-soft: #eaf1e8;
+      --color-cb-soft-deep: #d5e4d2;
+      --color-cb-lime: #d9e7b3;
+      --color-cb-ink: #163d35;
+      --color-cb-muted: #40635a;
+      --color-cb-ivory: #f8f5ec;
+      --color-cb-border: #c7d8c5;
+      --color-cb-sage: #bfd6c0;
+      --color-cb-mid: #5e9378;
+      --color-cb-water: #8dbba5;
+    }
+  </style>
+  <!-- Background Sky & Sun -->
+  <rect width="800" height="600" fill="var(--color-cb-soft)" />
+  <circle cx="680" cy="130" r="58" fill="var(--color-cb-lime)" />
+
+  <!-- Mountain Background -->
+  <path d="M0 340 C160 300 320 330 480 310 C620 290 720 320 800 300 V600 H0 Z" fill="var(--color-cb-sage)" />
+
+  <!-- Sheltering Trees -->
+  <rect x="77" y="360" width="6" height="60" fill="var(--color-cb-forest)" />
+  <circle cx="80" cy="354" r="36" fill="var(--color-cb-mid)" />
+  <circle cx="98" cy="370" r="26" fill="var(--color-cb-forest)" />
+  <rect x="727" y="340" width="6" height="60" fill="var(--color-cb-forest)" />
+  <circle cx="730" cy="334" r="36" fill="var(--color-cb-mid)" />
+  <circle cx="746" cy="350" r="26" fill="var(--color-cb-forest)" />
+
+  <!-- Schoolhouse Pavilion Building -->
+  <!-- Wide Pitched Roof -->
+  <path d="M110 236 L400 150 L690 236 Z" fill="var(--color-cb-lime)" />
+  <rect x="100" y="232" width="600" height="14" rx="3" fill="var(--color-cb-forest)" />
+  <!-- Gable Louvers -->
+  <path d="M370 200 H430 M380 186 H420 M390 172 H410" stroke="var(--color-cb-forest)" stroke-width="3" stroke-linecap="round" />
+
+  <!-- School Main Wall Body -->
+  <rect x="140" y="244" width="520" height="170" fill="var(--color-cb-ivory)" stroke="var(--color-cb-border)" stroke-width="3" />
+
+  <!-- Verandah Columns -->
+  <rect x="170" y="244" width="22" height="170" fill="var(--color-cb-forest)" />
+  <rect x="310" y="244" width="22" height="170" fill="var(--color-cb-forest)" />
+  <rect x="470" y="244" width="22" height="170" fill="var(--color-cb-forest)" />
+  <rect x="610" y="244" width="22" height="170" fill="var(--color-cb-forest)" />
+
+  <!-- Classroom Windows & Entrances -->
+  <rect x="210" y="280" width="80" height="74" rx="4" fill="var(--color-cb-water)" />
+  <path d="M250 280 V354 M210 316 H290" stroke="var(--color-cb-forest)" stroke-width="2.5" />
+
+  <rect x="350" y="290" width="100" height="124" rx="4" fill="var(--color-cb-mid)" />
+  <path d="M400 290 V414 M360 350 H390 M410 350 H440" stroke="var(--color-cb-ivory)" stroke-width="2.5" />
+
+  <rect x="510" y="280" width="80" height="74" rx="4" fill="var(--color-cb-water)" />
+  <path d="M550 280 V354 M510 316 H590" stroke="var(--color-cb-forest)" stroke-width="2.5" />
+
+  <!-- Raised Plinth & Entrance Steps -->
+  <rect x="120" y="414" width="560" height="20" fill="var(--color-cb-mid)" />
+  <rect x="330" y="434" width="140" height="14" rx="2" fill="var(--color-cb-forest)" />
+
+  <!-- Paved School Courtyard -->
+  <rect x="0" y="448" width="800" height="152" fill="var(--color-cb-soft-deep)" />
+  <path d="M60 490 H740 M40 540 H760" stroke="var(--color-cb-border)" stroke-width="2" stroke-dasharray="16 12" />
+
+  <!-- Flagpole & Fluttering Banner -->
+  <rect x="230" y="440" width="26" height="14" rx="3" fill="var(--color-cb-forest)" />
+  <path d="M243 110 V440" stroke="var(--color-cb-forest)" stroke-width="4" />
+  <path d="M243 114 L300 134 L243 154 Z" fill="var(--color-cb-lime)" stroke="var(--color-cb-forest)" stroke-width="2" />
+
+  <!-- Courtyard Wooden Bench -->
+  <rect x="490" y="474" width="120" height="14" rx="3" fill="var(--color-cb-forest)" />
+  <rect x="490" y="450" width="120" height="12" rx="3" fill="var(--color-cb-forest)" />
+  <path d="M504 462 V514 M596 462 V514" stroke="var(--color-cb-mid)" stroke-width="5" />
+</svg>

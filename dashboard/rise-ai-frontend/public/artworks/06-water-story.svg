@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%" aria-hidden="true">
+  <style>
+    :root {
+      --color-cb-forest: #174e41;
+      --color-cb-soft: #eaf1e8;
+      --color-cb-soft-deep: #d5e4d2;
+      --color-cb-lime: #d9e7b3;
+      --color-cb-ink: #163d35;
+      --color-cb-muted: #40635a;
+      --color-cb-ivory: #f8f5ec;
+      --color-cb-border: #c7d8c5;
+      --color-cb-sage: #bfd6c0;
+      --color-cb-mid: #5e9378;
+      --color-cb-water: #8dbba5;
+    }
+  </style>
+  <!-- Background Sky & Highland Morning Sun -->
+  <rect width="800" height="600" fill="var(--color-cb-soft)" />
+  <circle cx="210" cy="120" r="66" fill="var(--color-cb-lime)" />
+
+  <!-- Mountain Ranges with Highland Spring Source -->
+  <path d="M0 310 C160 250 320 290 460 270 C600 250 710 290 800 260 V600 H0 Z" fill="var(--color-cb-sage)" />
+  <path d="M0 370 C140 330 300 350 440 340 C580 330 700 360 800 330 V600 H0 Z" fill="var(--color-cb-mid)" />
+
+  <!-- Glistening Mountain Cascade Waterfall -->
+  <path d="M170 270 C165 300 185 330 180 370 L196 370 C200 330 180 300 186 270 Z" fill="var(--color-cb-water)" />
+
+  <!-- Gravity Aqueduct Pipe System along Valley -->
+  <rect x="230" y="340" width="16" height="60" rx="2" fill="var(--color-cb-forest)" />
+  <rect x="280" y="350" width="16" height="54" rx="2" fill="var(--color-cb-forest)" />
+  <rect x="330" y="360" width="16" height="48" rx="2" fill="var(--color-cb-forest)" />
+  <path d="M180 370 C240 370 290 384 360 390 L360 398 C290 392 240 378 180 378 Z" fill="var(--color-cb-water)" stroke="var(--color-cb-forest)" stroke-width="2" />
+
+  <!-- Terraced Cultivation Plots & Irrigation Runoff -->
+  <path d="M0 450 C120 420 220 440 320 430 L320 460 C220 470 120 450 0 480 Z" fill="var(--color-cb-lime)" />
+  <path d="M60 436 C100 450 160 450 200 460" stroke="var(--color-cb-water)" stroke-width="3" fill="none" />
+
+  <!-- Flourishing Natural Trees -->
+  <rect x="87" y="390" width="6" height="52" fill="var(--color-cb-forest)" />
+  <circle cx="90" cy="384" r="32" fill="var(--color-cb-forest)" />
+  <circle cx="106" cy="398" r="24" fill="var(--color-cb-mid)" />
+
+  <rect x="327" y="410" width="5" height="42" fill="var(--color-cb-forest)" />
+  <circle cx="329" cy="404" r="26" fill="var(--color-cb-forest)" />
+
+  <rect x="717" y="380" width="6" height="56" fill="var(--color-cb-forest)" />
+  <circle cx="720" cy="374" r="34" fill="var(--color-cb-mid)" />
+  <circle cx="738" cy="390" r="24" fill="var(--color-cb-forest)" />
+
+  <!-- Central Village Stone Water Terrace -->
+  <rect x="360" y="440" width="340" height="40" rx="6" fill="var(--color-cb-forest)" />
+  <rect x="340" y="480" width="380" height="120" fill="var(--color-cb-mid)" />
+
+  <!-- Stepping Stones Path Arriving from Village -->
+  <rect x="140" y="520" width="54" height="22" rx="8" fill="var(--color-cb-sage)" />
+  <rect x="210" y="534" width="60" height="24" rx="8" fill="var(--color-cb-sage)" />
+  <rect x="284" y="524" width="58" height="22" rx="8" fill="var(--color-cb-sage)" />
+
+  <!-- Covered Water Pavilion Architecture -->
+  <path d="M380 296 L530 200 L680 296 Z" fill="var(--color-cb-lime)" />
+  <rect x="370" y="292" width="320" height="12" rx="3" fill="var(--color-cb-forest)" />
+  <path d="M530 200 V174 M530 174 L544 182 L530 190" stroke="var(--color-cb-forest)" stroke-width="2" fill="var(--color-cb-lime)" />
+
+  <!-- Timber Columns & Arch Bracing -->
+  <rect x="400" y="304" width="22" height="140" fill="var(--color-cb-forest)" />
+  <rect x="638" y="304" width="22" height="140" fill="var(--color-cb-forest)" />
+  <path d="M400 330 Q530 300 660 330" stroke="var(--color-cb-forest)" stroke-width="6" fill="none" />
+
+  <!-- Carved Stone Fountain Basin -->
+  <rect x="446" y="380" width="168" height="74" rx="10" fill="var(--color-cb-ivory)" stroke="var(--color-cb-border)" stroke-width="3" />
+  <rect x="456" y="390" width="148" height="30" rx="6" fill="var(--color-cb-water)" />
+
+  <!-- Twin Brass Spouts & Continuous Water Streams -->
+  <rect x="488" y="356" width="14" height="28" rx="3" fill="var(--color-cb-lime)" />
+  <rect x="558" y="356" width="14" height="28" rx="3" fill="var(--color-cb-lime)" />
+  <path d="M495 384 V410 M565 384 V410" stroke="var(--color-cb-ivory)" stroke-width="3.5" stroke-linecap="round" />
+  <ellipse cx="495" cy="410" rx="16" ry="6" stroke="var(--color-cb-ivory)" stroke-width="2" fill="none" />
+  <ellipse cx="565" cy="410" rx="16" ry="6" stroke="var(--color-cb-ivory)" stroke-width="2" fill="none" />
+
+  <!-- Traces of Daily Village Gathering -->
+  <!-- Amphora Jars -->
+  <path d="M374 426 C364 438 360 456 366 476 H402 C408 456 404 438 394 426 Z" fill="var(--color-cb-lime)" />
+  <ellipse cx="384" cy="426" rx="10" ry="4" fill="var(--color-cb-forest)" />
+  <path d="M410 440 C404 450 402 464 406 476 H434 C438 464 436 450 430 440 Z" fill="var(--color-cb-ivory)" />
+
+  <!-- Water Bucket -->
+  <path d="M620 444 L614 478 H646 L640 444 Z" fill="var(--color-cb-sage)" />
+  <path d="M616 444 C616 430 644 430 644 444" stroke="var(--color-cb-forest)" stroke-width="3" fill="none" />
+
+  <!-- Communal Gathering Bench -->
+  <rect x="656" y="456" width="70" height="10" rx="2" fill="var(--color-cb-forest)" />
+  <path d="M666 466 V488 M716 466 V488" stroke="var(--color-cb-mid)" stroke-width="4" stroke-linecap="round" />
+</svg>

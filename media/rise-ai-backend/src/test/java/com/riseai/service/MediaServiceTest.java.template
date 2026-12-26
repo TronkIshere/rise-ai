@@ -1,0 +1,104 @@
+package com.riseai.service;
+
+import com.riseai.dto.response.MediaUploadResponse;
+import com.riseai.entity.Campaign;
+import com.riseai.entity.Organization;
+import com.riseai.enums.Role;
+import com.riseai.exception.ApplicationException;
+import com.riseai.exception.ErrorCode;
+import com.riseai.repository.CampaignRepository;
+import com.riseai.repository.OrganizationRepository;
+import com.riseai.security.AuthUser;
+import com.riseai.service.impl.MediaServiceImpl;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.web.MockMultipartFile;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class MediaServiceTest {
+    @Mock
+    private MediaStorageService mediaStorageService;
+    @Mock
+    private CampaignService campaignService;
+    @Mock
+    private CampaignRepository campaignRepository;
+    @Mock
+    private OrganizationRepository organizationRepository;
+    @Mock
+    private AuditService auditService;
+
+    private MediaService mediaService;
+
+    private final UUID creatorId = UUID.randomUUID();
+    private final AuthUser creator = new AuthUser(creatorId, "REDACTED_QA_EMAIL", Set.of(Role.CAMPAIGN_CREATOR));
+
+    @BeforeEach
+    void setUp() {
+        mediaService = new MediaServiceImpl(mediaStorageService, campaignService, campaignRepository, organizationRepository, auditService);
+    }
+
+    @Test
+    void uploadCoverImageForCampaignUpdatesCampaignAndAudits() {
+        UUID campaignId = UUID.randomUUID();
+        Campaign campaign = new Campaign();
+        campaign.setId(campaignId);
+
+        when(campaignService.loadOwned(creator, campaignId)).thenReturn(campaign);
+        MockMultipartFile file = new MockMultipartFile("file", "pic.jpg", "image/jpeg", new byte[]{1, 2, 3});
+        MediaUploadResponse uploadResult = new MediaUploadResponse("/api/v1/media/covers/abc.jpg", "abc.jpg", "pic.jpg", 100, "image/jpeg");
+        when(mediaStorageService.storeCoverImage(file)).thenReturn(uploadResult);
+
+        MediaUploadResponse response = mediaService.uploadCoverImage(creator, file, campaignId, null);
+
+        assertThat(response.url()).isEqualTo("/api/v1/media/covers/abc.jpg");
+        assertThat(campaign.getCoverImageUrl()).isEqualTo("/api/v1/media/covers/abc.jpg");
+        verify(campaignRepository).save(campaign);
+        verify(auditService).record(eq(creatorId), eq("CAMPAIGN_COVER_UPDATED"), eq("CAMPAIGN"), eq(campaignId), isNull(), isNull(), isNull());
+    }
+
+    @Test
+    void uploadCoverImageForOrganizationVerifiesOwnership() {
+        UUID orgId = UUID.randomUUID();
+        Organization org = new Organization();
+        org.setId(orgId);
+        org.setCreatedBy(creatorId);
+
+        when(organizationRepository.findById(orgId)).thenReturn(Optional.of(org));
+        MockMultipartFile file = new MockMultipartFile("file", "pic.jpg", "image/jpeg", new byte[]{1, 2, 3});
+        MediaUploadResponse uploadResult = new MediaUploadResponse("/api/v1/media/covers/xyz.jpg", "xyz.jpg", "pic.jpg", 200, "image/jpeg");
+        when(mediaStorageService.storeCoverImage(file)).thenReturn(uploadResult);
+
+        MediaUploadResponse response = mediaService.uploadCoverImage(creator, file, null, orgId);
+
+        assertThat(response.url()).isEqualTo("/api/v1/media/covers/xyz.jpg");
+    }
+
+    @Test
+    void uploadCoverImageForUnownedOrganizationFails() {
+        UUID orgId = UUID.randomUUID();
+        Organization org = new Organization();
+        org.setId(orgId);
+        org.setCreatedBy(UUID.randomUUID()); // Different owner
+
+        when(organizationRepository.findById(orgId)).thenReturn(Optional.of(org));
+        MockMultipartFile file = new MockMultipartFile("file", "pic.jpg", "image/jpeg", new byte[]{1, 2, 3});
+
+        assertThatThrownBy(() -> mediaService.uploadCoverImage(creator, file, null, orgId))
+                .isInstanceOf(ApplicationException.class)
+                .extracting("errorCode")
+                .isEqualTo(ErrorCode.ACCESS_DENIED);
+    }
+}
