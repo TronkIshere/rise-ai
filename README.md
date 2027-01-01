@@ -10,9 +10,9 @@ Người quyên góp thường chỉ thấy tổng số tiền và một lời h
 
 ## Video giới thiệu
 
-https://github.com/user-attachments/assets/07cbfc2b-5197-498b-94ce-d4b01e2defae
+https://github.com/user-attachments/assets/e0c6260c-abf0-4e80-9fc3-eb82e1f4502e
 
-Video 1 phút 51 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng là hình 3D minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
+Video 1 phút 46 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng là hình 3D minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
 
 ## Xem một khoản giải ngân bị chặn rồi được trả
 
