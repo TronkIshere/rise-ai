@@ -88,7 +88,7 @@ Security / financial: none changed. Deliverables / DoD: recorded baseline in the
 
 ## M1 — Module rename
 
-Full plan, naming table, change order, verification and rollback: [01-module-rename-plan.md](01-module-rename-plan.md).
+The rename was done on 2026-10-25. Its full plan (cited below as "01") is in the git history: `git log --diff-filter=D -- docs/ai-monitoring/01-module-rename-plan.md`.
 
 | Field | Content |
 |---|---|

@@ -13,7 +13,8 @@ Rise AI is a *public charity platform*, not a SaaS application. Public pages are
 ## Stylesheets and naming (2026-12-14)
 
 New UI uses Tailwind utilities with the `@theme` tokens of `src/styles/tokens.css`. The approved, art-directed pages keep
-scoped stylesheets (see `REPOSITORY_AUDIT_REPORT.md` §8 for why). Files and class prefixes are named after what they style,
+scoped stylesheets: most of their declarations have no exact utility, and named CSS is easier to compare with the
+approved sources. Files and class prefixes are named after what they style,
 not after the design round that produced them:
 
 | Stylesheet (`src/styles/`) | Styles | Class / token prefix |
