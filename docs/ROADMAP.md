@@ -129,7 +129,7 @@ Các lỗi nhỏ đã biết, không chặn cổng nào.
 |---|---|
 | Giao diện | Sau khi gửi minh chứng, bảng cột mốc của người tạo đôi khi tự đóng, phải mở lại mới thấy "Đề nghị giải ngân" (ghi nhận 2026-11-21, chưa kiểm lại) |
 | Giao diện | Vài trang khai phông `'Be Vietnam Pro'`, nhưng chỉ nạp phông dưới tên `'Rise AI Approved Be Vietnam Pro'`, nên các trang đó hiện bằng phông dự phòng |
-| Giao diện | Nội dung cảnh báo ở trang Admin còn bằng tiếng Anh |
+| Giám sát | Ghi chú do AI viết (mặc định tắt) còn bằng tiếng Anh, vì bộ lọc từ buộc tội mới chỉ hiểu tiếng Anh |
 | Backend | Trình duyệt ngắt kết nối giữa chừng bị ghi log mức ERROR |
 | Backend | `EscrowSummary` luôn ghi "Phase 0 simulation", kể cả khi ký quỹ chạy trên Solana |
 | Backend | Kiểm thử `AlertDeliveryIntegrationTest` và `OutboxRelayIntegrationTest` có thể chập chờn khi đồng hồ MySQL lệch với máy chạy test |

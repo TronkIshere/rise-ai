@@ -42,7 +42,7 @@ public class FinancialEvidenceWithoutHashRule implements RiseFindingRule {
         }
         return List.of(RuleSupport.finding(ID, getVersion(), envelope, FindingCategory.DATA_QUALITY, Severity.LOW, "EVIDENCE", evidenceId, null,
                 List.of(RuleSupport.fact("evidenceType", evidenceType, envelope)),
-                "A " + evidenceType.toLowerCase() + " was submitted without a usable file hash, so duplicate-document checks cannot cover it. Ask for the file hash if the document is available.",
+                ("INVOICE".equals(evidenceType) ? "Hóa đơn" : "Biên nhận") + " được nộp mà không có mã băm hợp lệ của tệp, nên hệ thống không kiểm tra được chứng từ có bị dùng trùng hay không. Hãy yêu cầu bổ sung mã băm nếu có tệp gốc.",
                 RecommendedAction.REQUEST_CLARIFICATION));
     }
 }

@@ -62,10 +62,10 @@ public class DuplicateEvidenceHashRule implements RiseFindingRule {
         long otherCampaigns = earlier.stream().map(EvidenceHashRow::campaignId).filter(Objects::nonNull)
                 .filter(id -> !id.equals(campaignId)).distinct().count();
         Severity severity = otherCampaigns > 0 ? Severity.HIGH : Severity.MEDIUM;
-        String explanation = "The same file (SHA-256 " + hash.substring(0, Math.min(12, hash.length())) + "...) was already submitted as evidence for "
-                + earlier.stream().map(EvidenceHashRow::milestoneId).distinct().count() + " other milestone(s)"
-                + (otherCampaigns > 0 ? ", including " + otherCampaigns + " other campaign(s)" : " of the same campaign")
-                + ". Reusing one document can be legitimate, for example an invoice that covers several milestones, so a reviewer should confirm how it applies here. This finding does not establish misuse.";
+        String explanation = "Cùng một tệp (SHA-256 " + hash.substring(0, Math.min(12, hash.length())) + "...) đã được nộp làm minh chứng cho "
+                + earlier.stream().map(EvidenceHashRow::milestoneId).distinct().count() + " cột mốc khác"
+                + (otherCampaigns > 0 ? ", trong đó có " + otherCampaigns + " chiến dịch khác" : " của cùng chiến dịch")
+                + ". Dùng lại một chứng từ có thể hợp lệ, ví dụ một hóa đơn chung cho nhiều cột mốc, nên người kiểm tra cần xác nhận chứng từ áp dụng ở đây thế nào. Cảnh báo này không kết luận có sai phạm.";
         return List.of(RuleSupport.finding(ID, getVersion(), envelope, FindingCategory.EVIDENCE_INTEGRITY, severity, "EVIDENCE", evidenceId, hash,
                 List.of(RuleSupport.fact("fileHash", hash, envelope),
                         RuleSupport.fact("earlierEvidenceIds", earlier.stream().map(row -> RuleSupport.code(row.evidenceId())).filter(Objects::nonNull).distinct().limit(MAX_LISTED_IDS).toList(), envelope),

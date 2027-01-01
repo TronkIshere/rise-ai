@@ -10,6 +10,18 @@ export const findingStatusText:Record<FindingReviewStatus,string>={
 export const severityText:Record<FindingSeverity,string>={
   INFO:'Thông tin',LOW:'Thấp',MEDIUM:'Trung bình',HIGH:'Cao',CRITICAL:'Rất cao',
 };
+const guidanceText=new Map([
+  ['REVIEW_EVIDENCE','Xem lại minh chứng'],['REQUEST_CLARIFICATION','Yêu cầu giải trình hoặc bổ sung hồ sơ'],
+  ['CHECK_RECONCILIATION','Kiểm tra kết quả đối soát'],['REVIEW_ADMIN_ACTION','Xem lại thao tác của quản trị viên'],
+  ['NONE_INFORMATIONAL','Chỉ để theo dõi, không cần xử lý'],
+]);
+const factValueText=new Map([
+  ['INVOICE','Hóa đơn'],['RECEIPT','Biên nhận'],['CREDIT','Ghi tăng'],['DEBIT','Ghi giảm'],['NEUTRAL','Không đổi số dư'],
+  ['INCONSISTENT','Có sai lệch'],['FAILED','Bị lỗi'],
+]);
+/** Unknown codes stay visible, so a new Monitoring value is never hidden. */
+export const recommendedActionText=(value:string)=>guidanceText.get(value)??value;
+export const factText=(value:string|number)=>factValueText.get(String(value))??String(value);
 export const reviewTargets=(status?:FindingReviewStatus):Exclude<FindingReviewStatus,'OPEN'>[]=>{
   if(status==='OPEN')return ['ACKNOWLEDGED','CONCERN_CONFIRMED','DISMISSED'];
   if(status==='ACKNOWLEDGED')return ['CONCERN_CONFIRMED','DISMISSED'];

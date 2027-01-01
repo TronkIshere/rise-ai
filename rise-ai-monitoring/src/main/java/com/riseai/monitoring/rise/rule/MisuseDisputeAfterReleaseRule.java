@@ -95,8 +95,8 @@ public class MisuseDisputeAfterReleaseRule implements RiseFindingRule {
         BigDecimal released = releases.stream().map(DisbursementEventRow::amount).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
         return RuleSupport.finding(ID, getVersion(), source, FindingCategory.DISPUTE_PATTERN, Severity.HIGH, "DISPUTE", disputeId, null,
                 List.of(RuleSupport.fact("releaseCount", releases.size(), source), RuleSupport.fact("releasedAmount", released.toPlainString(), source)),
-                "A misuse-of-funds dispute was opened on a milestone that has already had " + releases.size() + " release(s) totalling "
-                        + released.toPlainString() + ". Released funds cannot be recovered by the platform, so the dispute deserves early attention. A dispute is an allegation, not a finding of fact.",
+                "Có phản ánh về việc sử dụng tiền tại cột mốc đã giải ngân " + releases.size() + " lần, tổng cộng "
+                        + released.toPlainString() + ". Nền tảng không thu hồi được tiền đã giải ngân, nên cần xem phản ánh này sớm. Phản ánh là ý kiến của người gửi, chưa phải kết luận.",
                 RecommendedAction.REVIEW_EVIDENCE);
     }
 }

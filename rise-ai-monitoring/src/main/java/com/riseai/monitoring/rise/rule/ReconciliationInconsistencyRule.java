@@ -42,9 +42,9 @@ public class ReconciliationInconsistencyRule implements RiseFindingRule {
         }
         boolean inconsistent = "INCONSISTENT".equals(status);
         String explanation = inconsistent
-                ? "Escrow reconciliation found " + envelope.number("inconsistentAccounts", 0) + " of " + envelope.number("accountsChecked", 0)
-                + " account(s) whose stored balances differ from the ledger. Money records must be checked before further releases."
-                : "An escrow reconciliation run failed, so ledger consistency was not verified for this run.";
+                ? "Đối soát ký quỹ phát hiện " + envelope.number("inconsistentAccounts", 0) + " trên " + envelope.number("accountsChecked", 0)
+                + " tài khoản có số dư lưu trữ khác với sổ cái. Cần kiểm tra sổ sách trước khi giải ngân tiếp."
+                : "Một lượt đối soát ký quỹ bị lỗi, nên lượt này chưa xác nhận được sổ cái có khớp hay không.";
         return List.of(RuleSupport.finding(ID, getVersion(), envelope, FindingCategory.LEDGER_INTEGRITY,
                 inconsistent ? Severity.CRITICAL : Severity.HIGH, "RECONCILIATION_RUN", runId, null,
                 List.of(RuleSupport.fact("runStatus", status, envelope), RuleSupport.fact("runCode", RuleSupport.code(envelope.text("runCode")), envelope),

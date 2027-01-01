@@ -10,7 +10,7 @@ import { Container } from '@/components/layout/Container';
 import { AdminMonitoringNav } from '@/components/ui/AdminMonitoringNav';
 import { Button } from '@/components/ui/Button';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { countText, findingStatusText, readableJson, reviewTargets, severityText, timeText } from '@/lib/monitoring-display';
+import { countText, factText, findingStatusText, readableJson, recommendedActionText, reviewTargets, severityText, timeText } from '@/lib/monitoring-display';
 
 const factLabels = new Map([
   ['fileHash','Mã SHA-256 của tệp'], ['otherCampaignCount','Số chiến dịch khác'],
@@ -79,7 +79,7 @@ export function AdminFindingPage(){
             <div><dt>Mới sau đánh giá</dt><dd>{countText(finding.newOccurrencesSinceReview)}</dd></div>
           </dl>
           <h3 className="investigation-subheading mt-4">Hướng kiểm tra được đề xuất</h3>
-          <p className="investigation-copy mt-1 whitespace-pre-wrap break-words">{finding.recommendedAction??'Không có đề xuất cụ thể'}</p>
+          <p className="investigation-copy mt-1 whitespace-pre-wrap break-words">{finding.recommendedAction?recommendedActionText(finding.recommendedAction):'Không có đề xuất cụ thể'}</p>
           <details className="admin-review-identifiers">
             <summary>Quy tắc và định danh liên quan</summary>
             <dl className="admin-review-fields">
@@ -97,7 +97,7 @@ export function AdminFindingPage(){
           {finding.facts?.length?<ol className="investigation-fact-list">{finding.facts.map((fact,index)=><li key={index} className="admin-finding-fact">
             <h3>{typeof fact.name==='string' ? (factLabels.get(fact.name) ?? 'Dữ kiện '+(index+1)) : 'Dữ kiện '+(index+1)}</h3>
             {(typeof fact.value==='string'||typeof fact.value==='number'||typeof fact.value==='boolean') && <p className="investigation-fact-value">
-              {typeof fact.value==='boolean' ? (fact.value ? 'Có' : 'Không') : String(fact.value)}
+              {typeof fact.value==='boolean' ? (fact.value ? 'Có' : 'Không') : factText(fact.value)}
             </p>}
             <details className="investigation-technical">
               <summary>Xem dữ liệu kỹ thuật đầy đủ</summary>

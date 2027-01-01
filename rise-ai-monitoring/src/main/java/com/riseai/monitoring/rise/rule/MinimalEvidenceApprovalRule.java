@@ -57,8 +57,8 @@ public class MinimalEvidenceApprovalRule implements RiseFindingRule {
                 List.of(RuleSupport.fact("amount", amount.toPlainString(), envelope), RuleSupport.fact("currency", RuleSupport.currency(envelope.text("currency")), envelope),
                         RuleSupport.fact("acceptedEvidenceCount", accepted, envelope),
                         RuleSupport.fact("reviewThreshold", rise.getMinimalEvidenceApprovalAmount().toPlainString(), envelope)),
-                "A disbursement of " + amount.toPlainString() + " " + RuleSupport.orUnspecified(RuleSupport.currency(envelope.text("currency"))) + " was approved with " + accepted
-                        + " accepted evidence record(s). This is allowed by platform rules, but larger releases on little documentation deserve a second look.",
+                "Khoản giải ngân " + amount.toPlainString() + " " + RuleSupport.orUnspecified(RuleSupport.currency(envelope.text("currency"))) + " được duyệt khi chỉ có " + accepted
+                        + " minh chứng được chấp nhận. Quy định của nền tảng cho phép việc này, nhưng khoản lớn mà ít hồ sơ thì nên được xem lại.",
                 RecommendedAction.REVIEW_EVIDENCE));
     }
 }
