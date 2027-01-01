@@ -1,4 +1,4 @@
-<p align="center"><img src="pics/banner.jpg" alt="Rise AI: gây quỹ từ thiện minh bạch trên Solana. Xong việc nào, mở tiền việc đó, Solana giữ luật giải ngân"></p>
+<p align="center"><img src="pics/banner.jpg" alt="Rise AI: từ thiện minh bạch trên Solana. Xong việc nào, mở tiền việc đó. Solana giữ luật giải ngân, người góp chặn được tiền, AI soi dấu hiệu lạ. Bên phải là giao diện thật với chiến dịch mẫu."></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/Blockchain-Solana%20devnet-0B3528?style=for-the-badge" alt="Blockchain: Solana devnet">
