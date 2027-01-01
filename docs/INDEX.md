@@ -4,27 +4,28 @@ Repository-level index. Each module keeps its own documentation: `rise-ai-backen
 
 Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** (specified, not coded), **PLANNED** (future phase), **NOT IMPLEMENTED**.
 
-> Phase 0 was verified manually by the developer. Phase 1 (business hardening) is implemented and verified. Phase 2 (AI monitoring integration) is implemented as an MVP and verified end to end on 2026-10-25; see `docs/ai-monitoring/06-progress-report.md`. Phase 3 (Avalanche) is implemented as an opt-in engine (`rise.escrow.engine=avalanche`) and was run end to end on the Fuji testnet on 2026-11-10; see `rise-ai-avalanche/README.md`. Phase 4 is partially implemented. The frontend (`rise-ai-frontend/`, stages FE-00 to FE-06) is merged; see `rise-ai-frontend/docs/PROGRESS.md`.
+> Phase 0 was verified manually by the developer. Phase 1 (business hardening) is implemented and verified. Phase 2 (AI monitoring integration) is implemented as an MVP and verified end to end on 2026-10-25; see `docs/ai-monitoring/06-progress-report.md`. Phase 3 (Solana) is implemented as an opt-in engine (`rise.escrow.engine=solana`) and runs on devnet; see `rise-ai-solana/README.md`. Phase 4 is partially implemented. The frontend (`rise-ai-frontend/`, stages FE-00 to FE-06) is merged; see `rise-ai-frontend/docs/PROGRESS.md`.
 
 ## Repository layout
 | Path | Content |
 |---|---|
 | `README.md` | Project overview, module map, quick start |
 | `rise-ai-frontend/` | React 19 / Vite 6 / TypeScript web UI (FE-00 to FE-06 merged). Agent rules: `rise-ai-frontend/AGENTS.md`; progress: `rise-ai-frontend/docs/PROGRESS.md` |
-| `rise-ai-avalanche/` | Avalanche gateway (Spring Boot 3.5.16, port 8082) and Foundry contracts (`CampaignEscrow`, `RiseVND`, `RiseAnchor`); local Anvil or Fuji testnet only. See `rise-ai-avalanche/README.md` |
+| `rise-ai-solana/` | Solana module: the Anchor program `campaign_escrow` (`onchain/`), its interface (`idl/`), the deployment manifest (`deployments/`) and the gateway service (Spring Boot 3.5.16, port 8082). Devnet or a local validator only. See `rise-ai-solana/README.md` |
 | `docs/design/` | Owner-approved UI design baselines and guardrails (read before any frontend redesign) |
 | `docs/frontend/` | Pointer to the frontend docs |
-| `docker-compose.yml`, `docs/local-docker-stack.md` | Whole app on one machine (MySQL, monitoring, backend, frontend, local Avalanche chain and gateway); local testing only |
+| `docker-compose.yml`, `docs/local-docker-stack.md` | Whole app on one machine (MySQL, monitoring, backend, frontend, and the Solana gateway with `--profile solana`); local testing only |
 | `docs/handoff-2026-11-21.md`, `qa/docker-e2e/` | Handoff (Vietnamese): what was done and verified on 2026-11-21, known issues, next steps; rerunnable Docker E2E harness (Playwright + read-only MySQL checks) |
+| `docs/ROADMAP.md` | Roadmap with gates, illustrative financial plan and risks (Vietnamese, proposed) |
 | `docs/research/` | Research proposals, not decided or implemented: reading invoices and receipts as evidence (`evidence-reading.md`, Vietnamese) |
-| `docs/architecture/` | draw.io diagrams of the subsystem architecture and the contribution-to-release flow (contract version 4); `.drawio` is the source, `.png` is the export shown in the root README |
-| `docs/fuji-guide.md` | Fuji testnet: live deployment, read-only check (`verify-fuji.sh`), redeploy with keystore or Ledger, source verification, smoke test, gas fee proposal (Vietnamese) |
+| `docs/architecture/` | draw.io diagrams of the subsystem architecture and the contribution-to-release flow ; `.drawio` is the source, `.png` is the export shown in the root README |
+| `docs/solana-devnet-run.md` | The recorded devnet run: every step with its transaction, costs and timings |
 | `docs/local-environment.md`, `scripts/check-env.sh` | Required local tool versions (JDK 21, Node >= 22.12, Maven wrapper, Docker) and a read-only check |
 | `rise-ai-backend/` | Spring Boot 3.3.5 / Java 21 / Maven backend |
 | `rise-ai-monitoring/` | AI monitoring service (Spring Boot 3.5.15 / Java 21, `com.riseai.monitoring`, port 8081), renamed from `local-ai-event-monitor` on 2026-10-25. Docs index: `rise-ai-monitoring/docs/README.md` |
 | `docs/ai-monitoring/` | Cross-module monitoring roadmap, requirements, acceptance checklist and progress report |
 | `rise-ai-backend/src/main/java/com/riseai/` | Layered packages (ADR-008): controller, service, service/impl, repository, entity, enums, dto/{request,response,event}, mapper, client, configuration, security, exception, util |
-| `rise-ai-backend/src/main/resources/db/migration/` | Flyway V1–V14 (V8 outbox, V9 monitoring findings, V10 alert notifications, V11 AI notes, V12 chain commands, V13 chain anchors, V14 donor dispute root) |
+| `rise-ai-backend/src/main/resources/db/migration/` | Flyway V1–V17 (V8 outbox, V9 monitoring findings, V10 alert notifications, V11 AI notes, V12 chain commands, V13 chain anchors, V14 donor dispute root, V17 Solana signature lengths) |
 | `rise-ai-backend/src/test/java/com/riseai/` | Unit, jqwik property, and Testcontainers MySQL integration tests |
 | `rise-ai-backend/docs/api/openapi-v1.json` | Frozen OpenAPI contract, checked by `OpenApiContractTest` |
 | `rise-ai-backend/docker-compose.yml` | Local MySQL 8.4 only (no application container) |
@@ -50,9 +51,8 @@ Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** 
 | [ADR-004](../rise-ai-backend/docs/decisions/ADR-004-ai-event-boundary.md) | AI monitoring event boundary (implemented in Phase 2) |
 | [ADR-007](../rise-ai-backend/docs/decisions/ADR-007-monitoring-integration.md) | Monitoring integration mechanics (Phase 2) |
 | [ADR-008](../rise-ai-backend/docs/decisions/ADR-008-layered-package-structure.md) | Layered package structure |
-| [ADR-005](../rise-ai-backend/docs/decisions/ADR-005-avalanche-integration-boundary.md) | Avalanche integration boundary |
 | [ADR-006](../rise-ai-backend/docs/decisions/ADR-006-settlement-and-dual-control.md) | Settlement policy and dual-controlled ledger changes (Phase 1) |
-| [ADR-009](../rise-ai-backend/docs/decisions/ADR-009-fuji-testnet-signers.md) | Operator-held keystore signers on Fuji (testnet exception to ADR-005) |
+| [ADR-010](../rise-ai-backend/docs/decisions/ADR-010-solana-escrow.md) | Solana escrow |
 
 ## API, data and domain rules
 | Document | Purpose |
@@ -82,7 +82,7 @@ Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** 
 | [docs/phase-0-acceptance-criteria.md](../rise-ai-backend/docs/phase-0-acceptance-criteria.md) | Phase 0 checklist, all 20 rows ticked with evidence (2026-10-30) |
 | [docs/phase-1-business-hardening.md](../rise-ai-backend/docs/phase-1-business-hardening.md) | IMPLEMENTED and verified; progress table and closure |
 | [docs/phase-2-ai-monitoring.md](../rise-ai-backend/docs/phase-2-ai-monitoring.md) | IMPLEMENTED (MVP) |
-| [docs/phase-3-avalanche.md](../rise-ai-backend/docs/phase-3-avalanche.md) | IMPLEMENTED (opt-in, Fuji testnet only); see its status section |
+| [docs/phase-3-solana.md](../rise-ai-backend/docs/phase-3-solana.md) | IMPLEMENTED (opt-in, devnet only) |
 | [docs/phase-4-production-readiness.md](../rise-ai-backend/docs/phase-4-production-readiness.md) | PARTIALLY IMPLEMENTED |
 
 ## AI monitoring roadmap and status

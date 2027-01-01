@@ -1,5 +1,6 @@
 package com.riseai.util;
 
+import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -7,54 +8,42 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Mirrors CampaignEscrow.openDonorDispute, so the platform relays only proofs the contract will accept and never pays gas for a
- * guess. leaf = sha256(milestoneId ++ sha256(milestoneSecret)); root = sha256(leaf_1 ++ ... ++ leaf_n).
+ * Mirrors the program's open_donor_dispute, so the platform relays only proofs the program will accept. The donation's dispute root is
+ * a Merkle root over its milestones: leaf = sha256(0x00 ++ id ++ sha256(milestoneSecret)), node = sha256(0x01 ++ left ++ right).
  */
 public final class DisputeProofs {
-    public static final int MAX_LEAVES = 64;
+    public static final int MAX_PROOF_LENGTH = 5;
     private static final String HEX32 = "0x[0-9a-fA-F]{64}";
 
     private DisputeProofs() {
     }
 
-    public static boolean valid(String root, UUID milestoneId, String milestoneSecret, List<String> leaves) {
-        if (root == null || milestoneSecret == null || !milestoneSecret.matches(HEX32) || leaves == null || leaves.isEmpty()
-                || leaves.size() > MAX_LEAVES || !leaves.stream().allMatch(l -> l != null && l.matches(HEX32))) {
+    public static boolean valid(String root, UUID milestoneId, String milestoneSecret, int leafIndex, List<String> proof) {
+        if (root == null || milestoneSecret == null || !milestoneSecret.matches(HEX32) || leafIndex < 0 || proof == null
+                || proof.size() > MAX_PROOF_LENGTH || !proof.stream().allMatch(node -> node != null && node.matches(HEX32))) {
             return false;
         }
-        byte[] concatenated = new byte[32 * leaves.size()];
-        for (int i = 0; i < leaves.size(); i++) {
-            System.arraycopy(bytes(leaves.get(i)), 0, concatenated, 32 * i, 32);
+        byte[] id = ByteBuffer.allocate(16).putLong(milestoneId.getMostSignificantBits()).putLong(milestoneId.getLeastSignificantBits()).array();
+        byte[] node = sha256(new byte[]{0}, id, sha256(bytes(milestoneSecret)));
+        int index = leafIndex;
+        for (String sibling : proof) {
+            node = index % 2 == 0 ? sha256(new byte[]{1}, node, bytes(sibling)) : sha256(new byte[]{1}, bytes(sibling), node);
+            index /= 2;
         }
-        if (!hex(sha256(concatenated)).equalsIgnoreCase(root)) {
-            return false;
-        }
-        String leaf = leaf(milestoneId, milestoneSecret);
-        return leaves.stream().anyMatch(leaf::equalsIgnoreCase);
-    }
-
-    public static String leaf(UUID milestoneId, String milestoneSecret) {
-        return hex(sha256(concat(bytes(ChainValues.bytes32(milestoneId)), sha256(bytes(milestoneSecret)))));
-    }
-
-    private static byte[] concat(byte[] a, byte[] b) {
-        byte[] out = new byte[a.length + b.length];
-        System.arraycopy(a, 0, out, 0, a.length);
-        System.arraycopy(b, 0, out, a.length, b.length);
-        return out;
+        return index == 0 && MessageDigest.isEqual(node, bytes(root));
     }
 
     private static byte[] bytes(String hex) {
         return HexFormat.of().parseHex(hex.substring(2));
     }
 
-    private static String hex(byte[] bytes) {
-        return "0x" + HexFormat.of().formatHex(bytes);
-    }
-
-    private static byte[] sha256(byte[] input) {
+    private static byte[] sha256(byte[]... parts) {
         try {
-            return MessageDigest.getInstance("SHA-256").digest(input);
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            for (byte[] part : parts) {
+                digest.update(part);
+            }
+            return digest.digest();
         } catch (NoSuchAlgorithmException ex) {
             throw new IllegalStateException(ex);
         }

@@ -16,7 +16,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Slf4j
-@ConditionalOnExpression("!${rise.avalanche.read-only:false}")
+@ConditionalOnExpression("!${rise.solana.read-only:false}")
 @Configuration
 @EnableScheduling
 @ConditionalOnProperty(prefix = "rise.jobs", name = "enabled", havingValue = "true")

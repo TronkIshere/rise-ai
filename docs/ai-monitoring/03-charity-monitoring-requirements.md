@@ -137,4 +137,4 @@ Existing AI guarantees that remain mandatory:
 | Hosted LLM providers | D13; donor and beneficiary data protection |
 | Message broker | One producer, one consumer, low volume; the outbox and HTTP give the required guarantees (architecture §4) |
 | Expense, invoice and vendor monitoring | Requires a backend expense model, which is a product decision outside this module |
-| Blockchain or Avalanche correlation | Backend Phase 3 is not implemented |
+| Blockchain correlation | Backend Phase 3 is not implemented |

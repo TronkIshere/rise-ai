@@ -7,21 +7,20 @@ import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.UUID;
 
-/** Conversions between backend values and CampaignEscrow values. Amounts mirror exactly: rVND has the ledger's two decimals. */
+/** Conversions between backend values and the escrow program's values. Amounts mirror exactly: rVND has the ledger's two decimals. */
 public final class ChainValues {
-    private ChainValues() {
-    }
+    /** One transaction opens a campaign with all its milestones, and a Solana transaction holds 1,232 bytes. */
+    public static final int MAX_MILESTONES = 32;
 
-    public static String bytes32(UUID id) {
-        return "0x" + "0".repeat(32) + id.toString().replace("-", "");
+    private ChainValues() {
     }
 
     public static UUID donorDisputeReference(UUID donationId, UUID milestoneId) {
         return UUID.nameUUIDFromBytes(("donor-dispute|" + donationId + "|" + milestoneId).getBytes(StandardCharsets.UTF_8));
     }
 
-    public static String baseUnits(BigDecimal amount) {
-        return amount.movePointRight(2).toBigIntegerExact().toString();
+    public static long baseUnits(BigDecimal amount) {
+        return amount.movePointRight(2).longValueExact();
     }
 
     /**

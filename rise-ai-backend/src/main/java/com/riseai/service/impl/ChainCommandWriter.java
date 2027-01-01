@@ -18,7 +18,7 @@ import java.util.UUID;
 /** Stores a chain command in the caller's business transaction: a rolled-back action leaves no command. */
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "avalanche")
+@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "solana")
 @Transactional(propagation = Propagation.MANDATORY)
 public class ChainCommandWriter {
     private final ChainCommandRepository repository;

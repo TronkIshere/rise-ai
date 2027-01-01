@@ -1,8 +1,8 @@
 package com.riseai.service.impl;
 
-import com.riseai.client.AvalancheGatewayClient;
-import com.riseai.client.AvalancheGatewayClient.Result;
-import com.riseai.configuration.AvalancheEscrowProperties;
+import com.riseai.client.SolanaGatewayClient;
+import com.riseai.client.SolanaGatewayClient.Result;
+import com.riseai.configuration.SolanaEscrowProperties;
 import com.riseai.entity.ChainCommand;
 import com.riseai.entity.DisbursementRequest;
 import com.riseai.enums.ChainCommandStatus;
@@ -33,23 +33,23 @@ import java.util.function.Consumer;
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "avalanche")
+@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "solana")
 public class ChainCommandRelay {
     private static final int MAX_ERROR = 500;
 
     private final ChainCommandRepository repository;
     private final DisbursementRepository disbursements;
-    private final AvalancheGatewayClient gateway;
+    private final SolanaGatewayClient gateway;
     private final ChainCommandWriter writer;
     private final DisbursementService disbursementService;
     private final AlertNotifier alertNotifier;
-    private final AvalancheEscrowProperties properties;
+    private final SolanaEscrowProperties properties;
     private final TransactionTemplate transactions;
-    @Value("${rise.avalanche.read-only:false}")
+    @Value("${rise.solana.read-only:false}")
     private boolean readOnly;
 
-    public ChainCommandRelay(ChainCommandRepository repository, DisbursementRepository disbursements, AvalancheGatewayClient gateway, ChainCommandWriter writer,
-                             DisbursementService disbursementService, AlertNotifier alertNotifier, AvalancheEscrowProperties properties,
+    public ChainCommandRelay(ChainCommandRepository repository, DisbursementRepository disbursements, SolanaGatewayClient gateway, ChainCommandWriter writer,
+                             DisbursementService disbursementService, AlertNotifier alertNotifier, SolanaEscrowProperties properties,
                              PlatformTransactionManager transactionManager) {
         this.repository = repository;
         this.disbursements = disbursements;
@@ -114,13 +114,13 @@ public class ChainCommandRelay {
     }
 
     private void send(ChainCommand command) {
-        if (ChainActions.EXECUTE_RELEASE.equals(command.getAction()) && !releaseStillWanted(command)) {
+        if (ChainActions.EXECUTE_RELEASE.equals(command.getAction()) && !(releaseStillWanted(command) && milestoneFree(command))) {
             return;
         }
         if (ChainActions.QUEUE_RELEASE.equals(command.getAction()) && !readyToQueue(command)) {
             return;
         }
-        Result result = gateway.execute(ChainValues.bytes32(command.getCampaignId()), command.getAction(), command.getPayload(), command.operationKey());
+        Result result = gateway.execute(command.getCampaignId(), command.getAction(), command.getPayload(), command.operationKey());
         switch (result.outcome()) {
             case ACCEPTED -> update(command.getId(), c -> {
                 c.setStatus(ChainCommandStatus.SUBMITTED);
@@ -135,7 +135,7 @@ public class ChainCommandRelay {
     private void check(ChainCommand command) {
         Result result = gateway.transaction(command.operationKey());
         switch (result.outcome()) {
-            case SUCCEEDED -> confirm(command.getId());
+            case SUCCEEDED -> confirm(command.getId(), result.txHash());
             case REVERTED, REJECTED -> failOrRearm(command, result);
             case RETRY -> retryLater(command.getId(), result.error());
             default -> update(command.getId(), c -> c.setNextAttemptAt(Instant.now()));
@@ -160,24 +160,26 @@ public class ChainCommandRelay {
         return true;
     }
 
-    private void confirm(UUID id) {
+    /** The gateway signs again when a transaction expires, so the signature that landed can differ from the first one. */
+    private void confirm(UUID id, String txHash) {
         transactions.executeWithoutResult(status -> {
             ChainCommand command = repository.findById(id).orElseThrow();
             command.setStatus(ChainCommandStatus.CONFIRMED);
+            command.setTxHash(txHash);
             command.setLastError(null);
             if (ChainActions.QUEUE_RELEASE.equals(command.getAction())) {
-                writer.enqueue(command.getCampaignId(), ChainActions.EXECUTE_RELEASE, Map.of("requestId", ChainValues.bytes32(command.getReferenceId())),
+                writer.enqueue(command.getCampaignId(), ChainActions.EXECUTE_RELEASE, Map.of("requestId", command.getReferenceId()),
                         command.getReferenceId(), command.getActorId(), Instant.now().plus(properties.releaseDelay()));
             } else if (ChainActions.EXECUTE_RELEASE.equals(command.getAction())) {
                 disbursementService.completeChainRelease(command.getReferenceId(), command.getActorId());
-                writer.enqueue(command.getCampaignId(), ChainActions.RECORD_PAYOUT, Map.of("requestId", ChainValues.bytes32(command.getReferenceId()),
+                writer.enqueue(command.getCampaignId(), ChainActions.RECORD_PAYOUT, Map.of("requestId", command.getReferenceId(),
                         "bankReferenceHash", ChainValues.simulatedPayoutReference(command.getReferenceId())), command.getReferenceId(), command.getActorId());
             }
         });
     }
 
     /**
-     * An execute-release reverts while the window is open or a dispute is open, and a queue-release while a guardian hold or a donor
+     * An execute-release is refused while the window is open or a dispute is open, and a queue-release while a guardian hold or a donor
      * dispute blocks the milestone. Both are expected and temporary, so they try again later instead of failing.
      */
     private void failOrRearm(ChainCommand command, Result result) {
@@ -201,27 +203,32 @@ public class ChainCommandRelay {
     }
 
     /**
-     * The gateway sends whatever it is given, and a revert still costs gas, so a queue-release waits, without a transaction, until
+     * The gateway sends whatever it is given, and a refused transaction raises an alert, so a queue-release waits, without a transaction, until
      * the co-signer has consented and nothing blocks the milestone.
      */
     private boolean readyToQueue(ChainCommand command) {
-        String campaign = ChainValues.bytes32(command.getCampaignId());
-        Long coSignedAt = gateway.coSignedAt(campaign, ChainValues.bytes32(command.getReferenceId()));
+        UUID campaign = command.getCampaignId();
+        Long coSignedAt = gateway.coSignedAt(campaign, command.getReferenceId());
         if (coSignedAt == null) {
             retryLater(command.getId(), "Waiting for the co-signer");
             return false;
         }
-        if (blockedOnChain(command)) {
-            retryLater(command.getId(), "Waiting for an open dispute or guardian hold on the milestone");
-            return false;
+        return milestoneFree(command);
+    }
+
+    /** A guardian hold can last two weeks: waiting here avoids a refused transaction on every pass. */
+    private boolean milestoneFree(ChainCommand command) {
+        if (!blockedOnChain(command)) {
+            return true;
         }
-        return true;
+        retryLater(command.getId(), "Waiting for an open dispute or guardian hold on the milestone");
+        return false;
     }
 
     private boolean blockedOnChain(ChainCommand command) {
         try {
             return disbursements.findById(command.getReferenceId())
-                    .map(r -> gateway.milestoneBlocks(ChainValues.bytes32(command.getCampaignId()), ChainValues.bytes32(r.getMilestoneId())).any())
+                    .map(r -> gateway.milestoneBlocks(command.getCampaignId(), r.getMilestoneId()).any())
                     .orElse(false);
         } catch (RuntimeException ex) {
             return false;

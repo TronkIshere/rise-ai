@@ -30,6 +30,8 @@
 
 Integration tests use **Testcontainers MySQL 8.4** (no H2) via `support/AbstractMySqlIntegrationTest`, a singleton container started with `--log-bin-trust-function-creators=1`. They are tagged `integration`.
 
+Without Docker, set `TEST_MYSQL_ADDRESS=host:port` to use a running MySQL instead (user `root`, no password). It must be a disposable server: the tests create and change databases in it. Before each full run, drop `rise_test`, `rise_seed_chain` and `rise_seed_simulated`; tests fail on data left by an earlier run.
+
 ## Commands
 ```bash
 mvn test                                  # everything (Docker required)
@@ -61,3 +63,11 @@ Latest full run (2026-10-25, after the layered refactor): **122 tests, 0 failure
 
 ## Test count (2026-10-30)
 Full backend run: 177 tests, 0 failures (`mvn -B clean test`, JDK 21, Testcontainers MySQL 8.4). New in this run: hardening, alert administration, secrets validation, AI note persistence, production pool timings.
+
+## Solana escrow tests
+| Where | Kind | Covers |
+|---|---|---|
+| `integration/SolanaEscrowEngineIntegrationTest` | MySQL + stub gateway and RPC | Command order and exact amounts, co-signer and objection window, guardian holds, donor disputes, anchors, reconciliation |
+| `integration/SolanaDemoSeedIntegrationTest` | MySQL + stub gateway | The demo data queues the expected chain commands |
+| `rise-ai-solana` (`mvn test`) | JUnit | Instruction encoding, transaction storage, signing again after expiry, mainnet refusal |
+| `rise-ai-solana/onchain` (`cargo test`) | LiteSVM | Every rule of the program, against the built program |

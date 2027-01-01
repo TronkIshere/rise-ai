@@ -1,6 +1,6 @@
 package com.riseai.service.impl;
 
-import com.riseai.client.AvalancheGatewayClient;
+import com.riseai.client.SolanaGatewayClient;
 import com.riseai.configuration.RiseProperties;
 import com.riseai.dto.request.CreateDonationRequest;
 import com.riseai.dto.request.OpenChainDisputeRequest;
@@ -64,7 +64,7 @@ public class DonationServiceImpl implements DonationService {
     private final AuditService auditService;
     private final DomainEventPublisher domainEvents;
     private final RiseProperties properties;
-    private final ObjectProvider<AvalancheGatewayClient> gateway;
+    private final ObjectProvider<SolanaGatewayClient> gateway;
     private final ChainCommandRepository chainCommands;
 
     @Transactional
@@ -177,10 +177,10 @@ public class DonationServiceImpl implements DonationService {
         var relay = chainCommands.findLatestByReferenceAndAction(reference.toString(), ChainActions.DONOR_DISPUTE).orElse(null);
         var relayStatus = relay == null ? null : relay.getStatus();
         var relayTxHash = relay == null ? null : relay.getTxHash();
-        AvalancheGatewayClient client = gateway.getIfAvailable();
+        SolanaGatewayClient client = gateway.getIfAvailable();
         if (client != null) {
             try {
-                var dispute = client.donorDispute(ChainValues.bytes32(donation.getCampaignId()), ChainValues.bytes32(id), ChainValues.bytes32(milestoneId));
+                var dispute = client.donorDispute(donation.getCampaignId(), id, milestoneId);
                 Status status = !dispute.exists() ? Status.UNCONFIRMED : !dispute.open() ? Status.CLOSED
                         : dispute.observedAt() >= dispute.expiresAt() ? Status.EXPIRED_OPEN : Status.OPEN;
                 return new DonorChainDisputeResponse(id, milestoneId, status,
@@ -205,11 +205,11 @@ public class DonationServiceImpl implements DonationService {
             throw new ApplicationException(ErrorCode.INVALID_REQUEST, "This donation was made without a dispute code");
         }
         Milestone milestone = disputeMilestone(donation, request.milestoneId());
-        if (!DisputeProofs.valid(donation.getDisputeRoot(), milestone.getId(), request.milestoneSecret(), request.leaves())) {
+        if (!DisputeProofs.valid(donation.getDisputeRoot(), milestone.getId(), request.milestoneSecret(), request.leafIndex(), request.proof())) {
             throw new ApplicationException(ErrorCode.INVALID_REQUEST, "The dispute code does not match this donation");
         }
         escrowEngine.relayDonorDispute(donation.getCampaignId(), donation.getId(), milestone.getId(), request.milestoneSecret().toLowerCase(java.util.Locale.ROOT),
-                request.leaves().stream().map(l -> l.toLowerCase(java.util.Locale.ROOT)).toList(), actor.id());
+                request.leafIndex(), request.proof().stream().map(node -> node.toLowerCase(java.util.Locale.ROOT)).toList(), actor.id());
         auditService.record(actor.id(), "DONOR_CHAIN_DISPUTE_REQUESTED", ENTITY, donation.getId(), null, null, Map.of("milestoneId", milestone.getId().toString()));
     }
 

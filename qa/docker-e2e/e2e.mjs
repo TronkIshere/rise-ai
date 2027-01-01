@@ -177,9 +177,9 @@ await check('smoke', 'S3', 'chain info reports simulated engine (onChain=false)'
     await page.getByText('Ghi nhận đóng góp mô phỏng').first().waitFor({ timeout: 10000 });
     return { slug: c.slug, screenshot: await shot(page, 'public', '03-campaign-detail') };
   });
-  await check('public', 'P6', 'transparency page in simulated mode shows no fake Fuji data', async () => {
+  await check('public', 'P6', 'transparency page in simulated mode shows no fake devnet data', async () => {
     await page.goto(BASE + '/transparency', { waitUntil: 'networkidle' });
-    await page.getByText('Chưa thể công bố dữ liệu Fuji').first().waitFor({ timeout: 10000 });
+    await page.getByText('Chưa thể công bố dữ liệu Devnet').first().waitFor({ timeout: 10000 });
     return { screenshot: await shot(page, 'public', '04-transparency') };
   });
   await check('public', 'P7', 'unknown route shows the SPA not-found page (deep link fallback)', async () => {

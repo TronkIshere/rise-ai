@@ -31,8 +31,8 @@ export function signatureState({
 }
 
 export function publicSigner(address?: string | null) {
-  return typeof address === 'string' && /^0x[0-9a-f]{40}$/i.test(address) && !/^0x0{40}$/i.test(address)
-    ? address.slice(0, 10) + '…' + address.slice(-6)
+  return typeof address === 'string' && /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(address) && !/^1+$/.test(address)
+    ? address.slice(0, 6) + '…' + address.slice(-6)
     : null;
 }
 

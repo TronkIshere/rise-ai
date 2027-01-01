@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { reconcile } from '../src/lib/reconciliation.ts';
 const released = {
   chainStatus: 'RELEASED_ON_CHAIN',
-  releaseTxHash: '0x' + 'a'.repeat(64),
-  payoutTxHash: '0x' + 'b'.repeat(64),
+  releaseTxHash: 'a'.repeat(88),
+  payoutTxHash: 'b'.repeat(87),
 };
 const receiptConfirmedAt = '2026-12-18T07:35:00Z';
 for (const [name, change, state] of [
@@ -13,7 +13,7 @@ for (const [name, change, state] of [
   ['missing payout', { payoutTxHash: null }, 'missingPayout'],
   ['confirmation independent of payout', { payoutTxHash: null, receiptConfirmedAt }, 'confirmed'],
   ['missing release', { releaseTxHash: null }, 'missingRelease'],
-  ['zero hash', { releaseTxHash: '0x' + '0'.repeat(64) }, 'missingRelease'],
+  ['zero hash', { releaseTxHash: '1'.repeat(64) }, 'missingRelease'],
   ['invalid payout', { payoutTxHash: 'abc' }, 'invalidPayout'],
   ['invalid date', { receiptConfirmedAt: '2026-02-29T00:00:00Z' }, 'invalid'],
   ['missing timezone', { receiptConfirmedAt: '2026-12-19T00:00:00' }, 'invalid'],

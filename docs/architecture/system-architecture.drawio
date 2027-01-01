@@ -5,7 +5,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
 
-        <mxCell id="title" value="&lt;b&gt;Rise AI: kiến trúc phân hệ&lt;/b&gt; (contract version 4, Fuji 2026-12-14)" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" vertex="1" parent="1">
+        <mxCell id="title" value="&lt;b&gt;Rise AI: kiến trúc phân hệ&lt;/b&gt; (chương trình 1.0.0, Solana devnet)" style="text;html=1;fontSize=18;align=left;verticalAlign=middle;" vertex="1" parent="1">
           <mxGeometry x="20" y="10" width="700" height="30" as="geometry" />
         </mxCell>
 
@@ -15,24 +15,24 @@
         <mxCell id="zServer" value="Rise AI: máy chủ (Docker Compose)" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8fbff;strokeColor=#6c8ebf;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="280" y="60" width="760" height="600" as="geometry" />
         </mxCell>
-        <mxCell id="zChain" value="Avalanche C-Chain (Fuji 43113 / Anvil 31337)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff5f5;strokeColor=#b85450;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="zChain" value="Solana devnet (hoặc validator cục bộ)" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff5f5;strokeColor=#b85450;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="1080" y="60" width="340" height="340" as="geometry" />
         </mxCell>
-        <mxCell id="zIndep" value="Bên độc lập: tự ký bằng MetaMask / Snowtrace" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;fillColor=#f3fbf1;strokeColor=#82b366;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
+        <mxCell id="zIndep" value="Bên độc lập: tự ký bằng Phantom" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;dashed=1;fillColor=#f3fbf1;strokeColor=#82b366;verticalAlign=top;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="1080" y="440" width="340" height="140" as="geometry" />
         </mxCell>
 
-        <mxCell id="browser" value="&lt;b&gt;Trình duyệt&lt;/b&gt;&lt;br&gt;Người quyên góp&lt;br&gt;Người tạo chiến dịch&lt;br&gt;Admin&lt;br&gt;Khách xem /transparency" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
+        <mxCell id="browser" value="&lt;b&gt;Trình duyệt&lt;/b&gt;&lt;br&gt;Người quyên góp&lt;br&gt;Người tạo chiến dịch&lt;br&gt;Admin&lt;br&gt;Khách xem /transparency&lt;br&gt;Bên độc lập (ký bằng ví)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="1">
           <mxGeometry x="40" y="100" width="180" height="100" as="geometry" />
         </mxCell>
 
         <mxCell id="frontend" value="&lt;b&gt;rise-ai-frontend&lt;/b&gt;&lt;br&gt;Nginx + React 19 SPA&lt;br&gt;gọi API cùng origin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="310" y="110" width="300" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="backend" value="&lt;b&gt;rise-ai-backend :8080&lt;/b&gt; (Spring Boot 3.3.5)&lt;br&gt;Mọi quyết định nghiệp vụ và tài chính&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• REST /api/v1, JWT, RBAC&lt;br&gt;• Sổ cái ký quỹ append-only&lt;br&gt;• EscrowEngine: simulated | avalanche&lt;br&gt;• Outbox relay → giám sát&lt;br&gt;• ChainCommandRelay → gateway&lt;br&gt;• ChainAnchorRelay: gốc Merkle&lt;br&gt;• ChainActivityService: Data API&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+        <mxCell id="backend" value="&lt;b&gt;rise-ai-backend :8080&lt;/b&gt; (Spring Boot 3.3.5)&lt;br&gt;Mọi quyết định nghiệp vụ và tài chính&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• REST /api/v1, JWT, RBAC&lt;br&gt;• Sổ cái ký quỹ append-only&lt;br&gt;• EscrowEngine: simulated | solana&lt;br&gt;• Outbox relay → giám sát&lt;br&gt;• ChainCommandRelay → gateway&lt;br&gt;• ChainAnchorRelay: gốc Merkle&lt;br&gt;• ChainActivityService: RPC công khai&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="310" y="240" width="300" height="200" as="geometry" />
         </mxCell>
-        <mxCell id="mysql" value="&lt;b&gt;MySQL 8.4&lt;/b&gt; (Flyway V1–V14)&lt;br&gt;escrow_ledger_entries · outbox_events&lt;br&gt;chain_commands · anchors" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
+        <mxCell id="mysql" value="&lt;b&gt;MySQL 8.4&lt;/b&gt; (Flyway V1–V17)&lt;br&gt;escrow_ledger_entries · outbox_events&lt;br&gt;chain_commands · anchors" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#ffffff;strokeColor=#6c8ebf;" vertex="1" parent="1">
           <mxGeometry x="310" y="500" width="300" height="90" as="geometry" />
         </mxCell>
         <mxCell id="monitor" value="&lt;b&gt;rise-ai-monitoring :8081&lt;/b&gt; (Spring Boot 3.5, H2)&lt;br&gt;8 luật tất định → findings&lt;br&gt;Chỉ cảnh báo: không duyệt, chặn hay giải ngân" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
@@ -41,20 +41,20 @@
         <mxCell id="ollama" value="Ollama cục bộ&lt;br&gt;(tùy chọn, tắt mặc định)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#ffffff;strokeColor=#d6b656;" vertex="1" parent="1">
           <mxGeometry x="850" y="215" width="160" height="50" as="geometry" />
         </mxCell>
-        <mxCell id="gateway" value="&lt;b&gt;rise-ai-avalanche gateway :8082&lt;/b&gt; (web3j)&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• Keystore: operator, approver, relayer, anchorer&lt;br&gt;• NonceAllocator, TxTracker (thay giao dịch kẹt)&lt;br&gt;• LogScanner: eth_getLogs theo con trỏ khối&lt;br&gt;• ManifestVerifier: đúng chain, đủ co-signer&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="gateway" value="&lt;b&gt;rise-ai-solana gateway :8082&lt;/b&gt; (Spring Boot 3.5)&lt;br&gt;&lt;div style=&quot;text-align:left&quot;&gt;• Khóa operator và approver, không có khóa admin&lt;br&gt;• Lưu chữ ký trước khi gửi giao dịch&lt;br&gt;• Chỉ ký lại khi blockhash cũ đã hết hạn&lt;br&gt;• Từ chối mainnet theo genesis hash&lt;/div&gt;" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="700" y="300" width="310" height="140" as="geometry" />
         </mxCell>
-        <mxCell id="gwdb" value="&lt;b&gt;MySQL avalanche_gateway&lt;/b&gt;&lt;br&gt;giao dịch · nonce · con trỏ khối" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="gwdb" value="&lt;b&gt;MySQL solana_gateway&lt;/b&gt;&lt;br&gt;giao dịch đã ký · trạng thái" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="700" y="500" width="310" height="90" as="geometry" />
         </mxCell>
 
-        <mxCell id="escrow" value="&lt;b&gt;CampaignEscrow v4&lt;/b&gt;&lt;br&gt;Ký quỹ theo cột mốc, cửa sổ phản đối,&lt;br&gt;guardian, co-signer, tranh chấp của&lt;br&gt;người quyên góp, dự trữ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="escrow" value="&lt;b&gt;Chương trình campaign_escrow (Anchor)&lt;/b&gt;&lt;br&gt;Ký quỹ theo cột mốc, cửa sổ phản đối,&lt;br&gt;guardian, co-signer, tranh chấp của&lt;br&gt;người quyên góp, dự trữ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="1100" y="100" width="300" height="100" as="geometry" />
         </mxCell>
-        <mxCell id="rvnd" value="&lt;b&gt;RiseVND (rVND)&lt;/b&gt;&lt;br&gt;token mô phỏng, 1 đơn vị = 0,01 VND" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="rvnd" value="&lt;b&gt;rVND (Token-2022)&lt;/b&gt;&lt;br&gt;chỉ chương trình đúc và đốt được" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="1100" y="220" width="300" height="60" as="geometry" />
         </mxCell>
-        <mxCell id="anchor" value="&lt;b&gt;RiseAnchor&lt;/b&gt;&lt;br&gt;gốc Merkle LEDGER / AUDIT / FINDINGS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
+        <mxCell id="anchor" value="&lt;b&gt;Tài khoản neo lịch sử (PDA)&lt;/b&gt;&lt;br&gt;gốc Merkle LEDGER / AUDIT / FINDINGS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="1">
           <mxGeometry x="1100" y="300" width="300" height="60" as="geometry" />
         </mxCell>
 
@@ -68,11 +68,11 @@
           <mxGeometry x="1306" y="480" width="106" height="80" as="geometry" />
         </mxCell>
 
-        <mxCell id="dataapi" value="&lt;b&gt;Avalanche Data API&lt;/b&gt;&lt;br&gt;lập chỉ mục C-Chain; nguồn đối chiếu độc lập:&lt;br&gt;RECORDED, INDEPENDENT, REVERTED, UNRECORDED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+        <mxCell id="dataapi" value="&lt;b&gt;Solana RPC công khai&lt;/b&gt;&lt;br&gt;đọc mọi giao dịch của chương trình để đối chiếu:&lt;br&gt;RECORDED, INDEPENDENT, REVERTED, UNRECORDED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
           <mxGeometry x="1080" y="620" width="340" height="70" as="geometry" />
         </mxCell>
 
-        <mxCell id="notes" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Ranh giới bắt buộc&lt;/b&gt;&lt;br&gt;• Trình duyệt chỉ gọi /api/v1; không bao giờ gọi gateway, RPC hay dịch vụ giám sát.&lt;br&gt;• Ba dịch vụ Java không chia sẻ mã hay cơ sở dữ liệu.&lt;br&gt;• Ghi outbox trong cùng transaction nghiệp vụ; relay gọi HTTP ngoài transaction.&lt;br&gt;• Giám sát chỉ nhận sự kiện đã rút gọn, không nhận JWT secret, không đọc DB backend.&lt;br&gt;• Gateway giữ khóa ký của nền tảng; guardian, co-signer, người thụ hưởng tự giữ khóa.&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=10;" vertex="1" parent="1">
+        <mxCell id="notes" value="&lt;div style=&quot;text-align:left&quot;&gt;&lt;b&gt;Ranh giới bắt buộc&lt;/b&gt;&lt;br&gt;• Trình duyệt không bao giờ gọi gateway hay dịch vụ giám sát; chỉ trang ký độc lập gọi thẳng RPC.&lt;br&gt;• Ba dịch vụ Java không chia sẻ mã hay cơ sở dữ liệu.&lt;br&gt;• Ghi outbox trong cùng transaction nghiệp vụ; relay gọi HTTP ngoài transaction.&lt;br&gt;• Giám sát chỉ nhận sự kiện đã rút gọn, không nhận JWT secret, không đọc DB backend.&lt;br&gt;• Gateway giữ khóa ký của nền tảng; guardian, co-signer, người thụ hưởng tự giữ khóa.&lt;/div&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;align=left;spacingLeft=10;" vertex="1" parent="1">
           <mxGeometry x="20" y="700" width="1020" height="120" as="geometry" />
         </mxCell>
 
@@ -97,7 +97,7 @@
         <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;" edge="1" parent="1" source="gateway" target="gwdb">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e8" value="JSON-RPC&lt;br&gt;EIP-1559&lt;br&gt;eth_getLogs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;exitX=1;exitY=0.2857;exitDx=0;exitDy=0;entryX=0;entryY=0.8235;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="zChain">
+        <mxCell id="e8" value="JSON-RPC&lt;br&gt;finalized" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;startArrow=block;exitX=1;exitY=0.2857;exitDx=0;exitDy=0;entryX=0;entryY=0.8235;entryDx=0;entryDy=0;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gateway" target="zChain">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e9" value="ký trực tiếp" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="zIndep" target="zChain">

@@ -125,7 +125,7 @@ function Detail({ item }: { item: ChainDisbursement }) {
             title="Đã giải ngân trên chain"
             body={
               release
-                ? 'Đã ghi nhận giao dịch trên Avalanche Fuji.'
+                ? 'Đã ghi nhận giao dịch trên Solana Devnet.'
                 : 'Thiếu mã giao dịch giải ngân hợp lệ.'
             }
           />
@@ -211,7 +211,7 @@ const notices = {
   unavailable: [
     'unknown',
     'Mạng không khả dụng',
-    'Chưa thể xác minh dữ liệu Avalanche Fuji. Hãy thử lại sau.',
+    'Chưa thể xác minh dữ liệu Solana Devnet. Hãy thử lại sau.',
   ],
 } as const;
 export function Reconciliation({
@@ -336,7 +336,7 @@ export function Reconciliation({
               Cách đọc trạng thái
             </strong>
             <p>
-              Giao dịch trên mạng Avalanche và xác nhận của người nhận là hai bằng chứng riêng. Chỉ
+              Giao dịch trên mạng Solana và xác nhận của người nhận là hai bằng chứng riêng. Chỉ
               người nhận mới có thể xác nhận qua ví của họ.
             </p>
           </div>

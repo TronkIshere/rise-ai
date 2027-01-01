@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { overview, groupOf } from '../src/lib/transparency-overview.ts';
 const ok = (data) => ({ status: 'success', data });
-const address = '0x' + '1'.repeat(40);
+const address = 'Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV';
 const config = {
   onChain: true,
   available: true,
   paused: false,
-  chainId: 43113,
-  escrowContract: address,
-  anchorContract: address,
-  tokenContract: address,
+  network: 'DEVNET',
+  programAddress: address,
+  beneficiaryAddress: address,
+  mintAddress: address,
   coSignerAddress: address,
   guardianAddress: address,
 };
@@ -61,7 +61,7 @@ for (const [label, c] of Object.entries({
   loading: { status: 'pending' },
   error: { status: 'error', data: config },
   offchain: ok({ ...config, onChain: false }),
-  wrongNetwork: ok({ ...config, chainId: 43114 }),
+  wrongNetwork: ok({ ...config, network: 'LOCAL_VALIDATOR' }),
   unavailable: ok({ ...config, available: false }),
 })) {
   test('U16 suppresses dependent data during ' + label, () => {

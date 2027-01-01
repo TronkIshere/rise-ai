@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { ChainConfig } from '@/api/transparency';
 import { RiseIcon, type RiseIconName } from '@/components/ui/RiseIcon';
 import { CoSignerRole } from '@/components/ui/CoSignerRole';
@@ -11,67 +12,67 @@ const states = {
     'mint',
     'signed',
     'Đang hoạt động',
-    'Hợp đồng ký quỹ trên mạng thử nghiệm đang hoạt động.',
+    'Chương trình ký quỹ trên mạng thử nghiệm đang hoạt động.',
   ],
   paused: [
     'gold',
     'hold',
     'Đang tạm dừng',
-    'Hợp đồng đang tạm dừng. Chưa có thông tin về thời điểm hoạt động trở lại.',
+    'Chương trình đang tạm dừng. Chưa có thông tin về thời điểm hoạt động trở lại.',
   ],
   unknown: [
     'blue',
     'unknown',
     'Chưa rõ trạng thái',
-    'Đã xác định được mạng Fuji nhưng chưa có trạng thái hoạt động của hợp đồng.',
+    'Đã xác định được Solana Devnet nhưng chưa có trạng thái hoạt động của chương trình.',
   ],
   offchain: [
     'blue',
     'offchain',
     'Ký quỹ ngoài chuỗi',
-    'Hệ thống đang dùng ký quỹ mô phỏng ngoài blockchain. Không có địa chỉ Fuji để đối chiếu.',
+    'Hệ thống đang dùng ký quỹ mô phỏng ngoài blockchain. Không có địa chỉ Devnet để đối chiếu.',
   ],
   wrongNetwork: [
     'red',
     'conflict',
     'Không đúng mạng',
-    'Mã mạng nhận được khác 43113. Địa chỉ và trạng thái hợp đồng được ẩn để tránh nhầm mạng.',
+    'Hệ thống không chạy trên Solana Devnet. Địa chỉ và trạng thái chương trình được ẩn để tránh nhầm mạng.',
   ],
   unavailable: [
     'gold',
     'unknown',
-    'Chưa xác minh được Fuji',
+    'Chưa xác minh được Devnet',
     'Chưa đủ thông tin để xác nhận mạng thử nghiệm. Hãy kiểm tra lại sau.',
   ],
-  loading: ['blue', 'loading', 'Đang tải cấu hình', 'Đang kiểm tra mạng và thông tin hợp đồng.'],
+  loading: ['blue', 'loading', 'Đang tải cấu hình', 'Đang kiểm tra mạng và thông tin chương trình.'],
   error: [
     'red',
     'failed',
     'Không tải được cấu hình',
-    'Kết nối bị gián đoạn. Chưa thể kết luận hợp đồng đang hoạt động hay tạm dừng.',
+    'Kết nối bị gián đoạn. Chưa thể kết luận chương trình đang hoạt động hay tạm dừng.',
   ],
 } as const;
 const entries = [
   [
-    'escrowContract',
-    'Hợp đồng ký quỹ',
+    'programAddress',
+    'Chương trình ký quỹ',
     'lock',
     'mint',
-    'Quản lý khoản tiền ký quỹ theo quy tắc của hợp đồng. Trạng thái hoạt động không xác nhận một khoản giải ngân cụ thể.',
+    'Quản lý khoản tiền ký quỹ theo quy tắc của chương trình. Trạng thái hoạt động không xác nhận một khoản giải ngân cụ thể.',
   ],
   [
-    'tokenContract',
-    'Token mô phỏng',
+    'mintAddress',
+    'Token rVND mô phỏng',
     'release',
     'gold',
-    'Đại diện cho giá trị mô phỏng trên mạng thử nghiệm Fuji. Đây không phải tiền thật hay chứng từ chuyển khoản.',
+    'Đại diện cho giá trị mô phỏng trên Solana Devnet. Đây không phải tiền thật hay chứng từ chuyển khoản.',
   ],
   [
-    'anchorContract',
-    'Hợp đồng ghi dấu',
+    'beneficiaryAddress',
+    'Ví thụ hưởng',
     'request',
     'blue',
-    'Lưu dấu đối chiếu của các sổ dữ liệu. Xem mục 03 để kiểm tra phạm vi và kết quả của từng lần ghi dấu.',
+    'Nhận rVND khi giải ngân và là ví duy nhất xác nhận được việc đã nhận tiền. Địa chỉ được ghi trong từng chiến dịch.',
   ],
   [
     'guardianAddress',
@@ -143,13 +144,13 @@ const feedback = {
     'gold',
     'unknown',
     'Địa chỉ không hợp lệ',
-    'Nhập 0x và 40 ký tự từ 0–9, a–f. Không dùng địa chỉ toàn số 0.',
+    'Địa chỉ Solana có 32–44 ký tự, không chứa 0, O, I và l.',
   ],
   match: [
     'mint',
     'signed',
     'Địa chỉ trùng khớp',
-    'Hai địa chỉ giống nhau khi bỏ qua chữ hoa và chữ thường. Kết quả không xác minh chủ sở hữu hay giao dịch.',
+    'Hai địa chỉ giống nhau từng ký tự, kể cả chữ hoa và chữ thường. Kết quả không xác minh chủ sở hữu hay giao dịch.',
   ],
   different: [
     'red',
@@ -170,7 +171,7 @@ function AddressCheck({ address }: { address: string }) {
   return (
     <>
       <div className="address">
-        <span className="label">Địa chỉ công bố trên Fuji</span>
+        <span className="label">Địa chỉ công bố trên Devnet</span>
         <code>{address}</code>
       </div>
       <form
@@ -186,7 +187,7 @@ function AddressCheck({ address }: { address: string }) {
             autoComplete="off"
             autoCapitalize="off"
             spellCheck={false}
-            placeholder="Dán địa chỉ công khai 0x…"
+            placeholder="Dán địa chỉ công khai…"
             maxLength={100}
             value={value}
             onChange={(e) => {
@@ -207,7 +208,7 @@ function AddressCheck({ address }: { address: string }) {
             <RiseIcon name={icon} />
             <span>
               <b>{title}</b>
-              {result.kind === 'different' && `Khác từ ký tự thứ ${result.position} sau 0x. `}
+              {result.kind === 'different' && `Khác từ ký tự thứ ${result.position}. `}
               {body}
             </span>
           </div>
@@ -268,7 +269,7 @@ function Directory({ config }: { config: ChainConfig }) {
             <Tile name={valid ? icon : 'unknown'} />
             <div>
               <span className="label">
-                {key.endsWith('Address') ? 'Vai trò độc lập' : 'Hợp đồng'}
+                {key === 'programAddress' || key === 'mintAddress' ? 'Trên blockchain' : 'Vai trò độc lập'}
               </span>
               <h3 id="escrow-detail" aria-live="polite">
                 {title}
@@ -312,10 +313,10 @@ export function EscrowStatus({
     <section className="u15" aria-labelledby="escrow-title">
       <div className="hero">
         <div>
-          <div className="label">Minh bạch &nbsp; / &nbsp; 01 · Hợp đồng</div>
+          <div className="label">Minh bạch &nbsp; / &nbsp; 01 · Chương trình</div>
           <h2 id="escrow-title">Trạng thái ký quỹ</h2>
           <p>
-            Kiểm tra trạng thái hợp đồng, đối chiếu địa chỉ và xem ai có quyền can thiệp vào quá
+            Kiểm tra trạng thái chương trình, đối chiếu địa chỉ và xem ai có quyền can thiệp vào quá
             trình giải ngân.
           </p>
         </div>
@@ -336,8 +337,8 @@ export function EscrowStatus({
             </div>
             <div className="network">
               <span className="label">Mạng thử nghiệm</span>
-              <b>Avalanche Fuji</b>
-              <small>Chain ID 43113</small>
+              <b>Solana Devnet</b>
+              <small>Explorer: cluster=devnet</small>
             </div>
           </div>
           <Directory config={config} />
@@ -357,7 +358,7 @@ export function EscrowStatus({
       )}
       <div className="foot">
         <RiseIcon name="shield" size={19} />
-        Chỉ đọc · Rise AI không kết nối ví hay gửi giao dịch.
+        Mục này chỉ đọc. Guardian, Co-signer và người thụ hưởng ký tại <Link to="/independent-signing">trang ký độc lập</Link>.
       </div>
     </section>
   );

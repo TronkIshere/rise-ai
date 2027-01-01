@@ -1,7 +1,7 @@
 /* global document */
 /**
  * U9 A.1: actual React and Chromium, real off-chain Backend plus explicitly
- * intercepted public transparency fixtures. No live Fuji, wallet or write calls.
+ * intercepted public transparency fixtures. No live devnet, wallet or write calls.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -12,7 +12,7 @@ if (origin !== 'http://127.0.0.1:5174') throw new Error('U9 QA: isolated staging
 const dir = resolve('visual-qa/staging-react-real-api');
 await mkdir(dir, {recursive:true});
 const report = {commit:process.env.GITHUB_SHA||'local',realMode:'REAL_BACKEND_OFFCHAIN',
-  fixtureMode:'INTERCEPTED_TRANSPARENCY_FIXTURES_NOT_LIVE_FUJI',checks:[],screenshots:[],pass:false};
+  fixtureMode:'INTERCEPTED_TRANSPARENCY_FIXTURES_NOT_LIVE_DEVNET',checks:[],screenshots:[],pass:false};
 const browser = await chromium.launch({headless:true,args:['--no-sandbox']});
 const errors = [];
 const expect = (name, value, detail=null) => {
@@ -40,9 +40,7 @@ const cases = {
   unknown:{data:{...ready,stale:undefined},rows:true,text:'Chưa thể xác định độ mới của chứng thực'},
   noDate:{data:{...ready,attestedAt:null,stale:true},rows:true,text:'Không xác định được thời điểm xác nhận dự trữ'},
 };
-const chain = {onChain:true,available:true,network:'FUJI',chainId:43113,
-  escrowContract:'0x'+'1'.repeat(40),tokenContract:'0x'+'2'.repeat(40),
-  anchorContract:'0x'+'3'.repeat(40),paused:false,contractVersion:'4'};
+const chain = {onChain:true,available:true,network:'DEVNET',programAddress:'2'.repeat(44),mintAddress:'3'.repeat(44),paused:false,programVersion:'1.0.0'};
 async function fixture(context, getReserve) {
   await context.route('**/api/v1/transparency/**', async route => {
     const path = new URL(route.request().url()).pathname;
@@ -74,7 +72,7 @@ async function assertGeometry(page,name,width) {
 async function screenshot(page,name,source,fullPage=true) {
   if(source==='FIXTURE') await page.evaluate(()=>{
     const label=document.createElement('div');
-    label.textContent='QA FIXTURE FUJI · DỮ LIỆU MÔ PHỎNG · KHÔNG PHẢI GIAO DỊCH THẬT';
+    label.textContent='QA FIXTURE DEVNET · DỮ LIỆU MÔ PHỎNG · KHÔNG PHẢI GIAO DỊCH THẬT';
     label.style.cssText='position:fixed;bottom:8px;right:8px;max-width:90vw;z-index:99999;background:#5d230a;color:#fff;padding:6px 10px;font:700 11px Arial;border-radius:6px;pointer-events:none';
     document.body.appendChild(label);
   });
@@ -104,7 +102,7 @@ try {
   const reserveRequests=[];
   real.on('request',request=>{if(new URL(request.url()).pathname==='/api/v1/transparency/reserves')reserveRequests.push(request.url());});
   await real.goto(origin+'/transparency',{waitUntil:'domcontentloaded'});
-  await real.getByText('Chưa thể công bố dữ liệu Fuji',{exact:true}).waitFor();
+  await real.getByText('Chưa thể công bố dữ liệu Devnet',{exact:true}).waitFor();
   await card(real).getByText('Chưa có chứng thực số dư',{exact:true}).waitFor();
   expect('REAL off-chain no reserves request or warning',reserveRequests.length===0&&await card(real).locator('.chain-public-row,.transparency-art-reserve-notice').count()===0);
   await assertGeometry(real,'REAL off-chain',1440);

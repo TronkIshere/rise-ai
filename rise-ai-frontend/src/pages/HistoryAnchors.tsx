@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { type ChainAnchors, safeSnowtrace, type ChainAnchor } from '@/api/transparency';
+import { type ChainAnchors, type ChainAnchor } from '@/api/transparency';
+import { safeExplorer } from '@/lib/solana-explorer';
 import { RiseIcon } from '@/components/ui/RiseIcon';
 import { anchorView, histories, markTime, type HistoryKind } from '@/lib/history-anchor';
 
@@ -22,8 +23,8 @@ const notices = {
   empty: ['sage', 'empty', 'Chưa có mốc ghi dấu', 'Chưa có mốc ghi dấu để đối chiếu.'],
   loading: ['blue', 'loading', 'Đang đối chiếu', 'Đang lấy thông tin về ba nhóm lịch sử.'],
   error: ['red', 'failed', 'Không tải được dữ liệu', 'Kết nối bị gián đoạn. Hãy thử lại sau.'],
-  offchain: ['sage', 'offchain', 'Ký quỹ mô phỏng', 'Chế độ này không có dấu ghi trên Avalanche Fuji.'],
-  unavailable: ['blue', 'unknown', 'Chưa xác minh được dữ liệu', 'Chưa thể đọc dữ liệu từ Avalanche Fuji.'],
+  offchain: ['sage', 'offchain', 'Ký quỹ mô phỏng', 'Chế độ này không có dấu ghi trên Solana Devnet.'],
+  unavailable: ['blue', 'unknown', 'Chưa xác minh được dữ liệu', 'Chưa thể đọc dữ liệu từ Solana Devnet.'],
 } as const;
 const fmt = (n: number | null) => (n == null ? 'Chưa rõ' : n.toLocaleString('vi-VN'));
 const brief = (s?: string | null) => (s ? s.slice(0, 8) + '…' + s.slice(-6) : 'Chưa có');
@@ -114,7 +115,7 @@ function Evidence({ history, item, view }: { history: HistoryKind; item?: ChainA
   const dialog = useRef<HTMLDialogElement>(null);
   const [tone, icon, tag, heading] = statuses[view.kind];
   const row = view.kind === 'unknown' || view.kind === 'waiting' ? undefined : item;
-  const url = safeSnowtrace(row?.explorerUrl);
+  const url = safeExplorer(row?.explorerUrl);
   const date = view.kind === 'waiting' ? 'Chưa có' : markTime(row?.anchoredAt);
   return (
     <div className={'grid ' + tone}>
@@ -179,7 +180,7 @@ function Evidence({ history, item, view }: { history: HistoryKind; item?: ChainA
           <code>{row?.txHash || 'Chưa có dữ liệu'}</code>
           {url && (
             <a href={url} target="_blank" rel="noopener noreferrer">
-              Xem Snowtrace <RiseIcon name="external" size={18} />
+              Xem Solana Explorer <RiseIcon name="external" size={18} />
             </a>
           )}
         </div>
@@ -260,7 +261,7 @@ export function HistoryAnchors({ mode, retry, query }: {
     <section className="u13" aria-labelledby="history-title">
       <div className="hero">
         <div>
-          <div className="label">Minh bạch / 03 · Avalanche Fuji</div>
+          <div className="label">Minh bạch / 03 · Solana Devnet</div>
           <h2 id="history-title">Dấu ghi lịch sử</h2>
           <p>Kiểm tra dữ liệu đã ghi dấu trên chain và xem số bản ghi nằm ngoài mốc đối chiếu.</p>
         </div>

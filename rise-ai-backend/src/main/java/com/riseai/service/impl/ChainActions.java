@@ -1,6 +1,6 @@
 package com.riseai.service.impl;
 
-/** Gateway action names. Each one is exactly one CampaignEscrow transaction. */
+/** Gateway action names. Each one is exactly one escrow program transaction. */
 final class ChainActions {
     static final String OPEN = "open";
     static final String STATUS = "status";

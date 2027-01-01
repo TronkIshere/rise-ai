@@ -32,11 +32,9 @@ class DemoDataSeederIntegrationTest extends AbstractMySqlIntegrationTest {
     // Other integration tests populate the shared database before this context may start.
     @DynamicPropertySource
     static void isolatedDemoDatabase(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.hikari.jdbc-url", () -> MYSQL.getJdbcUrl()
-                .replaceFirst("/" + MYSQL.getDatabaseName() + "(?=\\?|$)", "/rise_seed_simulated")
-                + (MYSQL.getJdbcUrl().contains("?") ? "&" : "?") + "createDatabaseIfNotExist=true");
-        registry.add("spring.datasource.hikari.username", () -> "root");
-        registry.add("spring.datasource.hikari.password", MYSQL::getPassword);
+        registry.add("spring.datasource.hikari.jdbc-url", () -> MYSQL.url("rise_seed_simulated"));
+        registry.add("spring.datasource.hikari.username", MYSQL::username);
+        registry.add("spring.datasource.hikari.password", MYSQL::password);
     }
 
     @Autowired

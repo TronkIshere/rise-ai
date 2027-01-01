@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 @Slf4j
-@ConditionalOnExpression("!${rise.avalanche.read-only:false}")
+@ConditionalOnExpression("!${rise.solana.read-only:false}")
 @Configuration
 @EnableScheduling
 @RequiredArgsConstructor

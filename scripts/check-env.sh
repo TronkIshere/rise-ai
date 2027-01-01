@@ -40,12 +40,19 @@ else
   warn "no mvn on PATH" "use the wrapper from any module: sh ../rise-ai-monitoring/mvnw -B clean test (downloads Maven 3.9.11 once into ~/.m2/wrapper)"
 fi
 
-# Docker: Testcontainers tests, Foundry contract tests and the Compose stack
+# Docker: Testcontainers tests and the Compose stack
 if command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   ok "Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null) is running"
   if docker compose version >/dev/null 2>&1; then ok "docker compose $(docker compose version --short 2>/dev/null)"; else bad "docker compose plugin missing" "install Docker Compose v2.17+"; fi
 else
-  bad "Docker is not running" "start Docker Desktop (needed by backend and gateway tests, contract tests and docker-compose.yml)"
+  bad "Docker is not running" "start Docker Desktop (needed by docker-compose.yml, and by the backend tests unless TEST_MYSQL_ADDRESS names a MySQL server)"
+fi
+
+# Solana toolchain: only for building, testing or deploying the on-chain program. On Windows it runs inside WSL.
+if command -v solana >/dev/null 2>&1 && command -v anchor >/dev/null 2>&1; then
+  ok "$(solana --version | cut -d' ' -f1,2), $(anchor --version)"
+else
+  warn "solana or anchor not found" "needed only for rise-ai-solana/onchain (Solana CLI 4.1.2, Anchor 1.2.2; inside WSL on Windows)"
 fi
 
 echo

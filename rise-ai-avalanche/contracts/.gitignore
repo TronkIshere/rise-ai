@@ -1,6 +1,0 @@
-lib/
-out/
-cache/
-broadcast/
-abi/*.bin
-deployments/*.json

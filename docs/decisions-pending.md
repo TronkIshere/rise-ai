@@ -13,7 +13,7 @@ Out of scope here: checklist items M1.9 and M1.11 (the two git-history exception
 | P3 | Alert destination and owner | One webhook into a team chat channel, owned by a named on-call administrator | M9.6 (real destination) |
 | P4 | Data and alert retention | Keep all financial and audit history; purge only delivery bookkeeping, with stated periods | Phase 4 "Data" |
 | P5 | Admin two-factor login | TOTP (authenticator app) for every ADMIN account, enforced at login | Phase 4 "Security" |
-| P6 | Smart contract security review | External review of `CampaignEscrow`, `RiseVND` and `RiseAnchor` before any public testnet use with real users | Phase 3 acceptance |
+| P6 | On-chain program security review | External review of `campaign_escrow` before any public use with real users | Phase 3 acceptance |
 
 ---
 
@@ -107,20 +107,19 @@ Out of scope here: checklist items M1.9 and M1.11 (the two git-history exception
 
 **Decision:** _open_
 
-## P6. Smart contract security review
+## P6. On-chain program security review
 
-**Current state.** `CampaignEscrow`, `RiseVND` and `RiseAnchor` are tested with the Foundry suite in `rise-ai-avalanche/contracts/test` (unit, fuzz and 5 invariants in `CampaignEscrowInvariants.t.sol`), which CI runs on every pull request; `rise-ai-avalanche/README.md` also records three deliberate mutations being caught. They were deployed and exercised on Fuji on 2026-11-10. They have **no external security review**. Fuji signing uses operator-held hot keystores (ADR-009), not KMS or a multisig.
+**Current state.** `campaign_escrow` is tested with 23 LiteSVM tests in `rise-ai-solana/onchain/programs/campaign-escrow/tests`, which CI runs on every pull request, and was exercised on devnet. It has **no external security review**. Devnet signing uses keypair files (ADR-010), not KMS or a multisig. The upgrade authority is one devnet keypair.
 
 **Proposal.**
-- **Before any public testnet use with real users:** an external review of the three contracts by an independent reviewer, plus an automated static-analysis pass (for example Slither) recorded in the repository. Fix or explicitly accept every finding.
-- **Before any non-testnet use:** apply ADR-005 in full (KMS/HSM keys, multisig approver) and repeat the review on the final code.
-- Until then, keep the current limits: Fuji or local Anvil only, simulated rVND only, mainnet refused.
+- **Before any public use with real users:** an external review by an independent reviewer. Fix or explicitly accept every finding.
+- **Before any use beyond devnet:** KMS or HSM keys, a multisig approver, the upgrade authority given up or moved to a multisig, and a repeat of the review on the final code.
+- Until then, keep the current limits: devnet or a local validator only, simulated rVND only, mainnet refused.
 
-**Reasons.** The contract enforces the objection window, dispute block, evidence acceptance, milestone caps and fixed beneficiary. Those are exactly the guarantees a reviewer must confirm, and tests written by the same author tend to share its blind spots.
+**Reasons.** The program enforces the co-signature, the objection window, the dispute and hold blocks, accepted evidence, milestone budgets and the fixed beneficiary. Those are the guarantees a reviewer must confirm, and tests written by the same author tend to share its blind spots.
 
 **Trade-offs.**
 - An external review costs money and time, and code changes after it need a re-review.
-- Static analysis alone is cheap but misses logic errors.
-- Alternative: an internal peer review by a second developer. Better than nothing, but not independent.
+- An internal peer review by a second developer is better than nothing, but not independent.
 
 **Decision:** _open_

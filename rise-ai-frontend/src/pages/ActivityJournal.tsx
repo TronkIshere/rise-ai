@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
+import { safeExplorer } from '@/lib/solana-explorer';
 import { RiseIcon } from '@/components/ui/RiseIcon';
 import {
-  safeSnowtrace,
   type ChainActivity,
   type ChainActivityItem,
 } from '@/api/transparency';
@@ -36,13 +36,13 @@ const labels = {
     'role',
     'Độc lập',
     'Do bên độc lập thực hiện',
-    'Ví độc lập thực hiện giao dịch trực tiếp trên hợp đồng. Giao dịch này được theo dõi riêng với lệnh của nền tảng.',
+    'Ví độc lập thực hiện giao dịch trực tiếp trên chương trình. Giao dịch này được theo dõi riêng với lệnh của nền tảng.',
   ],
   REVERTED: [
     'red',
     'failed',
     'Bị từ chối',
-    'Hợp đồng đã từ chối',
+    'Chương trình đã từ chối',
     'Giao dịch không thực thi thành công. Không ghi nhận khoản chi trả từ giao dịch này.',
   ],
   UNKNOWN: [
@@ -58,7 +58,7 @@ const states = {
     'blue',
     'loading',
     'Đang đọc lịch sử giao dịch',
-    'Đang lấy dữ liệu từ Avalanche Data API qua hệ thống Rise AI.',
+    'Đang lấy dữ liệu từ RPC công khai của Solana qua hệ thống Rise AI.',
   ],
   empty: ['sage', 'empty', 'Chưa có giao dịch', 'Không có giao dịch để đối chiếu trên trang này.'],
   error: ['red', 'failed', 'Không tải được lịch sử', 'Kết nối bị gián đoạn. Vui lòng thử lại.'],
@@ -66,9 +66,9 @@ const states = {
     'blue',
     'unknown',
     'Dữ liệu chưa khả dụng',
-    'Chưa thể xác minh dữ liệu giao dịch trên Avalanche Fuji.',
+    'Chưa thể xác minh dữ liệu giao dịch trên Solana Devnet.',
   ],
-  offchain: ['sage', 'offchain', 'Ký quỹ mô phỏng', 'Chế độ mô phỏng không có giao dịch Fuji để đối chiếu.'],
+  offchain: ['sage', 'offchain', 'Ký quỹ mô phỏng', 'Chế độ mô phỏng không có giao dịch Devnet để đối chiếu.'],
 } as const;
 type Mode = keyof typeof states;
 function Notice({ mode, retry }: { mode: Mode; retry?: () => void }) {
@@ -100,7 +100,7 @@ function Detail({ item }: { item: ChainActivityItem }) {
   const key = category(item);
   const [tone, icon, label, heading, body] = labels[key];
   const { hour, day } = activityTime(item.timestamp);
-  const link = safeSnowtrace(item.explorerUrl);
+  const link = safeExplorer(item.explorerUrl);
   return (
     <article className={'inspector ' + tone} aria-label="Chi tiết giao dịch">
       <header>
@@ -122,7 +122,7 @@ function Detail({ item }: { item: ChainActivityItem }) {
         <Field
           name="Khối"
           value={
-            Number.isSafeInteger(item.blockNumber) && item.blockNumber >= 0 ? '#' + item.blockNumber : '—'
+            Number.isSafeInteger(item.slot) && item.slot >= 0 ? '#' + item.slot : '—'
           }
         />
         <Field
@@ -144,7 +144,7 @@ function Detail({ item }: { item: ChainActivityItem }) {
           <code>{item.check || '—'}</code>
           {link && (
             <a href={link} target="_blank" rel="noopener noreferrer">
-              Xem Snowtrace <RiseIcon name="external" size={17} />
+              Xem Solana Explorer <RiseIcon name="external" size={17} />
             </a>
           )}
         </details>
@@ -335,7 +335,7 @@ export function ActivityJournal({ mode, retry, ...page }: JournalPage & { mode: 
     <section className="chain-public-full u12" aria-label="Nhật ký đối chiếu">
       <div className="hero">
         <div>
-          <div className="label">05 / DATA API · NHẬT KÝ ĐỐI CHIẾU</div>
+          <div className="label">05 / SOLANA RPC · NHẬT KÝ ĐỐI CHIẾU</div>
           <h2>Nhật ký đối chiếu</h2>
           <p>So sánh giao dịch trên chain với hồ sơ của Rise AI.</p>
         </div>
@@ -384,7 +384,7 @@ export function ActivityJournal({ mode, retry, ...page }: JournalPage & { mode: 
       )}
       <div className="bottom">
         <b>Giờ Việt Nam (UTC+7) · rVND mô phỏng</b>
-        <span>Avalanche Data API qua Rise AI · Tự làm mới mỗi 30 giây</span>
+        <span>RPC công khai của Solana qua Rise AI · Tự làm mới mỗi 30 giây</span>
       </div>
     </section>
   );

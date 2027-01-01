@@ -8,8 +8,8 @@ export interface Evidence {
   openGuardianHolds?: number | null;
 }
 
-export function validHash(value?: string | null) {
-  return typeof value === 'string' && /^0x[0-9a-f]{64}$/i.test(value) && !/^0x0{64}$/i.test(value);
+export function validSignature(value?: string | null) {
+  return typeof value === 'string' && /^[1-9A-HJ-NP-Za-km-z]{64,88}$/.test(value) && !/^1+$/.test(value);
 }
 
 const localTime = new Intl.DateTimeFormat('vi-VN', {
@@ -27,8 +27,8 @@ export function reconcile(item: Evidence) {
   const conflict = released
     ? (item.openGuardianHolds ?? 0) > 0
     : [releaseTxHash, payoutTxHash, receiptConfirmedAt].some((v) => v != null);
-  const release = released && validHash(releaseTxHash);
-  const payout = released && validHash(payoutTxHash);
+  const release = released && validSignature(releaseTxHash);
+  const payout = released && validSignature(payoutTxHash);
   const time =
     released && !conflict && validInstant(receiptConfirmedAt)
       ? localTime.format(new Date(receiptConfirmedAt))

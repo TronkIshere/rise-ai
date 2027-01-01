@@ -1,7 +1,7 @@
 package com.riseai.service.impl;
 
-import com.riseai.client.AvalancheGatewayClient;
-import com.riseai.client.AvalancheGatewayClient.DeploymentInfo;
+import com.riseai.client.SolanaGatewayClient;
+import com.riseai.client.SolanaGatewayClient.DeploymentInfo;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
@@ -13,13 +13,13 @@ import java.time.Instant;
 public class GatewayDeploymentCache {
     private static final Duration TTL = Duration.ofMinutes(1);
 
-    private final AvalancheGatewayClient gateway;
+    private final SolanaGatewayClient gateway;
     private volatile Cached cached;
 
     private record Cached(DeploymentInfo info, Instant fetchedAt) {
     }
 
-    public GatewayDeploymentCache(ObjectProvider<AvalancheGatewayClient> gateway) {
+    public GatewayDeploymentCache(ObjectProvider<SolanaGatewayClient> gateway) {
         this.gateway = gateway.getIfAvailable();
     }
 

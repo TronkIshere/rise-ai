@@ -7,6 +7,7 @@ services:
       dockerfile: Dockerfile
       additional_contexts:
         backend_contract: ../rise-ai-backend/docs/api
+        program_idl: ../rise-ai-solana/idl
     image: rise-ai-frontend:fe06
     environment:
       BACKEND_UPSTREAM: "${RISE_FRONTEND_BACKEND_UPSTREAM:?Set RISE_FRONTEND_BACKEND_UPSTREAM to a trusted Backend origin}"

@@ -143,7 +143,7 @@ The historical v0.7.0 Master stays archived as **ASSEMBLED — PENDING VISUAL AP
 
 The Owner approved option A.1 for U7/U8. Contribution keeps the optional, inline code card and one-time save panel. The selected Donor Receipt keeps its existing composition and expands the Cartoon Pastel dispute panel inline. U9 and Co-Signer visuals are outside this decision.
 
-UI-01C retains codes for unresolved submissions in memory so a later contribution can complete without erasing an earlier code. React uses Web Crypto SHA‑256 and browser randomness. Gateway reads the exact contribution and milestone via CampaignEscrow at the same block used to determine expiry. A relay acknowledgment is separate from contract state, and expiry alone never means closed. The read also covers disputes opened directly from a wallet. See [the on-chain UI backlog](../../rise-ai-frontend/docs/ONCHAIN_UI_PENDING.md).
+UI-01C retains codes for unresolved submissions in memory so a later contribution can complete without erasing an earlier code. React uses Web Crypto SHA‑256 and browser randomness. Gateway reads the exact contribution and milestone from the escrow at the same point in time used to determine expiry. A relay acknowledgment is separate from contract state, and expiry alone never means closed. The read also covers disputes opened directly from a wallet. See [the on-chain UI backlog](../../rise-ai-frontend/docs/ONCHAIN_UI_PENDING.md).
 
 UI-01D.2 implements the approved A.2.1 visual direction for the full U7 contribution and confirmation body. The request identifier uses cyan and the pending Backend status uses amber. Mint signals submission only. The existing opt-in, consent, recovery and code-save behavior remains in place. U8 keeps the approved A.1 receipt design. Desktop integration and its responsive variants await Owner visual acceptance.
 
@@ -171,13 +171,13 @@ Keep the campaign detail composition and place the read-only request selector an
 
 The owner approved `RISER_AI_UI05A_U12_A1.html` (SHA-256 `c3d1615e8a4a19d0793e0d7d4aeac59e62a4cb1baf4081fd7e699783aee66286`) and authorized UI-05B React integration in section 05 of the public transparency page. Retain the approved RiseIcon artwork, saturated status colors, green gradient and responsive list with transaction detail. Production excludes the scenario picker and sample records.
 
-Counts and filters apply only to the current API page. Distinguish execution, the backend reconciliation result and beneficiary transfer data. A missing platform record warrants review and does not establish misconduct. Keep unknown outcomes visible outside the four filters. Preserve read-only pagination, manual and 30-second refresh, guarded Snowtrace links and the U4/U9/U10 sections. No wallet, API, contract, permission or deployment changes. React visual acceptance and merge remain separate.
+Counts and filters apply only to the current API page. Distinguish execution, the backend reconciliation result and beneficiary transfer data. A missing platform record warrants review and does not establish misconduct. Keep unknown outcomes visible outside the four filters. Preserve read-only pagination, manual and 30-second refresh, guarded explorer links and the U4/U9/U10 sections. No wallet, API, contract, permission or deployment changes. React visual acceptance and merge remain separate.
 
 ## 2026-12-19 — UI-06A / U13 A.1 owner approval
 
 Owner approved `RISER_AI_UI06A_U13_A1.html` (SHA-256 `b9ba2d57ed627557d50e12fdae6407362a7a0aba45433141860ed5c345c7e525`) and authorized React integration. Replace the former anchors listing with the full-width section 03 on the transparency page, followed by the existing explanation in section 04. Retain the approved RiseIcon set, status colors, scope of comparison and native evidence dialog. Omit sample records and scenario controls.
 
-Only compare the recorded prefix of LEDGER, AUDIT and FINDINGS. Additional rows are outside the anchored prefix. Missing totals are unknown. Treat contradictory evidence separately from a backend mismatch. No browser-side recomputation of history, new endpoints, wallet activity or changes to permissions. Keep the existing 30-second refresh and guarded Snowtrace access. React visual review and merge are separate gates.
+Only compare the recorded prefix of LEDGER, AUDIT and FINDINGS. Additional rows are outside the anchored prefix. Missing totals are unknown. Treat contradictory evidence separately from a backend mismatch. No browser-side recomputation of history, new endpoints, wallet activity or changes to permissions. Keep the existing 30-second refresh and guarded explorer access. React visual review and merge are separate gates.
 
 ## 2026-12-19 — UI-07A / U14 A.1 owner approval
 
@@ -185,7 +185,7 @@ Owner approved RISER_AI_UI07A_U14_A1.html (SHA-256 d61224758eff034f5065c0ad7849c
 
 ## 2026-12-19 — UI-08A / U15 A.1 owner approval
 
-Owner approved RISER_AI_UI08A_U15_A1.html (SHA-256 0afce5878be0f235b0b4270737e8be70e410cd83c7d86e462ec74e1f9d83ea94) for React integration in section 01 of /transparency. Replace the compact contract card with the full-width status and address selector, retaining the U10 signer explanation. Section 02 follows on its own row. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. The selector uses published Fuji configuration. Keep illustrative addresses, sample controls and simulated retries out of production. No wallet, persistence, new requests for comparisons or homepage changes.
+Owner approved RISER_AI_UI08A_U15_A1.html (SHA-256 0afce5878be0f235b0b4270737e8be70e410cd83c7d86e462ec74e1f9d83ea94) for React integration in section 01 of /transparency. Replace the compact contract card with the full-width status and address selector, retaining the U10 signer explanation. Section 02 follows on its own row. Reuse RiseIcon and existing tokens, adding missing A.1 colors only. The selector uses published network configuration. Keep illustrative addresses, sample controls and simulated retries out of production. No wallet, persistence, new requests for comparisons or homepage changes.
 
 ## 2026-12-19 — UI-09A / U16 A.1 owner approval
 
@@ -198,3 +198,7 @@ Owner approved RISER_AI_UI10A_U17_A1.html (SHA-256 9e8883ca621f553cde2b2a679916d
 ## 2026-12-19 — UI-11A / U18 A.1 owner approval
 
 Owner approved RISER_AI_UI11A_U18_A1.html (SHA-256 4a8733ebf33fe8042483bb45041868ce61e7c70dda0aaff137486ddda81dac00) for React. Replace the dd79e4e campaign detail funding summary only. Preserve U17 and the existing protected contribution route. Reuse RiseIcon and runtime tokens, adding only missing approved colors. Keep actual campaign data and simulation disclosure. Omit scenario controls and demo navigation.
+
+## 2027-01-01 — Independent signing page, owner approval
+
+Owner approved signing with Phantom inside the app for the guardian, the co-signer and the beneficiary. This replaces UI-7 ("explorer only, no in-app wallet"). The new page `/independent-signing` uses the existing Card, Button, Input and StatusMessage components and adds no token. Section 05 of `/transparency` is labelled Solana RPC. All other approved layouts stay as they are.

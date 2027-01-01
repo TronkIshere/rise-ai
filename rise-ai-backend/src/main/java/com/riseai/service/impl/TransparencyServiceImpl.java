@@ -1,9 +1,9 @@
 package com.riseai.service.impl;
 
-import com.riseai.client.AvalancheGatewayClient;
-import com.riseai.client.AvalancheGatewayClient.DeploymentInfo;
-import com.riseai.client.AvalancheGatewayClient.LatestAnchor;
-import com.riseai.configuration.AvalancheEscrowProperties;
+import com.riseai.client.SolanaGatewayClient;
+import com.riseai.client.SolanaGatewayClient.DeploymentInfo;
+import com.riseai.client.SolanaGatewayClient.LatestAnchor;
+import com.riseai.configuration.SolanaEscrowProperties;
 import com.riseai.dto.response.CampaignChainResponse;
 import com.riseai.dto.response.ChainConfigResponse;
 import com.riseai.dto.response.ReservesResponse;
@@ -40,18 +40,18 @@ public class TransparencyServiceImpl implements TransparencyService {
             ChainActions.EXECUTE_RELEASE, ChainActions.RECORD_PAYOUT);
     private static final Set<String> HOLDABLE = Set.of("QUEUING", "IN_OBJECTION_WINDOW", "RESERVED_ON_CHAIN");
 
-    private final AvalancheGatewayClient gateway;
+    private final SolanaGatewayClient gateway;
     private final AnchorRecords records;
     private final ChainAnchorRepository anchors;
     private final ChainCommandRepository commands;
     private final DisbursementRepository disbursements;
     private final CampaignService campaignService;
-    private final AvalancheEscrowProperties properties;
+    private final SolanaEscrowProperties properties;
     private final GatewayDeploymentCache deployments;
 
-    public TransparencyServiceImpl(ObjectProvider<AvalancheGatewayClient> gateway, AnchorRecords records, ChainAnchorRepository anchors,
+    public TransparencyServiceImpl(ObjectProvider<SolanaGatewayClient> gateway, AnchorRecords records, ChainAnchorRepository anchors,
                                    ChainCommandRepository commands, DisbursementRepository disbursements, CampaignService campaignService,
-                                   AvalancheEscrowProperties properties, GatewayDeploymentCache deployments) {
+                                   SolanaEscrowProperties properties, GatewayDeploymentCache deployments) {
         this.gateway = gateway.getIfAvailable();
         this.records = records;
         this.anchors = anchors;
@@ -66,31 +66,29 @@ public class TransparencyServiceImpl implements TransparencyService {
     @Override
     public TransparencyReport anchors() {
         if (gateway == null) {
-            return new TransparencyReport(false, null, List.of());
+            return new TransparencyReport(false, List.of());
         }
         List<TransparencyReport.Anchor> result = new ArrayList<>();
-        String contract = null;
         for (String kind : AnchorRecords.KINDS) {
             long current = records.countAll(kind);
             LatestAnchor latest;
             try {
                 latest = gateway.latestAnchor(kind);
             } catch (RuntimeException ex) {
-                result.add(new TransparencyReport.Anchor(kind, "UNAVAILABLE", null, null, null, null, current, null, null));
+                result.add(new TransparencyReport.Anchor(kind, null, "UNAVAILABLE", null, null, null, null, current, null, null));
                 continue;
             }
-            contract = latest.anchorContract();
             if (latest.count() == 0 || latest.root() == null) {
-                result.add(new TransparencyReport.Anchor(kind, "NOT_ANCHORED", null, null, null, null, current, null, null));
+                result.add(new TransparencyReport.Anchor(kind, latest.address(), "NOT_ANCHORED", null, null, null, null, current, null, null));
                 continue;
             }
             String recomputed = records.root(kind, latest.recordCount());
             boolean consistent = latest.root().equalsIgnoreCase(recomputed);
             String txHash = anchors.findFirstByKindAndRootAndStatus(kind, latest.root(), ChainCommandStatus.CONFIRMED).map(ChainAnchor::getTxHash).orElse(null);
-            result.add(new TransparencyReport.Anchor(kind, consistent ? "CONSISTENT" : "MISMATCH", latest.root(), latest.recordCount(),
-                    latest.anchoredAt() == null ? null : Instant.ofEpochSecond(latest.anchoredAt()), recomputed, current, txHash, explorerTx(txHash)));
+            result.add(new TransparencyReport.Anchor(kind, latest.address(), consistent ? "CONSISTENT" : "MISMATCH", latest.root(), latest.recordCount(),
+                    latest.anchoredAt() == null ? null : Instant.ofEpochSecond(latest.anchoredAt()), recomputed, current, txHash, properties.explorerTx(txHash)));
         }
-        return new TransparencyReport(true, contract, result);
+        return new TransparencyReport(true, result);
     }
 
     @Override
@@ -98,15 +96,16 @@ public class TransparencyServiceImpl implements TransparencyService {
         if (gateway == null) {
             return ChainConfigResponse.offChain();
         }
-        String addressUrl = properties.explorerTxUrl().replaceFirst("/tx/?$", "/address/");
+        String addressUrl = properties.explorerAddressUrl();
+        String rpcUrl = properties.publicRpcUrl().toString();
         DeploymentInfo info = deployments.get();
         if (info == null) {
-            return new ChainConfigResponse(true, false, null, null, null, null, null, null, null, null, properties.beneficiaryAddress(),
-                    properties.explorerTxUrl(), addressUrl, null, null, null);
+            return new ChainConfigResponse(true, false, null, null, null, null, null, properties.beneficiaryAddress(), properties.explorerTxUrl(),
+                    addressUrl, null, null, null, rpcUrl);
         }
-        return new ChainConfigResponse(true, true, info.environment(), info.chainId(), info.escrow(), info.token(), info.tokenKind(), info.anchor(),
-                info.contractVersion(), info.paused(), properties.beneficiaryAddress(), properties.explorerTxUrl(), addressUrl, info.guardian(),
-                info.guardianHoldMaxSeconds(), info.coSigner());
+        return new ChainConfigResponse(true, true, info.cluster(), info.programId(), info.mint(), info.programVersion(), info.paused(),
+                properties.beneficiaryAddress(), properties.explorerTxUrl(), addressUrl, info.guardian(), info.guardianHoldMaxSeconds(),
+                info.coSigner(), rpcUrl);
     }
 
     @Transactional(readOnly = true)
@@ -114,7 +113,7 @@ public class TransparencyServiceImpl implements TransparencyService {
     public CampaignChainResponse campaignChain(AuthUser actor, UUID campaignId) {
         campaignService.loadVisible(campaignId, actor);
         if (gateway == null) {
-            return new CampaignChainResponse(false, campaignId, null, "NOT_ON_CHAIN", null, List.of(), List.of());
+            return new CampaignChainResponse(false, campaignId, "NOT_ON_CHAIN", null, List.of(), List.of());
         }
         List<ChainCommand> all = commands.findByCampaignInOrder(campaignId.toString());
         String openStatus = "NOT_ON_CHAIN";
@@ -130,17 +129,17 @@ public class TransparencyServiceImpl implements TransparencyService {
             if (command.getStatus() != ChainCommandStatus.CANCELLED) {
                 String txHash = command.getStatus() == ChainCommandStatus.PENDING ? null : command.getTxHash();
                 transactions.add(new CampaignChainResponse.Transaction(command.getAction(), command.getReferenceId(), command.getStatus().name(), txHash,
-                        explorerTx(txHash), command.getUpdatedAt()));
+                        properties.explorerTx(txHash), command.getUpdatedAt()));
             }
         }
         List<CampaignChainResponse.Disbursement> result = new ArrayList<>();
-        Map<UUID, AvalancheGatewayClient.MilestoneBlocks> blocksByMilestone = new HashMap<>();
+        Map<UUID, SolanaGatewayClient.MilestoneBlocks> blocksByMilestone = new HashMap<>();
         for (DisbursementRequest request : disbursements.findByCampaignIdOrderByCreatedAtAsc(campaignId)) {
             Map<String, ChainCommand> flow = releaseFlow.getOrDefault(request.getId(), Map.of());
             String chainStatus = chainStatus(flow, request.getRequestStatus());
             Integer holds = null;
             if (HOLDABLE.contains(chainStatus)) {
-                AvalancheGatewayClient.MilestoneBlocks blocks = blocksByMilestone.computeIfAbsent(request.getMilestoneId(),
+                SolanaGatewayClient.MilestoneBlocks blocks = blocksByMilestone.computeIfAbsent(request.getMilestoneId(),
                         milestone -> milestoneBlocks(campaignId, milestone));
                 holds = blocks == null ? null : blocks.holds();
                 if (blocks != null && !"RESERVED_ON_CHAIN".equals(chainStatus)) {
@@ -164,7 +163,7 @@ public class TransparencyServiceImpl implements TransparencyService {
                     confirmedHash(flow.get(ChainActions.RESERVE)), confirmedHash(flow.get(ChainActions.QUEUE_RELEASE)),
                     confirmedHash(flow.get(ChainActions.EXECUTE_RELEASE)), holds, payoutTx, receiptConfirmedAt, coSignedAt));
         }
-        return new CampaignChainResponse(true, campaignId, ChainValues.bytes32(campaignId), openStatus, properties.explorerTxUrl(), result, transactions);
+        return new CampaignChainResponse(true, campaignId, openStatus, properties.explorerTxUrl(), result, transactions);
     }
 
     private static String chainStatus(Map<String, ChainCommand> flow, DisbursementStatus requestStatus) {
@@ -213,7 +212,7 @@ public class TransparencyServiceImpl implements TransparencyService {
         if (gateway == null) {
             return ReservesResponse.offChain();
         }
-        AvalancheGatewayClient.Reserves r;
+        SolanaGatewayClient.Reserves r;
         try {
             r = gateway.reserves();
         } catch (RuntimeException ex) {
@@ -236,16 +235,16 @@ public class TransparencyServiceImpl implements TransparencyService {
 
     private Instant coSignedAt(UUID campaignId, UUID requestId) {
         try {
-            Long at = gateway.coSignedAt(ChainValues.bytes32(campaignId), ChainValues.bytes32(requestId));
+            Long at = gateway.coSignedAt(campaignId, requestId);
             return at == null ? null : Instant.ofEpochSecond(at);
         } catch (RuntimeException ex) {
             return null;
         }
     }
 
-    private AvalancheGatewayClient.MilestoneBlocks milestoneBlocks(UUID campaignId, UUID milestoneId) {
+    private SolanaGatewayClient.MilestoneBlocks milestoneBlocks(UUID campaignId, UUID milestoneId) {
         try {
-            return gateway.milestoneBlocks(ChainValues.bytes32(campaignId), ChainValues.bytes32(milestoneId));
+            return gateway.milestoneBlocks(campaignId, milestoneId);
         } catch (RuntimeException ex) {
             return null;
         }
@@ -253,7 +252,7 @@ public class TransparencyServiceImpl implements TransparencyService {
 
     private Instant receiptConfirmedAt(UUID campaignId, UUID requestId) {
         try {
-            Long confirmedAt = gateway.payout(ChainValues.bytes32(campaignId), ChainValues.bytes32(requestId)).confirmedAt();
+            Long confirmedAt = gateway.payout(campaignId, requestId).confirmedAt();
             return confirmedAt == null ? null : Instant.ofEpochSecond(confirmedAt);
         } catch (RuntimeException ex) {
             return null;
@@ -262,14 +261,10 @@ public class TransparencyServiceImpl implements TransparencyService {
 
     private Instant releaseAt(UUID campaignId, UUID requestId) {
         try {
-            Long seconds = gateway.releaseAt(ChainValues.bytes32(campaignId), ChainValues.bytes32(requestId));
+            Long seconds = gateway.releaseAt(campaignId, requestId);
             return seconds == null ? null : Instant.ofEpochSecond(seconds);
         } catch (RuntimeException ex) {
             return null;
         }
-    }
-
-    private String explorerTx(String txHash) {
-        return txHash == null ? null : properties.explorerTxUrl() + txHash;
     }
 }

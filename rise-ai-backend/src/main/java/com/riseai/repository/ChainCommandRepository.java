@@ -17,7 +17,7 @@ public interface ChainCommandRepository extends JpaRepository<ChainCommand, UUID
     @Query(value = "select * from chain_commands where campaign_id = :campaignId order by seq", nativeQuery = true)
     List<ChainCommand> findByCampaignInOrder(String campaignId);
 
-    @Query(value = "select lower(tx_hash) from chain_commands where lower(tx_hash) in (:hashes)", nativeQuery = true)
+    @Query(value = "select tx_hash from chain_commands where tx_hash in (:hashes)", nativeQuery = true)
     List<String> findRecordedTxHashes(Collection<String> hashes);
 
     @Query(value = "select * from chain_commands where reference_id = :reference and action = :action order by seq desc limit 1", nativeQuery = true)

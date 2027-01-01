@@ -132,6 +132,9 @@
       },
       "Anchor" : {
         "properties" : {
+          "address" : {
+            "type" : "string"
+          },
           "anchoredAt" : {
             "format" : "date-time",
             "type" : "string"
@@ -305,9 +308,6 @@
         "properties" : {
           "campaignId" : {
             "format" : "uuid",
-            "type" : "string"
-          },
-          "chainCampaignId" : {
             "type" : "string"
           },
           "disbursements" : {
@@ -730,9 +730,6 @@
           "available" : {
             "type" : "boolean"
           },
-          "escrowContract" : {
-            "type" : "string"
-          },
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/Item"
@@ -744,6 +741,9 @@
           },
           "onChain" : {
             "type" : "boolean"
+          },
+          "programAddress" : {
+            "type" : "string"
           },
           "source" : {
             "type" : "string"
@@ -757,26 +757,13 @@
       },
       "ChainConfigResponse" : {
         "properties" : {
-          "anchorContract" : {
-            "type" : "string"
-          },
           "available" : {
             "type" : "boolean"
           },
           "beneficiaryAddress" : {
             "type" : "string"
           },
-          "chainId" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
           "coSignerAddress" : {
-            "type" : "string"
-          },
-          "contractVersion" : {
-            "type" : "string"
-          },
-          "escrowContract" : {
             "type" : "string"
           },
           "explorerAddressUrl" : {
@@ -792,6 +779,9 @@
             "format" : "int64",
             "type" : "integer"
           },
+          "mintAddress" : {
+            "type" : "string"
+          },
           "network" : {
             "type" : "string"
           },
@@ -801,10 +791,13 @@
           "paused" : {
             "type" : "boolean"
           },
-          "tokenContract" : {
+          "programAddress" : {
             "type" : "string"
           },
-          "tokenKind" : {
+          "programVersion" : {
+            "type" : "string"
+          },
+          "rpcUrl" : {
             "type" : "string"
           }
         },
@@ -1544,10 +1537,6 @@
       },
       "Item" : {
         "properties" : {
-          "blockNumber" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
           "check" : {
             "type" : "string"
           },
@@ -1565,6 +1554,10 @@
           },
           "signer" : {
             "type" : "string"
+          },
+          "slot" : {
+            "format" : "int64",
+            "type" : "integer"
           },
           "success" : {
             "type" : "boolean"
@@ -1847,13 +1840,11 @@
       },
       "OpenChainDisputeRequest" : {
         "properties" : {
-          "leaves" : {
-            "items" : {
-              "type" : "string"
-            },
-            "maxItems" : 64,
-            "minItems" : 0,
-            "type" : "array"
+          "leafIndex" : {
+            "format" : "int32",
+            "maximum" : 31,
+            "minimum" : 0,
+            "type" : "integer"
           },
           "milestoneId" : {
             "format" : "uuid",
@@ -1862,9 +1853,17 @@
           "milestoneSecret" : {
             "pattern" : "0x[0-9a-fA-F]{64}",
             "type" : "string"
+          },
+          "proof" : {
+            "items" : {
+              "type" : "string"
+            },
+            "maxItems" : 5,
+            "minItems" : 0,
+            "type" : "array"
           }
         },
-        "required" : [ "leaves", "milestoneId", "milestoneSecret" ],
+        "required" : [ "leafIndex", "milestoneId", "milestoneSecret", "proof" ],
         "type" : "object"
       },
       "OpenDisputeRequest" : {
@@ -3923,9 +3922,6 @@
       },
       "TransparencyReport" : {
         "properties" : {
-          "anchorContract" : {
-            "type" : "string"
-          },
           "anchors" : {
             "items" : {
               "$ref" : "#/components/schemas/Anchor"
@@ -8431,7 +8427,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "The escrow's transactions as indexed by the Avalanche Data API, checked against the platform's own records",
+        "summary" : "The escrow's transactions read from a public Solana RPC and checked against the platform's own records",
         "tags" : [ "Transparency (on-chain anchors)" ]
       }
     },
@@ -8497,7 +8493,7 @@
             "description" : "OK"
           }
         },
-        "summary" : "The chain, contract addresses and explorer the escrow mirror uses (onChain=false with the simulated engine)",
+        "summary" : "The cluster, program addresses and explorer the escrow mirror uses (onChain=false with the simulated engine)",
         "tags" : [ "Transparency (on-chain anchors)" ]
       }
     },

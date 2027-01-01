@@ -42,8 +42,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.utility.DockerImageName;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -60,18 +58,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @ActiveProfiles("test")
 public abstract class AbstractMySqlIntegrationTest {
     protected static final String PASSWORD = "Password123";
-    protected static final MySQLContainer<?> MYSQL = new MySQLContainer<>(DockerImageName.parse("mysql:8.4"))
-            .withCommand("--log-bin-trust-function-creators=1");
-
-    static {
-        MYSQL.start();
-    }
+    protected static final TestDatabase MYSQL = TestDatabase.start();
 
     @DynamicPropertySource
     static void datasource(DynamicPropertyRegistry registry) {
-        registry.add("spring.datasource.url", MYSQL::getJdbcUrl);
-        registry.add("spring.datasource.username", MYSQL::getUsername);
-        registry.add("spring.datasource.password", MYSQL::getPassword);
+        registry.add("spring.datasource.url", () -> MYSQL.url("rise_test"));
+        registry.add("spring.datasource.username", MYSQL::username);
+        registry.add("spring.datasource.password", MYSQL::password);
     }
 
     @Autowired protected UserRepository userRepository;

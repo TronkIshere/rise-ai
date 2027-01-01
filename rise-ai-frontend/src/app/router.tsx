@@ -1,6 +1,7 @@
-import type { ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement } from 'react';
 import { PageTitle } from '@/lib/PageTitle';
 import { createBrowserRouter } from 'react-router';
+import { StatusMessage } from '@/components/ui/StatusMessage';
 import { SiteShell } from '@/components/layout/SiteShell';
 import { RequireAuth } from '@/auth/RequireAuth';
 import { RequireRole } from '@/auth/RequireRole';
@@ -25,6 +26,9 @@ import { WorkspacePage } from '@/pages/WorkspacePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { TransparencyPage } from '@/pages/TransparencyPage';
 
+// The signing page is the only one that needs the Solana library, so it loads on demand.
+const IndependentSigningPage = lazy(() => import('@/pages/IndependentSigningPage'));
+
 function page(name: string, content: ReactElement) {
   return <><PageTitle name={name} />{content}</>;
 }
@@ -38,6 +42,7 @@ export const router = createBrowserRouter([
     element: <SiteShell />,
     children: [
       { path: '/transparency', handle: { desktopShell: 'all' }, element: page('Minh bạch và đối chiếu', <TransparencyPage />) },
+      { path: '/independent-signing', handle: { desktopShell: 'all' }, element: page('Ký độc lập', <Suspense fallback={<StatusMessage title="Đang tải trang ký…" />}><IndependentSigningPage /></Suspense>) },
       { path: '/campaigns/:slug', handle: { desktopShell: 'all' }, element: page('Chi tiết chiến dịch', <CampaignDetailPage />) },
       { path: '/login', handle: { desktopShell: 'all', footer: false }, element: page('Đăng nhập', <LoginPage />) },
       { path: '/campaigns/:slug/contribute', element: <RequireAuth><RequireRole role="DONOR">{page('Đóng góp mô phỏng', <ContributePage />)}</RequireRole></RequireAuth> },

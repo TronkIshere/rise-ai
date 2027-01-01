@@ -4,14 +4,14 @@ import { groupOf, type Summary } from '@/lib/transparency-overview';
 import './TransparencyOverview.css';
 
 const topics = [
-  ['Trạng thái ký quỹ', 'Hợp đồng và địa chỉ', 'lock'],
+  ['Trạng thái ký quỹ', 'Chương trình và địa chỉ', 'lock'],
   ['Chứng thực số dư', 'Dự trữ tại thời điểm xác nhận', 'shield'],
   ['Dấu ghi lịch sử', 'Ba sổ dữ liệu', 'clock'],
   ['Hiểu đúng các trạng thái', 'Ví dụ và câu hỏi tự kiểm tra', 'request'],
-  ['Nhật ký đối chiếu', 'Giao dịch trên Fuji', 'queue'],
+  ['Nhật ký đối chiếu', 'Giao dịch trên Devnet', 'queue'],
 ] as const;
 const steps = [
-  'Chọn loại địa chỉ ở mục 01. So sánh đủ 40 ký tự sau 0x, kể cả phần giữa thường bị rút gọn. Không nhập khóa riêng.',
+  'Chọn loại địa chỉ ở mục 01. So sánh đủ mọi ký tự, kể cả phần giữa thường bị rút gọn. Không nhập khóa riêng.',
   'Ở mục 02, xem ngày xác nhận trước. So sánh số dư ngân hàng với số ký quỹ cùng thời điểm, rồi xem khoản chênh lệch.',
   'Mở đúng sổ ở mục 03. Kiểm tra số bản ghi tại mốc trước khi so sánh dấu đã lưu với dấu tính lại.',
   '',
@@ -185,7 +185,7 @@ function Detail({ item, index, blocked }: { item: Summary; index: number; blocke
                 <h3>Kiểm tra tiếp</h3>
                 <p>
                   {blocked
-                    ? 'Xác nhận mạng thử nghiệm là Avalanche Fuji, mã 43113. Chờ cấu hình khả dụng trước khi đối chiếu từng mục.'
+                    ? 'Xác nhận mạng thử nghiệm là Solana Devnet. Chờ cấu hình khả dụng trước khi đối chiếu từng mục.'
                     : steps[index]}
                 </p>
               </>
@@ -222,7 +222,7 @@ export function TransparencyOverview({ items, blocked }: { items: Summary[]; blo
           <h1 id="overview-title">Mỗi dữ liệu, một cơ sở xác minh.</h1>
           <p>
             Xem tình trạng ký quỹ, đối chiếu số dư và kiểm tra các giao dịch cần xem xét trên mạng
-            thử nghiệm Avalanche Fuji.
+            thử nghiệm Solana Devnet.
           </p>
         </div>
         <OverviewArt />

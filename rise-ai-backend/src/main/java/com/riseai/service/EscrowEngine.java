@@ -36,7 +36,7 @@ public interface EscrowEngine {
     EscrowLedgerEntry recordAdjustment(UUID campaignId, String currency, UUID adjustmentId, LedgerDirection direction, BigDecimal amount, UUID actorId);
 
     /** Sends a donor's already-verified dispute proof to the chain. Without a chain there is nothing to send it to. */
-    default void relayDonorDispute(UUID campaignId, UUID donationId, UUID milestoneId, String milestoneSecret, List<String> leaves, UUID actorId) {
-        throw new ApplicationException(ErrorCode.ESCROW_NOT_ACTIVE, "On-chain disputes need the avalanche escrow engine");
+    default void relayDonorDispute(UUID campaignId, UUID donationId, UUID milestoneId, String milestoneSecret, int leafIndex, List<String> proof, UUID actorId) {
+        throw new ApplicationException(ErrorCode.ESCROW_NOT_ACTIVE, "On-chain disputes need the solana escrow engine");
     }
 }

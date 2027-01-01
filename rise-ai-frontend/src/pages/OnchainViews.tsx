@@ -5,13 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { RiseIcon, type RiseIconName } from '@/components/ui/RiseIcon';
+import { explorerLink, safeExplorer } from '@/lib/solana-explorer';
 import { needsReview, signatureState, validInstant } from '@/lib/co-signer';
 import {
   getCampaignChain,
   getChainConfig,
-  isFuji,
+  isDevnet,
   remaining,
-  safeSnowtrace,
   viChain,
 } from '@/api/transparency';
 import type { ChainDisbursement } from '@/api/transparency';
@@ -41,10 +41,10 @@ export function ChainBadge() {
         Đang kiểm tra ký quỹ…
       </span>
     );
-  if (!query.isError && isFuji(query.data))
+  if (!query.isError && isDevnet(query.data))
     return (
-      <span className="chain-badge" data-chain-state="fuji">
-        <RiseIcon name="shield" size={18} /> Ký quỹ on-chain · Avalanche Fuji
+      <span className="chain-badge" data-chain-state="devnet">
+        <RiseIcon name="shield" size={18} /> Ký quỹ on-chain · Solana Devnet
       </span>
     );
   if (query.isError || query.data?.onChain)
@@ -55,12 +55,12 @@ export function ChainBadge() {
     );
   return (
     <span className="chain-badge chain-badge-muted" data-chain-state="off-chain">
-      Ký quỹ mô phỏng · Không phải Fuji
+      Ký quỹ mô phỏng · Không phải Devnet
     </span>
   );
 }
 function ChainExplorer({ url, label }: { url?: string | null; label: string }) {
-  const href = safeSnowtrace(url);
+  const href = safeExplorer(url);
   return href ? (
     <a href={href} target="_blank" rel="noopener noreferrer" className="chain-link">
       {label}
@@ -99,11 +99,11 @@ const messages = {
 };
 function DisbursementItem({
   item,
-  baseUrl,
+  txUrl,
   now,
 }: {
   item: ChainDisbursement;
-  baseUrl?: string | null;
+  txUrl?: string | null;
   now: number;
 }) {
   const status = item.chainStatus;
@@ -160,7 +160,7 @@ function DisbursementItem({
             Người nhận đã xác nhận: <strong>{date(item.receiptConfirmedAt)}</strong>
           </div>
         )}
-        {tx && baseUrl && <ChainExplorer url={baseUrl + tx} label="Kiểm tra giao dịch trên Snowtrace" />}
+        <ChainExplorer url={explorerLink(txUrl, tx)} label="Kiểm tra giao dịch trên Solana Explorer" />
       </div>
     </li>
   );
@@ -228,10 +228,10 @@ function ChainContent({
         </p>
       </PanelState>
     );
-  if (!isFuji(config.data))
+  if (!isDevnet(config.data))
     return (
       <PanelState icon="unknown">
-        <p>Chưa thể xác minh cấu hình mạng Fuji. Không công bố trạng thái đồng thuận chưa xác minh.</p>
+        <p>Chưa thể xác minh cấu hình Solana Devnet. Không công bố trạng thái đồng thuận chưa xác minh.</p>
       </PanelState>
     );
   const needReview = campaign.disbursements.filter((x) => needsReview(x.chainStatus)).length;
@@ -261,7 +261,7 @@ function ChainContent({
             <DisbursementItem
               key={item.disbursementId}
               item={item}
-              baseUrl={campaign.explorerTxUrl}
+              txUrl={campaign.explorerTxUrl}
               now={now}
             />
           ))}
@@ -282,7 +282,7 @@ function ChainContent({
                 <span>
                   {tx.action} · {viChain(tx.status)} · {date(tx.recordedAt)}
                 </span>
-                <ChainExplorer url={tx.explorerUrl} label="Snowtrace" />
+                <ChainExplorer url={tx.explorerUrl} label="Solana Explorer" />
               </div>
             ))}
         </div>
@@ -309,6 +309,9 @@ export function CampaignChainPanel({ campaignId }: { campaignId: string }) {
         </div>
         <Link to="/transparency" className="chain-link">
           Đối chiếu on-chain
+        </Link>
+        <Link to={'/independent-signing?campaign=' + campaignId} className="chain-link">
+          Ký độc lập
         </Link>
       </div>
       {query.isSuccess && !query.data.onChain ? (
@@ -361,7 +364,7 @@ export function CampaignReconciliation({ campaignId }: { campaignId: string }) {
           ? 'error'
           : config.isPending
             ? 'loading'
-            : !isFuji(config.data)
+            : !isDevnet(config.data)
               ? 'unavailable'
               : !campaign.disbursements.length
                 ? 'empty'

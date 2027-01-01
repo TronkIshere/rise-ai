@@ -107,4 +107,4 @@ admin ──▶ FindingController /api/v1/admin/monitoring/** ──▶ FindingS
 - The monitor has no credentials for this database and never calls this backend.
 
 ## Replaceable escrow boundary
-`service/EscrowEngine` (implemented by `service/impl/SimulatedEscrowEngine`) is the abstraction kept for future use (ADR-003). Phase 3 adds an Avalanche-backed implementation behind it; see `phase-3-avalanche.md`.
+`service/EscrowEngine` (implemented by `service/impl/SimulatedEscrowEngine`) is the abstraction kept for future use (ADR-003). `SolanaEscrowEngine` is the second implementation behind it; see `phase-3-solana.md`.

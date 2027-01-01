@@ -1,0 +1,30 @@
+server:
+  port: ${SERVER_PORT:8082}
+
+spring:
+  application:
+    name: rise-ai-solana
+  datasource:
+    url: ${SOLANA_DB_URL}
+    username: ${SOLANA_DB_USERNAME}
+    password: ${SOLANA_DB_PASSWORD}
+  jackson:
+    deserialization:
+      # A request can never carry unknown fields such as a key, an RPC URL or a signer role.
+      fail-on-unknown-properties: true
+
+solana:
+  # LOCAL_VALIDATOR or DEVNET. There is no default and no mainnet option.
+  cluster: ${SOLANA_CLUSTER}
+  rpc:
+    # Tried in order; the next one is used only when the previous one cannot be reached.
+    urls: ${SOLANA_RPC_URLS}
+    timeout: ${SOLANA_RPC_TIMEOUT:15s}
+  deployment-manifest: ${SOLANA_DEPLOYMENT_MANIFEST:deployments/devnet.json}
+  signers:
+    # Keypair files kept outside the repository. Leave both blank for a read-only gateway.
+    operator-keypair: ${SOLANA_OPERATOR_KEYPAIR:}
+    approver-keypair: ${SOLANA_APPROVER_KEYPAIR:}
+  reconcile-interval: ${SOLANA_RECONCILE_INTERVAL:5s}
+  # Every POST needs this key in X-Internal-Api-Key. Blank refuses them all.
+  internal-api-key: ${SOLANA_INTERNAL_API_KEY:}

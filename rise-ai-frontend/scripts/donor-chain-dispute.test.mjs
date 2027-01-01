@@ -1,35 +1,47 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
-import { disputeMilestoneIds, disputeProof, newDisputeCode, supportsDonorDisputes }
-  from '../src/lib/donor-chain-dispute.ts';
+import { disputeMilestoneIds, disputeProof, newDisputeCode } from '../src/lib/donor-chain-dispute.ts';
 
-const ids = ['103b2ec4-2940-49cb-9464-5016683a8b53', '498e4119-6b22-439e-8a16-5302a5673afc'];
-const bytes32 = id => Buffer.from('0'.repeat(32) + id.replaceAll('-', ''), 'hex');
+const uuid = byte => byte.repeat(16).replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+const ids = [uuid('02'), uuid('03')];
 const hash = (...parts) => createHash('sha256').update(Buffer.concat(parts)).digest();
-const hex = bytes => '0x' + bytes.toString('hex');
+const hex = bytes => '0x' + Buffer.from(bytes).toString('hex');
 
-test('U7/U8 matches CampaignEscrow byte packing, leaf order and selected proof', async () => {
-  const code = Buffer.from('17'.repeat(32), 'hex');
-  const secrets = ids.map(id => hash(code, bytes32(id)));
-  const leaves = ids.map((id, index) => hash(bytes32(id), hash(secrets[index])));
-  const root = hex(hash(...leaves));
-  assert.deepEqual(await disputeProof(hex(code), root, ids, ids[1]), {
-    milestoneId: ids[1], milestoneSecret: hex(secrets[1]), leaves: leaves.map(hex),
-  });
-  assert.equal(await disputeProof(hex(code), root, [...ids].reverse(), ids[1]), null);
-  assert.equal(await disputeProof(hex(Buffer.alloc(32)), root, ids, ids[1]), null);
-  assert.equal(await disputeProof(hex(code), root, ids, 'missing'), null);
-  const fresh = await newDisputeCode(ids);
-  assert.match(fresh.code, /^0x[a-f\d]{64}$/);
-  assert.ok(await disputeProof(fresh.code, fresh.root, ids, ids[0]));
+function verifies({ milestoneId, milestoneSecret, leafIndex, proof }, root) {
+  const bytes = value => Buffer.from(value.replace('0x', ''), 'hex');
+  let node = hash(Buffer.of(0), bytes(milestoneId.replaceAll('-', '')), hash(bytes(milestoneSecret)));
+  let index = leafIndex;
+  for (const sibling of proof.map(bytes)) {
+    node = index % 2 ? hash(Buffer.of(1), sibling, node) : hash(Buffer.of(1), node, sibling);
+    index >>= 1;
+  }
+  return index === 0 && hex(node) === root;
+}
+
+test('U7/U8 matches the vector the escrow program and the backend are tested with', async () => {
+  const code = '0x' + '2a'.repeat(32);
+  const root = '0xaf520c9e17196c9503e24ebbabad2e1e72a90a7356086821f53be04056db6b07';
+  const proof = await disputeProof(code, root, ids, ids[1]);
+  assert.equal(proof.leafIndex, 1);
+  assert.ok(verifies(proof, root));
+  assert.equal(await disputeProof(code, root, [...ids].reverse(), ids[1]), null);
+  assert.equal(await disputeProof('0x' + '00'.repeat(32), root, ids, ids[1]), null);
+  assert.equal(await disputeProof(code, root, ids, 'missing'), null);
 });
 
-test('U7 only enables compatible on-chain configs and complete milestone lists', () => {
-  assert.equal(supportsDonorDisputes({ onChain: false, available: true, contractVersion: '4' }), false);
-  assert.equal(supportsDonorDisputes({ onChain: true, available: true, contractVersion: '2' }), false);
-  assert.equal(supportsDonorDisputes({ onChain: true, available: true, contractVersion: '3' }), true);
-  assert.equal(supportsDonorDisputes({ onChain: true, available: true, contractVersion: '4' }), true);
+test('U7 proves every milestone of campaigns of any allowed size', async () => {
+  for (const size of [1, 3, 5, 32]) {
+    const milestones = Array.from({ length: size }, (_, i) => uuid((i + 16).toString(16)));
+    const { code, root } = await newDisputeCode(milestones);
+    for (const id of milestones) {
+      const proof = await disputeProof(code, root, milestones, id);
+      assert.ok(proof.proof.length <= 5 && verifies(proof, root), size + ' milestones');
+    }
+  }
+});
+
+test('U7 only accepts complete milestone lists', () => {
   assert.deepEqual(disputeMilestoneIds(ids.map(id => ({ id }))), ids);
   assert.equal(disputeMilestoneIds([]), null);
   assert.equal(disputeMilestoneIds([{}, { id: ids[1] }]), null);

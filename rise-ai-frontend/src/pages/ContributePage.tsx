@@ -8,7 +8,7 @@ import { createDonation } from '@/api/donor';
 import { getCampaignBySlug, listCampaignMilestones } from '@/api/campaigns';
 import { getChainConfig } from '@/api/transparency';
 import { ContributionDisputeCode } from '@/pages/ContributionDisputeCode';
-import { disputeMilestoneIds, newDisputeCode, supportsDonorDisputes } from '@/lib/donor-chain-dispute';
+import { disputeMilestoneIds, newDisputeCode } from '@/lib/donor-chain-dispute';
 import type { CreateDonationRequest, DonationResponse, PaymentMethod } from '@/api/contracts';
 import { Container } from '@/components/layout/Container';
 import { Button } from '@/components/ui/Button';
@@ -80,7 +80,7 @@ function ContributionFlow({ slug }: { slug: string }) {
   const current = campaign.data;
   const allowed = current?.campaignStatus === 'ACTIVE' && current.acceptingDonations === true;
   const chain = useQuery({ queryKey: ['transparency', 'chain'], queryFn: getChainConfig, enabled: allowed });
-  const offerCode = supportsDonorDisputes(chain.data);
+  const offerCode = chain.data?.onChain && chain.data.available;
   const rawMinimum = current?.minimumDonationAmount ?? 1;
   const minimum = Number.isFinite(rawMinimum) && rawMinimum > 0 ? Math.ceil(rawMinimum) : 1;
 

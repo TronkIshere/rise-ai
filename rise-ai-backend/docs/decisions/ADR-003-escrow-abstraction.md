@@ -1,7 +1,7 @@
 # ADR-003 — Escrow Engine Abstraction
 
 ## Context
-Phase 3 will replace simulated escrow with Avalanche contracts. Business services must not change much.
+Phase 3 will replace simulated escrow with an on-chain program. Business services must not change much.
 
 ## Decision
 `escrow.EscrowEngine` interface with operations `openAccount`, `changeStatus`, `recordContribution`, `reserve`, `cancelReservation`, `release`, `recordRefund`. Phase 0 implementation `SimulatedEscrowEngine` uses MySQL, requires an existing transaction (`Propagation.MANDATORY`), locks the account row, enforces idempotency keys and invariants, and audits each ledger entry. It is the only writer of escrow tables.

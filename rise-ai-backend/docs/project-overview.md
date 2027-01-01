@@ -19,7 +19,7 @@ Problems addressed:
 Spring Boot modular monolith, MySQL + Flyway schema, JWT auth with refresh-token rotation, role and resource-level authorization, CRUD/query APIs, simulated escrow engine (contributions, reservations, releases, refunds), evidence, disputes with hold policy, audit and status history, demo seed data, OpenAPI, unit and integration test files.
 
 ## Out of scope — NOT IMPLEMENTED
-Real payment gateway, real fund custody, blockchain/Avalanche, event broker, object storage for evidence files, email/notifications, frontend. (AI monitoring was added in Phase 2 as a separate service; see below.)
+Real payment gateway, real fund custody, event broker, object storage for evidence files, email/notifications, frontend. (AI monitoring was added in Phase 2 as a separate service; see below.)
 
 ## Limitations (must stay visible to users and agents)
 - Phase 0 escrow is an internal MySQL simulation, not a smart contract. No funds are locked on-chain.

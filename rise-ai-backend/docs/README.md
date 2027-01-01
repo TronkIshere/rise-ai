@@ -39,7 +39,7 @@ Status labels used everywhere: **IMPLEMENTED** (in code), **DESIGNED** (specifie
 | decisions/ADR-007-monitoring-integration.md | Integration mechanics decision |
 | decisions/ADR-008-layered-package-structure.md | Layered package structure (supersedes ADR-001's packaging) |
 | ../../docs/ai-monitoring/ | Cross-module roadmap (M0–M10), acceptance checklist and progress report |
-| phase-3-avalanche.md | Future on-chain escrow (PLANNED) |
+| phase-3-solana.md | On-chain escrow on Solana devnet (IMPLEMENTED, opt-in) |
 | phase-4-production-readiness.md | Production hardening (PLANNED) |
 | demo-credentials.md | Local demo accounts (DEV ONLY) |
 | decisions/ | Architecture Decision Records |

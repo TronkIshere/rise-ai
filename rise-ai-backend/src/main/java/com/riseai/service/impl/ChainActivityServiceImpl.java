@@ -1,168 +1,132 @@
 package com.riseai.service.impl;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.riseai.client.AvalancheDataApiClient;
-import com.riseai.client.AvalancheDataApiClient.IndexedTransaction;
-import com.riseai.client.AvalancheGatewayClient.DeploymentInfo;
-import com.riseai.configuration.AvalancheEscrowProperties;
+import com.riseai.client.SolanaActivityClient;
+import com.riseai.client.SolanaActivityClient.ProgramTransaction;
+import com.riseai.client.SolanaGatewayClient.DeploymentInfo;
+import com.riseai.configuration.SolanaEscrowProperties;
 import com.riseai.dto.response.ChainActivityResponse;
+import com.riseai.repository.ChainAnchorRepository;
 import com.riseai.repository.ChainCommandRepository;
 import com.riseai.service.ChainActivityService;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
- * Checks the escrow's activity as the Avalanche Data API indexed it against the platform's own records. A successful transaction
+ * Checks the escrow program's activity, as a public Solana RPC reports it, against the platform's own records. A successful transaction
  * signed by a platform key that the backend never recorded is reported as UNRECORDED for review; it is a pattern, not a finding of
  * wrongdoing. Advisory and read-only: it never changes a record, a status or a release.
  */
 @Service
 public class ChainActivityServiceImpl implements ChainActivityService {
-    static final long FUJI_CHAIN_ID = 43113;
-    private static final int PAGE_SIZE = 25;
+    /** A public RPC answers one transaction per call and limits the rate. */
+    private static final int PAGE_SIZE = 10;
     private static final Duration FIRST_PAGE_CACHE = Duration.ofSeconds(30);
 
-    private final AvalancheDataApiClient dataApi;
+    private final SolanaActivityClient activityClient;
     private final GatewayDeploymentCache deployments;
     private final ChainCommandRepository commands;
-    private final AvalancheEscrowProperties properties;
-    private final Map<String, String> methodNames;
+    private final ChainAnchorRepository anchors;
+    private final SolanaEscrowProperties properties;
     private volatile CachedPage firstPage;
 
-    private record CachedPage(String escrow, AvalancheDataApiClient.Page page, Instant fetchedAt) {
+    private record CachedPage(String programId, SolanaActivityClient.Page page, Instant fetchedAt) {
     }
 
-    public ChainActivityServiceImpl(ObjectProvider<AvalancheDataApiClient> dataApi, GatewayDeploymentCache deployments, ChainCommandRepository commands,
-                                    AvalancheEscrowProperties properties, ObjectMapper objectMapper) {
-        this.dataApi = dataApi.getIfAvailable();
+    public ChainActivityServiceImpl(ObjectProvider<SolanaActivityClient> activityClient, GatewayDeploymentCache deployments,
+                                    ChainCommandRepository commands, ChainAnchorRepository anchors, SolanaEscrowProperties properties) {
+        this.activityClient = activityClient.getIfAvailable();
         this.deployments = deployments;
         this.commands = commands;
+        this.anchors = anchors;
         this.properties = properties;
-        this.methodNames = loadMethodNames(objectMapper);
-    }
-
-    /** selector (8 hex characters, no prefix) to function name, from the selectors exported with the contract ABI. */
-    static Map<String, String> loadMethodNames(ObjectMapper objectMapper) {
-        try (InputStream in = new ClassPathResource("chain/campaign-escrow-methods.json").getInputStream()) {
-            Map<String, String> signatures = objectMapper.readValue(in, new TypeReference<>() {
-            });
-            Map<String, String> result = new HashMap<>();
-            signatures.forEach((signature, selector) -> result.put(selector.toLowerCase(Locale.ROOT), signature.substring(0, signature.indexOf('('))));
-            return Map.copyOf(result);
-        } catch (IOException ex) {
-            throw new IllegalStateException("CampaignEscrow method selectors are missing", ex);
-        }
     }
 
     @Transactional(readOnly = true)
     @Override
     public ChainActivityResponse activity(String pageToken) {
-        if (dataApi == null) {
+        if (activityClient == null) {
             return ChainActivityResponse.offChain();
         }
         DeploymentInfo deployment = deployments.get();
-        if (deployment == null || deployment.escrow() == null) {
+        if (deployment == null || deployment.programId() == null) {
             return ChainActivityResponse.unavailable(null);
         }
-        String escrow = deployment.escrow().toLowerCase(Locale.ROOT);
-        if (deployment.chainId() != FUJI_CHAIN_ID) {
-            return ChainActivityResponse.unavailable(escrow);
-        }
-        AvalancheDataApiClient.Page page;
+        SolanaActivityClient.Page page;
         try {
-            page = page(escrow, pageToken);
+            page = page(deployment.programId(), pageToken);
         } catch (RuntimeException ex) {
-            return ChainActivityResponse.unavailable(escrow);
+            return ChainActivityResponse.unavailable(deployment.programId());
         }
-        Set<String> hashes = new HashSet<>();
-        page.transactions().forEach(tx -> hashes.add(tx.txHash()));
-        Set<String> recorded = hashes.isEmpty() ? Set.of() : new HashSet<>(commands.findRecordedTxHashes(hashes));
-        String beneficiary = lower(properties.beneficiaryAddress());
+        Set<String> signatures = page.transactions().stream().map(ProgramTransaction::signature).collect(Collectors.toSet());
+        Set<String> recorded = new HashSet<>();
+        if (!signatures.isEmpty()) {
+            recorded.addAll(commands.findRecordedTxHashes(signatures));
+            recorded.addAll(anchors.findRecordedTxHashes(signatures));
+        }
         List<ChainActivityResponse.Item> items = new ArrayList<>();
         long unrecorded = 0;
-        for (IndexedTransaction tx : page.transactions()) {
-            String signer = signer(tx.from(), deployment, beneficiary);
+        for (ProgramTransaction tx : page.transactions()) {
+            String signer = signer(tx.feePayer(), deployment);
             String check;
             if (!tx.success()) {
                 check = "REVERTED";
             } else if (!"PLATFORM".equals(signer)) {
                 check = "INDEPENDENT";
-            } else if (recorded.contains(tx.txHash())) {
+            } else if (recorded.contains(tx.signature())) {
                 check = "RECORDED";
             } else {
                 check = "UNRECORDED";
                 unrecorded++;
             }
-            items.add(new ChainActivityResponse.Item(tx.txHash(), method(tx.methodHash()), signer, tx.from(), Instant.ofEpochSecond(tx.blockTimestamp()),
-                    tx.blockNumber(), tx.success(), check, toBeneficiary(tx, beneficiary), properties.explorerTxUrl() + tx.txHash()));
+            items.add(new ChainActivityResponse.Item(tx.signature(), tx.method() == null ? "unknown" : tx.method(), signer, tx.feePayer(),
+                    Instant.ofEpochSecond(tx.blockTime()), tx.slot(), tx.success(), check, toBeneficiary(tx, deployment.mint()),
+                    properties.explorerTx(tx.signature())));
         }
-        return new ChainActivityResponse(true, true, "AVALANCHE_DATA_API", escrow, items, page.nextPageToken(), unrecorded);
+        return new ChainActivityResponse(true, true, "PUBLIC_SOLANA_RPC", deployment.programId(), items, page.nextPageToken(), unrecorded);
     }
 
-    private AvalancheDataApiClient.Page page(String escrow, String pageToken) {
+    private SolanaActivityClient.Page page(String programId, String pageToken) {
         if (pageToken != null) {
-            return dataApi.transactions(FUJI_CHAIN_ID, escrow, PAGE_SIZE, pageToken);
+            return activityClient.transactions(programId, PAGE_SIZE, pageToken);
         }
         CachedPage cached = firstPage;
-        if (cached != null && cached.escrow().equals(escrow) && cached.fetchedAt().plus(FIRST_PAGE_CACHE).isAfter(Instant.now())) {
+        if (cached != null && cached.programId().equals(programId) && cached.fetchedAt().plus(FIRST_PAGE_CACHE).isAfter(Instant.now())) {
             return cached.page();
         }
-        AvalancheDataApiClient.Page page = dataApi.transactions(FUJI_CHAIN_ID, escrow, PAGE_SIZE, null);
-        firstPage = new CachedPage(escrow, page, Instant.now());
+        SolanaActivityClient.Page page = activityClient.transactions(programId, PAGE_SIZE, null);
+        firstPage = new CachedPage(programId, page, Instant.now());
         return page;
     }
 
-    private static String signer(String from, DeploymentInfo deployment, String beneficiary) {
-        if (from == null) {
+    private String signer(String feePayer, DeploymentInfo deployment) {
+        if (feePayer == null) {
             return "OTHER";
         }
-        if (from.equals(lower(deployment.operator())) || from.equals(lower(deployment.approver()))) {
+        if (feePayer.equals(deployment.operator()) || feePayer.equals(deployment.approver())) {
             return "PLATFORM";
         }
-        if (from.equals(lower(deployment.guardian()))) {
+        if (feePayer.equals(deployment.guardian())) {
             return "GUARDIAN";
         }
-        if (from.equals(lower(deployment.coSigner()))) {
+        if (feePayer.equals(deployment.coSigner())) {
             return "CO_SIGNER";
         }
-        return from.equals(beneficiary) ? "BENEFICIARY" : "OTHER";
+        return feePayer.equals(properties.beneficiaryAddress()) ? "BENEFICIARY" : "OTHER";
     }
 
-    private String method(String methodHash) {
-        if (methodHash == null || methodHash.length() < 10) {
-            return "unknown";
-        }
-        return methodNames.getOrDefault(methodHash.substring(2, 10), methodHash);
-    }
-
-    private static BigDecimal toBeneficiary(IndexedTransaction tx, String beneficiary) {
-        BigDecimal total = BigDecimal.ZERO;
-        for (AvalancheDataApiClient.TokenTransfer transfer : tx.transfers()) {
-            if (beneficiary != null && beneficiary.equals(transfer.to()) && "rVND".equals(transfer.symbol()) && transfer.value() != null) {
-                total = total.add(new BigDecimal(transfer.value()).movePointLeft(2));
-            }
-        }
-        return total.signum() == 0 ? null : total;
-    }
-
-    private static String lower(String value) {
-        return value == null ? null : Objects.requireNonNull(value).toLowerCase(Locale.ROOT);
+    private BigDecimal toBeneficiary(ProgramTransaction tx, String mint) {
+        long received = tx.tokenChanges().stream().filter(change -> change.owner().equals(properties.beneficiaryAddress()) && change.mint().equals(mint))
+                .mapToLong(SolanaActivityClient.TokenChange::amount).sum();
+        return received <= 0 ? null : BigDecimal.valueOf(received, 2);
     }
 }

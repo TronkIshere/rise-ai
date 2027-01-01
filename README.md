@@ -1,288 +1,242 @@
 # Rise AI
 
-**Gây quỹ từ thiện theo cột mốc, nơi luật giải ngân do contract trên Avalanche tự thực thi, kể cả với chính nền tảng.**
+**Gây quỹ từ thiện theo cột mốc, nơi luật giải ngân do một chương trình trên Solana tự thực thi, kể cả với chính nền tảng.**
 
-Luồng chính: người quyên góp đóng góp → Admin xác nhận → người tạo chiến dịch nộp minh chứng → Admin duyệt và ra lệnh giải ngân → **cửa sổ phản đối công khai trên chain** → contract chuyển rVND tới người thụ hưởng cố định → người thụ hưởng tự xác nhận đã nhận.
+Người quyên góp thường chỉ thấy tổng số tiền và một lời hứa. Rise AI chia chiến dịch thành các cột mốc và khóa tiền theo từng cột mốc. Muốn giải ngân phải có minh chứng được chấp nhận, một bên độc lập đồng ký và một khoảng thời gian công khai để phản đối. Nền tảng đề nghị, nhưng không tự mình chuyển được tiền.
 
-> Đây là môi trường **mô phỏng**: không có tiền thật. rVND là token biên nhận mô phỏng (1 đơn vị = 0,01 VND). Chỉ chạy trên Anvil cục bộ (chain 31337) hoặc Avalanche Fuji testnet (43113); mainnet bị từ chối. Giám sát AI chỉ cảnh báo, không bao giờ duyệt, chặn hay giải ngân.
+> **Môi trường mô phỏng, không có tiền thật.** rVND là token biên nhận (1 đơn vị = 0,01 VND), chạy trên Solana devnet. Mainnet bị từ chối. Chương trình chưa được kiểm toán độc lập. Giám sát AI chỉ cảnh báo, không duyệt, chặn hay giải ngân.
+
+[Chương trình trên Explorer](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) · [Lượt chạy trên devnet](docs/solana-devnet-run.md) · [Module Solana](rise-ai-solana/README.md) · [Lộ trình](docs/ROADMAP.md) · [Chạy thử](#chạy-thử)
+
+## Xem một khoản giải ngân bị chặn rồi được trả
+
+Lượt chạy thật trên devnet ngày 2027-01-01, giờ Việt Nam. Mỗi dòng mở được trên Explorer.
+
+| Giờ | Ai ký | Việc | Giao dịch |
+|---|---|---|---|
+| 21:38 | Nền tảng | Giữ chỗ 40.000.000 VND cho cột mốc 1 | [`3vKvC4CA…`](https://explorer.solana.com/tx/3vKvC4CAqFjvhADrxtiPDZxk7fGyw5m4PyLmtzskHUx31EYwNQTv73RCvovmoged6N6NMJyRcPiKK2ST82oskjWs?cluster=devnet) |
+| 21:40 | **Co-signer** | Đồng ký | [`hcUVsufq…`](https://explorer.solana.com/tx/hcUVsufqfWtQLo2VJpTkb6XeYDqrxkBkVuQbWJr7c6igvcpafHTTJVcdo3FGJDiH7fR6nUezBegb1LH7aWDoWRz?cluster=devnet) |
+| 21:40 | Nền tảng | Mở cửa sổ phản đối 2 phút | [`gRQE8zAP…`](https://explorer.solana.com/tx/gRQE8zAP2qT4RHGQ2bPgBnwsdLgv9i2Z78AQsWzSWBGmaKuwVXHGcPJKz8HvTxFn8wV4LqeS96qshhows34W41j?cluster=devnet) |
+| 21:40 | **Guardian** | Đặt lệnh giữ | [`5TxVCChy…`](https://explorer.solana.com/tx/5TxVCChyrVu8d22YnNxFbVBU4gAPPDYuthdPh5hQN1kkhTM74un3TuSC5sEYvyJzPTyufevz3hSmc2AmM1ysRynQ?cluster=devnet) |
+| 21:42 | Một ví bất kỳ | Giải ngân khi đã hết cửa sổ: **bị từ chối, `MilestoneHeld`** | [`5tdMWjuT…`](https://explorer.solana.com/tx/5tdMWjuTsinxBGGdxVjsi43cnpBcyVphEzrii7nGHqQA2qQNepdnMGpF9DhB5DbT4PoZfk5BcTbY1WmbkkHbJ1qT?cluster=devnet) |
+| 21:44 | **Guardian** | Gỡ lệnh giữ | [`G3Sw7vAz…`](https://explorer.solana.com/tx/G3Sw7vAzm2VdBsPZNcU1NJ5334ZPUcNYdRChzww8dXKdJ82xMTLUw8AZV9So5cCXcfSQHqVW8kn5HHo5LktvMPZ?cluster=devnet) |
+| 21:44 | Nền tảng | Giải ngân thành công tới ví thụ hưởng | [`4fiJgJGF…`](https://explorer.solana.com/tx/4fiJgJGFouA6USVnNVjTyPF7SfkpKpz4zFFqnqQSNxomw5kvtKryBUWqbHi6T19Yv6KZNUMFph2TCMJrzV3CYxA2?cluster=devnet) |
+| 21:44 | **Người thụ hưởng** | Xác nhận đã nhận | [`Znikb3vD…`](https://explorer.solana.com/tx/Znikb3vDYzhsRFZSnSSTd2Epk5y1EttTZm5nqwYCwtwCy9nupxfZsN7MJ4nez1FxaipnsLyLg1gwKzk3pcPNpcq?cluster=devnet) |
+
+Dòng bị từ chối là điểm chính: cửa sổ đã hết và co-signer đã đồng ý, nhưng lệnh giữ của guardian vẫn chặn được tiền. Ở một chiến dịch khác, mã phản đối của người quyên góp cũng chặn một cột mốc: [`2WiM2wyS…`](https://explorer.solana.com/tx/2WiM2wySsHsvhPWrNBsRxeTY8JMTcPjnTEKU2DavSEGBxDQyeX3Zjh6dKoYfRJWkXr7f8Kyz5CKXsuCL18zApLgz?cluster=devnet).
+
+Trong cả lượt chạy, trung bình **4,0 giây** từ lúc ký tới khi giao dịch được chốt, và không giao dịch nào hết hạn phải ký lại. [Toàn bộ bằng chứng, số đo và giới hạn](docs/solana-devnet-run.md)
 
 ## Ba điểm khác biệt
 
-1. **Nền tảng không thể tự ý giải ngân.** Contract đòi minh chứng đã chấp thuận, ví duyệt khác ví đề nghị, chờ hết cửa sổ phản đối, và dừng khi có tranh chấp hoặc lệnh giữ: [`CampaignEscrow.sol` dòng 400–438](rise-ai-avalanche/contracts/src/CampaignEscrow.sol#L400-L438). Tiền chỉ đi tới người thụ hưởng cố định của chiến dịch ([dòng 427–437](rise-ai-avalanche/contracts/src/CampaignEscrow.sol#L427-L437)), không vượt ngân sách cột mốc ([dòng 370](rise-ai-avalanche/contracts/src/CampaignEscrow.sol#L370)).
-2. **Một bên giám hộ (guardian) độc lập có quyền chặn trên chain.** Guardian đặt lệnh giữ release tối đa 14 ngày và xác nhận số dư ngân hàng; nền tảng không gỡ được lệnh giữ và không thể trở thành guardian: [`placeHold`/`liftHold`/`attestReserves` dòng 471–505](rise-ai-avalanche/contracts/src/CampaignEscrow.sol#L471-L505), [`_grantRole` dòng 702–713](rise-ai-avalanche/contracts/src/CampaignEscrow.sol#L702-L713).
-3. **Kiểm chứng không cần tin nền tảng.** Sổ cái và nhật ký kiểm toán được neo dạng gốc Merkle trên [`RiseAnchor.sol`](rise-ai-avalanche/contracts/src/RiseAnchor.sol#L35); backend đối chiếu từng giao dịch của escrow với **Avalanche Data API** và gắn cờ mọi giao dịch do ví nền tảng ký mà hệ thống không ghi nhận: [`ChainActivityServiceImpl.java` dòng 100–112](rise-ai-backend/src/main/java/com/riseai/service/impl/ChainActivityServiceImpl.java#L100-L112).
+1. **Nền tảng không thể tự ý giải ngân.** Chương trình đòi minh chứng đã chấp nhận, chữ ký của co-signer, ví duyệt khác ví đề nghị và hết cửa sổ phản đối. Tiền chỉ tới được ví người thụ hưởng đã cố định lúc mở chiến dịch: [`disbursement.rs`](rise-ai-solana/onchain/programs/campaign-escrow/src/instructions/disbursement.rs).
+2. **Bên giám hộ độc lập có quyền chặn.** Guardian giữ một cột mốc tối đa 14 ngày và xác nhận số dư ngân hàng. Nền tảng không gỡ được lệnh giữ và không thay được guardian: [`guardian.rs`](rise-ai-solana/onchain/programs/campaign-escrow/src/instructions/guardian.rs).
+3. **Người quyên góp tự chặn được mà không cần ví.** Mã bí mật trên biên nhận mở một tranh chấp 7 ngày trên chain. Ai cũng gửi hộ được nên nền tảng không ém được, và nền tảng cũng không đóng được: [`donor_dispute.rs`](rise-ai-solana/onchain/programs/campaign-escrow/src/instructions/donor_dispute.rs).
 
-## Avalanche được tận dụng thế nào
+## Luật của một khoản giải ngân
 
-| Điểm mạnh của Avalanche | Cách Rise AI dùng |
+![Luồng đóng góp đến giải ngân](docs/architecture/release-flow.png)
+
+| Bước | Ai ký | Điều chương trình kiểm tra |
+|---|---|---|
+| 1. Ghi nhận đóng góp, đúc rVND vào kho | Nền tảng | Mỗi khoản chỉ ghi được một lần |
+| 2. Neo hash minh chứng và quyết định duyệt | Nền tảng | Minh chứng thuộc đúng cột mốc |
+| 3. Giữ chỗ số tiền | Nền tảng, ví operator | Không vượt ngân sách cột mốc |
+| 4. Đồng ký | **Co-signer độc lập**, bằng Phantom | Đúng yêu cầu, đúng ví |
+| 5. Mở cửa sổ phản đối | Nền tảng, ví approver | Đã đồng ký, có minh chứng, không bị chặn |
+| 6. Phản đối, nếu có | **Guardian** hoặc **người quyên góp** | Nền tảng không gỡ được |
+| 7. Giải ngân | Bất kỳ ai | Hết cửa sổ, không bị chặn, đúng ví thụ hưởng |
+| 8. Ghi mã chuyển khoản, rồi xác nhận đã nhận | Nền tảng, rồi **người thụ hưởng** | Chỉ ví thụ hưởng xác nhận được |
+
+## Xem hoặc kiểm chứng
+
+| Bạn muốn | Mở | Cần |
+|---|---|---|
+| Xem các giao dịch thật | [Chương trình trên Explorer](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) và [bằng chứng lượt chạy](docs/solana-devnet-run.md) | Trình duyệt |
+| Đọc luật giải ngân | [Mã chương trình](rise-ai-solana/onchain/programs/campaign-escrow/src) và [IDL](rise-ai-solana/idl/campaign_escrow.json) | Không cần gì |
+| So mã trên chain với mã nguồn | [Lệnh dump và so hash](rise-ai-solana/README.md#deploy-your-own) | Solana CLI, Anchor |
+| Chạy cả ứng dụng | [Chạy thử](#chạy-thử) | Docker, hoặc JDK 21, Node và MySQL |
+
+## Solana được dùng thế nào
+
+| Điểm mạnh của Solana | Rise AI dùng để |
 |---|---|
-| C-Chain tương thích EVM | Ba contract Solidity (`CampaignEscrow`, `RiseVND`, `RiseAnchor`) chạy nguyên trên Anvil và Fuji; ví MetaMask và Snowtrace dùng trực tiếp |
-| Khối được chấp nhận là cuối cùng, nhanh | Gateway chờ 1 xác nhận rồi mới báo backend; backend chỉ chuyển đề nghị sang RELEASED sau khi `executeRelease` được xác nhận. Đo trên Fuji: trung bình **1,48 s/khối** (khối 61.054.000–61.054.100); release chạy **7 s** sau khi guardian gỡ lệnh giữ (khối 61.054.609 → 61.054.615). Cách đo: [`docs/fuji-guide.md` mục 7](docs/fuji-guide.md#7-số-đo-trong-readme-và-cách-đo-lại-đọc-2026-11-21-không-cần-khóa) |
-| Phí thấp | Phí trung vị **0,00025 AVAX** mỗi giao dịch của nền tảng; 60 giao dịch của escrow v2 tốn tổng **0,01267 AVAX** (Routescan, đọc 2026-11-21, [cách đo](docs/fuji-guide.md)) |
-| Explorer có verify mã nguồn | Ba contract đã verify. Mỗi giao dịch trong API `/api/v1/transparency/*` có `explorerUrl`; trên Fuji, trang `/transparency` liệt kê từng giao dịch kèm link, trang chiến dịch có link cho từng yêu cầu giải ngân, panel admin hiện 8 lệnh gần nhất. Guardian và người thụ hưởng ký từ tab "Write Contract" |
-| Avalanche Data API | Nguồn độc lập để đối chiếu: RECORDED, INDEPENDENT, REVERTED, UNRECORDED ([`AvalancheDataApiClient.java`](rise-ai-backend/src/main/java/com/riseai/client/AvalancheDataApiClient.java)) |
-| Event log của EVM | Contract phát event cho mọi thay đổi trạng thái; gateway quét log bằng `eth_getLogs` theo con trỏ khối ([`LogScanner.java`](rise-ai-avalanche/src/main/java/com/riseai/avalanche/scan/LogScanner.java), [`CampaignEvents.java`](rise-ai-avalanche/src/main/java/com/riseai/avalanche/contract/CampaignEvents.java)) |
-| Giao dịch EIP-1559 trên C-Chain | Gateway tự ký bằng keystore, cấp nonce theo từng ví, theo dõi trạng thái và gửi lại giao dịch kẹt với phí cao hơn ([`SubmissionService.java`](rise-ai-avalanche/src/main/java/com/riseai/avalanche/tx/SubmissionService.java), [`NonceAllocator.java`](rise-ai-avalanche/src/main/java/com/riseai/avalanche/tx/NonceAllocator.java), [`TxTracker.java`](rise-ai-avalanche/src/main/java/com/riseai/avalanche/tx/TxTracker.java)) |
-| Chỉ chạy đúng mạng | Từ chối chain 1, 43114 và URL chứa "mainnet" ở gateway ([`EnvironmentGuard.java` dòng 14](rise-ai-avalanche/src/main/java/com/riseai/avalanche/env/EnvironmentGuard.java#L14)) và ở script deploy ([`Deploy.s.sol` dòng 34](rise-ai-avalanche/contracts/script/Deploy.s.sol#L34)); manifest phải khớp chain id và chỉ nhận rVND 2 chữ số thập phân, từ chối USDC ([`ManifestVerifier.java` dòng 30](rise-ai-avalanche/src/main/java/com/riseai/avalanche/contract/ManifestVerifier.java#L30)) |
-| Testnet Fuji | Chạy end-to-end, tranh chấp, guardian và neo Merkle trên mạng thật |
+| Địa chỉ suy ra từ chương trình (PDA) | Mỗi khoản đóng góp, minh chứng, yêu cầu và tranh chấp có một tài khoản riêng, địa chỉ tính từ UUID của backend. Địa chỉ chỉ tạo được một lần nên lệnh gửi trùng không bị tính hai lần |
+| Token-2022 | rVND mang sẵn tên và ký hiệu trong token. Chỉ chương trình đúc và đốt được, không có ví kho bạc |
+| Giao dịch nguyên tử | Một giao dịch mở cả chiến dịch, tối đa 32 cột mốc |
+| Phí thấp | 5.000 lamport mỗi chữ ký, nên từng bước của từng yêu cầu đều thành bản ghi công khai |
+| Chốt sổ trong vài giây | Backend chỉ ghi "đã giải ngân" khi giao dịch đã `finalized` |
+| Wallet Standard | Guardian, co-signer và người thụ hưởng ký từ ví riêng, ví dụ Phantom, ngay trên trang `/independent-signing`; khóa của họ không đi qua nền tảng. Lượt chạy trên dùng ví thử theo chuẩn này, chưa thử với tiện ích Phantom |
+| Lịch sử RPC công khai | Trang `/transparency` đối chiếu mọi giao dịch của chương trình và gắn cờ giao dịch nền tảng ký mà sổ không có |
 
-**Triển khai trên Fuji, contract version 4 (2026-12-14), cả ba đã verify mã nguồn.** Version 4 thêm người đồng ký độc lập: mỗi lần giải ngân cần co-signer [`0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6`](https://testnet.snowtrace.io/address/0x26a6FAa5F003E02FE4bC429CA0817D13c5a71Fd6) đồng ý ([`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#co-signer-contract-version-4)):
+**Triển khai trên devnet (2027-01-01)**
 
-| Contract | Địa chỉ | Tx triển khai |
-|---|---|---|
-| CampaignEscrow | [`0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E`](https://testnet.snowtrace.io/address/0xc52d43943A7a29A19fdFbaa83d1bd0e95cE1522E) | [`0xd869d766…52a8`](https://testnet.snowtrace.io/tx/0xd869d766f68d6402e019a95792a8628776d58959c58611a760e9790dfa4b52a8) |
-| RiseVND (rVND) | [`0x47fADd6672C46e77aD35AE7065DC399e8625116E`](https://testnet.snowtrace.io/address/0x47fADd6672C46e77aD35AE7065DC399e8625116E) | [`0x043551e4…ec93`](https://testnet.snowtrace.io/tx/0x043551e43da1b107c913547b7d26e6b96e99c01834c8e31b5ead0db6d905ec93) |
-| RiseAnchor | [`0x5A26014B422251D882F02eDC4d58aD02eccD9284`](https://testnet.snowtrace.io/address/0x5A26014B422251D882F02eDC4d58aD02eccD9284) | [`0x06b76bc2…5bda`](https://testnet.snowtrace.io/tx/0x06b76bc2daf1a046038824efadd269b630c1b768dccaaa459e2331a10d155bda) |
+| Thành phần | Địa chỉ |
+|---|---|
+| Chương trình `campaign_escrow` (Anchor) | [`Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV`](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) |
+| Token rVND (Token-2022, 2 chữ số thập phân) | [`2qUnRRbhGLKdiYQ6trfQtghUYoCPaoEjUnHNwwFhva9y`](https://explorer.solana.com/address/2qUnRRbhGLKdiYQ6trfQtghUYoCPaoEjUnHNwwFhva9y?cluster=devnet) |
+| Giao dịch khởi tạo | [`yWbsdXbo…Jz5Kar`](https://explorer.solana.com/tx/yWbsdXboyqmVkhqsL4DLWaBNbFVZw9HY15KiKY232Hg76rJVrHgdQSdQNWBgQ49HZy9BzdBDuUw89V1gTJz5Kar?cluster=devnet) |
+| Mã nhị phân | SHA-256 `349abfcb…ee6581`, bản tải từ devnet khớp bản build |
 
-Các bản trước (version 1–3) vẫn nằm trên chain (version 2 và 3 đã verify mã nguồn, version 1 thì chưa); bảng đầy đủ ở [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#fuji-history). Các lượt demo dưới đây chạy trên version 2, escrow [`0x183600b4392E2344df90e8d24b9e925832E32031`](https://testnet.snowtrace.io/address/0x183600b4392E2344df90e8d24b9e925832E32031).
+**Chi phí.** Một chiến dịch 3 cột mốc với 100 khoản đóng góp và 3 lần giải ngân tốn khoảng **0,069 SOL**, gần như toàn bộ là tiền đặt cọc lưu trữ ([cách tính](rise-ai-solana/README.md#accounts)).
 
-Tính tới 2026-11-21, escrow v2 có 60 giao dịch từ 5 ví (49 thành công, 11 bị contract từ chối đúng luật). Một số giao dịch tiêu biểu:
+### Trên chain và ngoài chain
 
-| Bước | Ai ký | Giao dịch |
-|---|---|---|
-| Ra lệnh giải ngân, mở cửa sổ phản đối | Approver (nền tảng) | [0x3368…927a](https://testnet.snowtrace.io/tx/0x336856f6c868cd2465bbac40c62b24ae724d8942d8b4bfeb62daf683d706927a) |
-| Guardian đặt lệnh giữ | Guardian (MetaMask) | [0x3d7a…6deb](https://testnet.snowtrace.io/tx/0x3d7af22aac6d0234df7c4806a50261ebafb2d50529c20ab64bc100860236fdeb) |
-| Giải ngân bị contract từ chối: `MilestoneHeld()` | Relayer (nền tảng) | [0x15aa…a303](https://testnet.snowtrace.io/tx/0x15aac4db30fb266703d52efaaa36aff3a484209a675764c613a8e7214e00a303) |
-| Guardian gỡ lệnh giữ | Guardian | [0xd4b9…c0f0](https://testnet.snowtrace.io/tx/0xd4b95716d2f5e40c421f1447127b3676999e5757f606131359d507c6e842c0f0) |
-| Giải ngân thành công | Relayer | [0x69e5…5da2](https://testnet.snowtrace.io/tx/0x69e54ef0269b430a55661667abc531fe80e1be2eebc63cc30bfd075c19f75da2) |
-| Guardian xác nhận dự trữ: ngân hàng 135.000.000 = đang giữ 135.000.000 VND | Guardian | [0x42c9…3e68](https://testnet.snowtrace.io/tx/0x42c94e1b11c52acc24436b048b6546fa073eb660601148c4085557acb1a03e68) |
-| Người thụ hưởng xác nhận đã nhận | Người thụ hưởng (MetaMask) | [0xbe08…78d8](https://testnet.snowtrace.io/tx/0xbe08d1fa3cdc3747e1c0eed2fff9f2531496eda512b13efc3817e711197378d8) |
+| Solana giữ | Backend giữ |
+|---|---|
+| Số rVND đang ký quỹ, giữ chỗ, đã giải ngân, đã hoàn | Nội dung chiến dịch, hồ sơ, người dùng |
+| Đồng ký, cửa sổ phản đối, lệnh giữ, tranh chấp | Xét duyệt minh chứng và lý do |
+| Hash của minh chứng và mã chuyển khoản | Tệp minh chứng và chứng từ |
+| Xác nhận dự trữ của guardian | Sổ cái chi tiết, đối soát |
+| Gốc Merkle của sổ cái, nhật ký kiểm toán và phát hiện giám sát | Các bản ghi để tính lại gốc đó |
 
-Lịch sử đầy đủ, gồm lượt chạy tranh chấp trên contract version 1 (giải ngân bị chặn bởi `MilestoneDisputed()`), ở [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#fuji-history).
+Tên, email và tệp của người dùng không lên chain.
 
-Tự kiểm tra bản triển khai, không cần khóa (chỉ đọc chain, cần Docker):
+### Gửi đúng một lần
 
-```bash
-cd rise-ai-avalanche/contracts && bash scripts/forge.sh "sh scripts/verify-fuji.sh"   # mong đợi: ALL CHECKS PASSED
-```
+Lệnh lên chain được ghi trong cùng giao dịch MySQL với nghiệp vụ, nên lỗi mạng không làm mất lệnh. Gateway lưu chữ ký **trước** khi gửi; mất phản hồi thì gửi lại đúng các byte đó. Nó chỉ ký lại khi giao dịch cũ chắc chắn đã hết hạn, kiểm tra hai lần ở khối đã chốt. [Chi tiết](rise-ai-solana/README.md#the-gateway)
 
-## Luồng chạy và những gì được ghi lên chain
+### Những gì chain không chứng minh
 
-![Luồng đóng góp đến giải ngân, contract version 4](docs/architecture/release-flow.png)
+- **Minh chứng là thật.** Hash chỉ cho thấy tệp không đổi sau khi neo.
+- **Số dư ngân hàng là thật**, ngoài lời xác nhận của guardian và bản sao kê họ băm.
+- **Guardian và co-signer thật sự độc lập.** Trong bản demo, nhóm dự án tạo tất cả các ví. Điều đó chứng minh cơ chế, chưa chứng minh sự độc lập.
+- **Chương trình không bị thay.** Trên devnet, ví admin còn quyền nâng cấp.
 
-Sơ đồ gốc (sửa bằng draw.io): [`docs/architecture/release-flow.drawio`](docs/architecture/release-flow.drawio). Màu cho biết ai ký giao dịch: xanh dương là ví nền tảng qua gateway, xanh lá là bên độc lập tự ký bằng MetaMask, cam là người quyên góp, xám là bước chỉ nằm ngoài chain.
-
-- **Bước 1–5, ghi nhận và chuẩn bị:** đóng góp được Admin xác nhận mới lên chain (`recordContribution`, kèm `disputeRoot` để người quyên góp tranh chấp về sau). Minh chứng (`anchorEvidence`), đề nghị giải ngân (`reserve`, không vượt ngân sách cột mốc) và quyết định duyệt (`decideEvidence`) đều được ghi lại.
-- **Bước 6–7, hai chữ ký:** co-signer độc lập phải `coSignRelease` trước, approver mới `queueRelease` được. Contract từ chối nếu thiếu co-sign, có lệnh giữ hoặc có tranh chấp; backend kiểm tra trước nên không gửi giao dịch hỏng và tự thử lại sau.
-- **Bước 8, cửa sổ phản đối:** người quyên góp (bằng chứng Merkle, hết hạn sau 7 ngày, chỉ guardian đóng sớm), guardian (lệnh giữ tối đa 14 ngày) hoặc Admin đều chặn được. Nền tảng không tự gỡ được chặn của người quyên góp và guardian.
-- **Bước 9–11, giải ngân và xác nhận:** hết cửa sổ, `executeRelease` chuyển rVND tới người thụ hưởng cố định; nền tảng ghi mã tham chiếu chuyển khoản (`recordPayout`); người thụ hưởng tự ký `confirmReceipt`.
-- **Song song, không chạm tới tiền:** guardian báo cáo dự trữ (cũ sau 7 ngày), gốc Merkle của sổ cái, nhật ký kiểm toán và findings được neo lên `RiseAnchor`, giám sát AI chỉ tạo cảnh báo cho Admin, Data API đối chiếu mọi giao dịch của escrow.
-
-Admin là người duyệt minh chứng và giải ngân. Người quyên góp không bỏ phiếu duyệt cột mốc; quyền của họ là chặn. AI không ký giao dịch, không duyệt và không chặn tiền.
-
-| Dữ liệu ghi lên chain | Trong mã | Trên Fuji, contract version 2 (đọc on-chain 2026-11-21) |
-|---|---|---|
-| Đóng góp, giữ chỗ, giải ngân, payout, xác nhận nhận tiền | [`ChainCommandRecorder.java`](rise-ai-backend/src/main/java/com/riseai/service/impl/ChainCommandRecorder.java), [`AvalancheEscrowEngine.java`](rise-ai-backend/src/main/java/com/riseai/service/impl/AvalancheEscrowEngine.java) | Có: `recordContribution` 12, `reserve` 4, `queueRelease` 3, `executeRelease` 12 (gồm các lần bị chặn), `recordPayout` 2, `confirmReceipt` 1 |
-| Hash minh chứng của người tạo (`anchorEvidence`) và quyết định duyệt (`decideEvidence`) | [`ChainCommandRecorder.java` dòng 41–50](rise-ai-backend/src/main/java/com/riseai/service/impl/ChainCommandRecorder.java#L41-L50) | Có: 5 và 5 lần |
-| Tranh chấp, lệnh giữ và xác nhận dự trữ của guardian | `openDispute`, `placeHold`, `liftHold`, `attestReserves` | Có: 1, 2, 1, 1 lần |
-| Gốc Merkle sổ cái (LEDGER) và nhật ký kiểm toán (AUDIT) | [`AnchorRecords.java`](rise-ai-backend/src/main/java/com/riseai/service/impl/AnchorRecords.java#L27-L32), [`ChainAnchorRelay.java`](rise-ai-backend/src/main/java/com/riseai/service/impl/ChainAnchorRelay.java) | Có: LEDGER 4 lần, AUDIT 6 lần |
-| Gốc Merkle lịch sử phát hiện giám sát AI (FINDINGS): mã finding, sự kiện nguồn, người liên quan, mức độ, thời gian của mỗi lần phát hiện | [`AnchorRecords.java` dòng 33–34](rise-ai-backend/src/main/java/com/riseai/service/impl/AnchorRecords.java#L33-L34) | **Chưa**: 0 lần. Relay bỏ qua khi bảng còn trống ([dòng 70](rise-ai-backend/src/main/java/com/riseai/service/impl/ChainAnchorRelay.java#L70)) |
-| Nội dung do AI viết (ghi chú AI, lời giải thích của phát hiện) | Không đưa vào hash | Không |
-
-Số lần gọi lấy từ danh sách giao dịch của escrow và anchor v2 trên Routescan; số lần neo từ `anchorCount` (chạy `verify-fuji.sh`).
+Cả bốn điểm đều có việc tương ứng trong [lộ trình](docs/ROADMAP.md).
 
 ## Chức năng
 
-- **Người quyên góp:** xem chiến dịch, ghi nhận đóng góp mô phỏng, hủy khi còn chờ, yêu cầu hoàn tiền, mở và theo dõi phản ánh/tranh chấp.
-- **Người tạo chiến dịch:** tổ chức, chiến dịch và cột mốc (tổng ngân sách bằng mục tiêu), nộp minh chứng kèm SHA-256, đề nghị giải ngân.
-- **Admin:** xác minh tổ chức, duyệt chiến dịch, xác nhận đóng góp, duyệt minh chứng và giải ngân, xử lý tranh chấp, hoàn tiền, tất toán pro-rata và điều chỉnh sổ cần hai người, đối soát, xem phát hiện giám sát và nhật ký kiểm toán.
-- **Minh bạch công khai** (`/transparency`, khi chạy trên Fuji): hợp đồng và mạng, guardian, bằng chứng dự trữ, trạng thái neo Merkle, hoạt động on-chain lấy từ Avalanche Data API, link Snowtrace cho từng giao dịch.
-- **Giám sát AI:** 8 luật tất định cho hoạt động từ thiện (ví dụ minh chứng trùng hash, đề nghị lặp nhiều lần), mỗi phát hiện có giải thích và cần con người xem xét; phân tích bằng mô hình Ollama cục bộ là tùy chọn.
+- **Người quyên góp:** xem chiến dịch, ghi nhận đóng góp mô phỏng, lưu mã phản đối, yêu cầu hoàn tiền, mở tranh chấp.
+- **Người tạo chiến dịch:** lập tổ chức, chiến dịch và cột mốc, nộp minh chứng kèm SHA-256, đề nghị giải ngân.
+- **Admin:** xác minh tổ chức, duyệt chiến dịch và minh chứng, xử lý tranh chấp và hoàn tiền, tất toán, điều chỉnh sổ cần hai người, đối soát, xem cảnh báo.
+- **Guardian, co-signer, người thụ hưởng:** ký từ ví riêng trên `/independent-signing`.
+- **Công chúng:** trang `/transparency` với chương trình và mạng, dự trữ, neo Merkle và nhật ký giao dịch.
+- **Giám sát AI:** 8 luật tất định, ví dụ minh chứng trùng hash hay đề nghị lặp nhiều lần. Mỗi phát hiện có giải thích và cần con người xem xét. Phân tích bằng Ollama cục bộ là tùy chọn.
 
 ## Ảnh giao diện
 
-> Ảnh chụp từ giao diện React thật ở độ rộng desktop, nhưng dùng **dữ liệu QA giả lập** (dải "QA FIXTURE · API GIẢ LẬP" trên đầu mỗi ảnh). Địa chỉ contract, số block và tx hash trong ảnh là giá trị mẫu, không phải dữ liệu Fuji; dữ liệu Fuji thật nằm ở mục "Avalanche được tận dụng thế nào".
+> Hai ảnh đầu chụp ngày 2027-01-01 khi ứng dụng nối với Solana devnet, dùng chiến dịch mẫu. Ba ảnh sau chụp ngày 2026-11-21 với dữ liệu kiểm thử giả lập.
 
-**Trang chủ:** lĩnh vực, chiến dịch đang kêu gọi, tiến độ theo cột mốc và giải thích quy trình đối chiếu.
+**Chi tiết chiến dịch:** cột mốc, đồng ký độc lập, trạng thái giải ngân trên chain và xác nhận của người nhận.
 
-<div align="center">
+<div align="center"><img src="pics/02-chi-tiet-chien-dich-onchain.jpg" alt="Chi tiết chiến dịch nối với Solana devnet" width="420"></div>
 
-<img src="pics/01-trang-chu.jpg" alt="Trang chủ Rise AI" width="420">
+**Minh bạch:** địa chỉ chương trình và ví, chứng thực số dư, dấu ghi lịch sử và nhật ký đối chiếu giao dịch.
 
-</div>
+<div align="center"><img src="pics/04-doi-chieu-onchain.jpg" alt="Trang minh bạch nối với Solana devnet" width="420"></div>
 
-**Chi tiết chiến dịch:** tiến độ gây quỹ, hành trình theo cột mốc, khối "Minh bạch & Xác thực" với trạng thái từng yêu cầu giải ngân trên chain: đang trong cửa sổ phản đối (đếm ngược), tạm dừng bởi guardian, đã giải ngân và người nhận đã xác nhận, kèm link Snowtrace.
+**Trang chủ:** lĩnh vực, chiến dịch đang kêu gọi và tiến độ theo cột mốc.
 
-<div align="center">
+<div align="center"><img src="pics/01-trang-chu.jpg" alt="Trang chủ Rise AI" width="420"></div>
 
-<img src="pics/02-chi-tiet-chien-dich-onchain.jpg" alt="Chi tiết chiến dịch với dòng thời gian giải ngân on-chain" width="520">
+**Người quyên góp:** lịch sử đóng góp, biên nhận từng khoản và yêu cầu hoàn tiền.
 
-</div>
+<div align="center"><img src="pics/03-nguoi-quyen-gop.jpg" alt="Trang người quyên góp" width="640"></div>
 
-**Người quyên góp:** lịch sử đóng góp với trạng thái (chờ xác nhận, đã xác nhận, hoàn tiền, bị hủy), biên nhận từng khoản và nút yêu cầu hoàn tiền.
+**Cảnh báo cho Admin:** phát hiện cần xem xét, hướng kiểm tra và tỷ lệ đúng của từng luật.
 
-<div align="center">
-
-<img src="pics/03-nguoi-quyen-gop.jpg" alt="Trang người quyên góp" width="640">
-
-</div>
-
-**Đối chiếu on-chain** (`/transparency`): trạng thái ký quỹ trên Fuji, chứng thực số dư của guardian, dấu ghi Merkle của LEDGER / AUDIT / FINDINGS với kết quả khớp hoặc không khớp, và lịch sử giao dịch lấy từ Avalanche Data API.
-
-<div align="center">
-
-<img src="pics/04-doi-chieu-onchain.jpg" alt="Trang đối chiếu on-chain" width="640">
-
-</div>
-
-**Admin: cảnh báo AI:** các phát hiện cần xem xét kèm hướng kiểm tra, và tỷ lệ xác nhận của từng quy tắc dựa trên kết luận của Admin. Cảnh báo chỉ để tham khảo, không tự ra quyết định.
-
-<div align="center">
-
-<img src="pics/05-admin-canh-bao-ai.jpg" alt="Trang cảnh báo AI của Admin" width="640">
-
-</div>
+<div align="center"><img src="pics/05-admin-canh-bao-ai.jpg" alt="Trang cảnh báo giám sát của Admin" width="640"></div>
 
 ## Kiến trúc
 
 ![Kiến trúc phân hệ Rise AI](docs/architecture/system-architecture.png)
 
-Sơ đồ gốc (sửa bằng draw.io): [`docs/architecture/system-architecture.drawio`](docs/architecture/system-architecture.drawio).
+| Module | Vai trò | Công nghệ |
+|---|---|---|
+| [`rise-ai-solana/`](rise-ai-solana/README.md) | Chương trình ký quỹ và gateway giữ khóa nền tảng | Anchor 1.2.2, Token-2022; Spring Boot 3.5.16 |
+| [`rise-ai-backend/`](rise-ai-backend/README.md) | Mọi quyết định nghiệp vụ, sổ cái chỉ ghi thêm, API công khai | Spring Boot 3.3.5, Java 21, MySQL 8.4, Flyway |
+| [`rise-ai-frontend/`](rise-ai-frontend/README.md) | Giao diện và trang ký bằng Phantom | React 19, Vite 6, TypeScript, Tailwind CSS 4, `@solana/kit` |
+| [`rise-ai-monitoring/`](rise-ai-monitoring/README.md) | Luật giám sát và phát hiện có giải thích | Spring Boot 3.5.15, Java 21, H2 |
 
-- **Trình duyệt** chỉ gọi `/api/v1` qua Nginx cùng origin; không bao giờ gọi gateway, RPC hay dịch vụ giám sát.
-- **Backend** sở hữu mọi quyết định nghiệp vụ và sổ cái append-only. Lệnh ghi chain đi qua bảng outbox `chain_commands`, nên lỗi mạng không làm mất giao dịch nghiệp vụ.
-- **Gateway** giữ khóa ký của nền tảng (operator, approver, relayer, anchorer), cấp nonce, theo dõi và thay giao dịch kẹt, quét event bằng `eth_getLogs`, và từ chối chạy nếu manifest sai chain hoặc thiếu co-signer.
-- **Giám sát** nhận sự kiện đã rút gọn qua outbox `outbox_events`, chạy luật tất định và trả về findings để Admin xem xét; Ollama cục bộ là tùy chọn.
-- **Bên độc lập** (guardian, co-signer, người thụ hưởng) tự giữ khóa và ký thẳng lên contract bằng MetaMask hoặc Snowtrace.
-- **Avalanche Data API** là nguồn thứ ba để đối chiếu: giao dịch nào của escrow mà hệ thống không ghi nhận đều bị gắn cờ.
+- **Backend** không giữ khóa Solana nào. **Gateway** chỉ giữ ví operator và approver, không có ví admin.
+- **Trình duyệt** chỉ gọi backend. Riêng trang ký độc lập gọi thẳng Solana, để chữ ký không đi qua nền tảng.
+- **Ba dịch vụ Java** không chia sẻ mã hay cơ sở dữ liệu. Tắt Solana thì ứng dụng vẫn chạy với sổ MySQL.
 
-Ba dịch vụ Java không chia sẻ mã hay cơ sở dữ liệu.
+## Chạy thử
 
-| Module | Vai trò | Công nghệ | Tài liệu |
-|---|---|---|---|
-| [`rise-ai-backend/`](rise-ai-backend/README.md) | Người dùng, tổ chức, chiến dịch, cột mốc, minh chứng, đóng góp, hoàn tiền, ký quỹ và sổ cái append-only, giải ngân, tranh chấp, tất toán, điều chỉnh, kiểm toán, `/transparency` | Spring Boot 3.3.5, Java 21, MySQL 8.4, Flyway | [`docs/`](rise-ai-backend/docs/README.md) |
-| [`rise-ai-avalanche/`](rise-ai-avalanche/README.md) | Gateway chain (cổng 8082) và contract Foundry | Spring Boot 3.5.16, web3j 6.1.0; Solidity 0.8.38, OpenZeppelin 5.7.0 | [`README`](rise-ai-avalanche/README.md) |
-| [`rise-ai-monitoring/`](rise-ai-monitoring/README.md) | Kiểm tra sự kiện, luật tất định, phát hiện có giải thích | Spring Boot 3.5.15, Java 21, H2 | [`docs/`](rise-ai-monitoring/docs/README.md) |
-| [`rise-ai-frontend/`](rise-ai-frontend/README.md) | Giao diện cho người quyên góp, người tạo chiến dịch, admin và trang công khai | React 19, Vite 6, TypeScript 5, Tailwind CSS 4 | [`PROGRESS`](rise-ai-frontend/docs/PROGRESS.md) |
+### Cả ứng dụng, không cần ví
 
-## Kiểm thử
-
-Các lần chạy ngày 2026-11-21 dùng image Docker `maven:3.9-eclipse-temurin-21` và `ghcr.io/foundry-rs/foundry:v1.8.7`; mọi bộ test cũng chạy trên CI ở mỗi pull request ([`ci.yml`](.github/workflows/ci.yml)).
-
-| Bộ test | Lệnh | Kết quả | Evidence |
-|---|---|---|---|
-| Contract (unit, fuzz 256 lần, 7 bất biến) | `cd rise-ai-avalanche/contracts && bash scripts/install-deps.sh && bash scripts/forge.sh "forge test --summary"` | 93 pass, 0 fail, 0 skip (2026-11-21) | [`contracts/test/`](rise-ai-avalanche/contracts/test), [bất biến](rise-ai-avalanche/contracts/test/CampaignEscrowInvariants.t.sol) |
-| Bản triển khai Fuji (chỉ đọc) | `bash scripts/forge.sh "sh scripts/verify-fuji.sh"` | 14/14 PASS (2026-11-21) | [`verify-fuji.sh`](rise-ai-avalanche/contracts/scripts/verify-fuji.sh) |
-| Gateway (Anvil và MySQL thật qua Testcontainers) | xem [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#run-the-tests) | 118 chạy, 0 lỗi, 3 bỏ qua có chủ đích (2026-11-21) | [`ci.yml`](.github/workflows/ci.yml) |
-| Backend (MySQL thật qua Testcontainers, kiểm thử thuộc tính jqwik, kiểm thử đồng thời) | `cd rise-ai-backend && mvn clean test` | 204 chạy, 0 lỗi, 0 bỏ qua (2026-11-21) | [`testing-strategy.md`](rise-ai-backend/docs/testing-strategy.md) |
-| Giám sát | `cd rise-ai-monitoring && ./mvnw clean test` | 223 chạy, 0 lỗi, 0 bỏ qua (2026-11-21); simulator 2.000/2.000 kịch bản | [`TESTING.md`](rise-ai-monitoring/docs/TESTING.md) |
-| Frontend (kiến trúc, hợp đồng API, lint, typecheck, test, build) | `cd rise-ai-frontend && npm ci && npm run verify` | PASS: 37/37 test, hợp đồng API 116 path, lint, typecheck, build (2026-11-21, image `node:22`); chạy trên CI (workflow "Frontend checks") | [`frontend-ci.yml`](.github/workflows/frontend-ci.yml) |
-| E2E trình duyệt + API trên stack Docker (engine `simulated`, Playwright Chromium 1440×900): công khai, RBAC/IDOR, người tạo → admin → người quyên góp, hoàn tiền, giải ngân, tranh chấp, đối soát, finding giám sát | [`qa/docker-e2e/e2e.mjs`](qa/docker-e2e/README.md) và `supplement.mjs` | 61/61 và 3/3 PASS, 0 phản hồi 5xx (2026-11-21) | [`qa/docker-e2e/README.md`](qa/docker-e2e/README.md) |
-| Đối chiếu MySQL sau E2E (chỉ `SELECT`), gồm đẳng thức số dư ký quỹ | `python qa/docker-e2e/db-verify.py <thư mục kết quả>` | 14/14 PASS (2026-11-21) | [`db-verify.py`](qa/docker-e2e/db-verify.py) |
-| Fuji end-to-end, tranh chấp, guardian, neo Merkle | thủ công trên Fuji | giao dịch ở mục Avalanche | [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md#fuji-runbook-testnet-only-adr-009) |
-
-## Dành cho ban giám khảo
-
-### Đọc gì trước
-
-1. Mục "Avalanche được tận dụng thế nào" ở trên, rồi mở contract escrow trên Snowtrace.
-2. [`CampaignEscrow.sol`](rise-ai-avalanche/contracts/src/CampaignEscrow.sol) (721 dòng) và [bất biến](rise-ai-avalanche/contracts/test/CampaignEscrowInvariants.t.sol).
-3. [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md): mô hình tin cậy, những gì chain bảo đảm và không bảo đảm.
-4. [`docs/fuji-guide.md`](docs/fuji-guide.md): kiểm tra, triển khai lại, verify, smoke test trên Fuji.
-
-### Khởi chạy bằng một lệnh
-
-Yêu cầu: Docker có Compose v2.17 trở lên. Lần build đầu mất vài phút (tải Maven, npm, Solidity). Chạy test ngoài Docker thì cần thêm JDK 21 và Maven 3.9+ (backend không có Maven wrapper) và Node 22.12 trở lên.
+Cần Docker có Compose v2.17 trở lên.
 
 ```bash
 cp .env.example .env     # rồi đổi mọi giá trị; .env không được commit
 docker compose -p rise-ai up -d --build
 ```
 
-Stack này dùng **chain Anvil cục bộ** (31337) với khóa dùng một lần do gateway tự sinh; không cần ví hay coin.
+Mở http://127.0.0.1:5174. Mặc định ký quỹ chạy trong MySQL. Tài khoản mẫu là `admin@riseai.example`, `donor1@riseai.example` và `creator3@riseai.example`, mật khẩu là giá trị `RISE_DEMO_PASSWORD` trong `.env` ([danh sách đầy đủ](rise-ai-backend/docs/demo-credentials.md)).
 
-| Dịch vụ | Cổng trên máy | Ghi chú |
-|---|---|---|
-| Giao diện | http://127.0.0.1:5174 | Nginx, `/api` chuyển tới backend |
-| Backend | http://127.0.0.1:8080 | Chạy profile `prod`, nên Swagger tắt; Swagger `/swagger-ui.html` chỉ có khi chạy backend ở chế độ phát triển |
-| Gateway Avalanche | http://127.0.0.1:8082 | |
-| Anvil | http://127.0.0.1:8545 | chain 31337 |
-| MySQL, giám sát | không mở ra ngoài | |
+### Với Solana
 
-Dấu hiệu sẵn sàng:
-
-```bash
-docker compose -p rise-ai ps -a      # các dịch vụ chạy một lần (avalanche-contracts, avalanche-bootstrap, avalanche-db-init) phải là "Exited (0)"
-curl -s http://127.0.0.1:5174/api/v1/transparency/chain     # có "onChain": true và "network": "LOCAL_SIMULATION"
-```
-
-Sau khi khởi động, các lệnh chain của dữ liệu mẫu mất vài phút để được xác nhận. Dừng: `docker compose -p rise-ai down` (giữ dữ liệu) hoặc `docker compose -p rise-ai down -v` (xóa dữ liệu của project này; MySQL và Anvil luôn phải xóa cùng nhau). Chi tiết: [`docs/local-docker-stack.md`](docs/local-docker-stack.md).
-
-### Tài khoản demo
-
-Có trong dữ liệu mẫu khi `RISE_SEED_ENABLED=true` (mặc định trong `.env.example`). Mật khẩu là giá trị `RISE_DEMO_PASSWORD` bạn đặt trong `.env`; khi chạy backend ở chế độ phát triển (không Docker), mật khẩu mặc định ghi trong [`demo-credentials.md`](rise-ai-backend/docs/demo-credentials.md).
-
-| Email | Vai trò |
+| Cách | Hướng dẫn |
 |---|---|
-| `admin@riseai.example` | Admin |
-| `donor1@riseai.example`, `donor2@…`, `donor3@…` | Người quyên góp |
-| `creator1@riseai.example`, `creator2@…`, `creator3@…` | Người tạo chiến dịch |
-| `suspended.donor@riseai.example` | Bị khóa (đăng nhập bị từ chối) |
+| Docker và devnet | [`docs/local-docker-stack.md`](docs/local-docker-stack.md#with-solana-devnet) |
+| Trên máy với validator cục bộ, không Docker, không cần internet | [`rise-ai-solana/README.md`](rise-ai-solana/README.md#run-on-a-local-validator) |
+| Tự triển khai chương trình của bạn | [`rise-ai-solana/README.md`](rise-ai-solana/README.md#deploy-your-own) |
 
-### Chuẩn bị ví
+### Kịch bản gợi ý
 
-- **Stack Docker cục bộ:** không cần ví.
-- **Kiểm tra Fuji:** chỉ cần trình duyệt (Snowtrace) hoặc `verify-fuji.sh`.
-- **Tài khoản trong app không gắn với ví.** Người quyên góp, người tạo và Admin không cần ví; ví người thụ hưởng là một địa chỉ cấu hình (`RISE_AVALANCHE_BENEFICIARY_ADDRESS`), guardian là một ví độc lập được ghi vào contract lúc deploy.
-- **Tự ký trên Fuji** (vai trò guardian hoặc người thụ hưởng): thêm mạng Fuji vào Core hoặc MetaMask (RPC `https://api.avax-test.network/ext/bc/C/rpc`, chain id 43113, ký hiệu AVAX, explorer `https://testnet.snowtrace.io`), nhận AVAX testnet từ faucet của Avalanche (`https://core.app/tools/testnet-faucet/`, chọn C-Chain; điều kiện nhận do faucet đặt). Không cần USDC: escrow chỉ giữ rVND mô phỏng, do script deploy mint vào treasury. Hướng dẫn: [`docs/fuji-guide.md`](docs/fuji-guide.md).
+Dùng chiến dịch **"Hope Kitchen Weekly Meals (Demo)"** của `creator3`.
 
-### Kịch bản end-to-end (stack Docker, dữ liệu mẫu)
-
-Chiến dịch dùng: **"Hope Kitchen Weekly Meals (Demo)"** của `creator3`, đang ACTIVE, đã có 22.000.000 VND sau hoàn tiền, cột mốc 1 có ngân sách 20.000.000 VND. Mỗi thao tác của Admin mở một biểu mẫu: tích ô xác nhận rồi bấm **"Xác nhận thao tác"**.
-
-| # | Ai | Làm gì, bấm nút nào | Phải thấy gì |
+| # | Ai | Làm gì | Kết quả |
 |---|---|---|---|
-| 1 | Khách | Mở `/campaigns`, chọn chiến dịch | Trang chi tiết có khối "Minh bạch & Xác thực" với trạng thái mở chiến dịch trên chain và các yêu cầu giải ngân (tự làm mới mỗi 30 giây) |
-| 2 | `donor1` | `/login` → **"Đăng nhập"**; trên trang chiến dịch bấm **"Ghi nhận đóng góp mô phỏng"**, nhập số tiền, tích ô xác nhận, bấm **"Gửi yêu cầu mô phỏng"** | Đóng góp ở trạng thái PENDING trong `/donor` |
-| 3 | `admin` | `/admin` → hàng đợi **"Đóng góp"** → **"Xem và xử lý"** → **"Xác nhận đóng góp mô phỏng"** | Đóng góp CONFIRMED; backend xếp lệnh `recordContribution` lên chain |
-| 4 | `creator3` | `/creator` → **"Quản lý"** ở chiến dịch → **"Minh chứng & giải ngân"** ở cột mốc 1 → **"Bắt đầu"** (xác nhận hộp thoại) → **"Gửi minh chứng"**, điền và gửi | Minh chứng SUBMITTED; lệnh `anchorEvidence` (hash minh chứng) |
-| 5 | `creator3` | **"Đề nghị giải ngân"** → nhập số tiền ≤ 20.000.000 → **"Gửi đề nghị (không chuyển tiền)"** | Đề nghị SUBMITTED; tiền được giữ chỗ, lệnh `reserve` |
-| 6 | `admin` | `/admin` → hàng đợi **"Giải ngân"** → **"Xem và xử lý"** → **"Bắt đầu xét duyệt"**; ở phần minh chứng bấm **"Chấp thuận minh chứng"**; rồi **"Phê duyệt đề nghị"** | Minh chứng ACCEPTED (lệnh `decideEvidence`); đề nghị APPROVED |
-| 7 | `admin` | **"Ghi sổ giải ngân mô phỏng"** | Đề nghị vẫn APPROVED; khối "Minh bạch & Xác thực" và `/admin/escrow` ("Lệnh và thời gian chờ on-chain") hiện "Đang trong cửa sổ phản đối" với đồng hồ đếm ngược; lệnh `queueRelease` |
-| 8 | Hệ thống | Chờ hết cửa sổ phản đối (`RISE_AVALANCHE_RELEASE_DELAY`, mặc định 2 phút) | Gateway gửi `executeRelease`; trạng thái "Đã giải ngân on-chain", đề nghị chuyển RELEASED |
-| 9 | Bất kỳ ai | `curl -s http://127.0.0.1:5174/api/v1/transparency/campaigns/<campaignId>` | Danh sách lệnh chain của chiến dịch với tx hash và trạng thái |
+| 1 | `donor1` | **"Ghi nhận đóng góp mô phỏng"**, lưu mã phản đối | Khoản đóng góp chờ xác nhận |
+| 2 | `admin` | Hàng đợi **"Đóng góp"** → xác nhận | Lệnh ghi nhận đóng góp lên chain |
+| 3 | `creator3` | Cột mốc 1 → **"Gửi minh chứng"** → **"Đề nghị giải ngân"** | Hash minh chứng lên chain, tiền được giữ chỗ |
+| 4 | `admin` | Chấp thuận minh chứng → phê duyệt → **"Ghi sổ giải ngân mô phỏng"** | Trạng thái chờ đồng ký |
+| 5 | Co-signer | `/independent-signing` → nối Phantom → đồng ký | Cửa sổ phản đối bắt đầu, có đếm ngược |
+| 6 | Guardian | Đặt lệnh giữ, xem giải ngân dừng lại, rồi gỡ | Chặn và gỡ đều hiện công khai |
+| 7 | Hệ thống | Hết cửa sổ | rVND tới ví thụ hưởng, đề nghị chuyển RELEASED |
+| 8 | Người thụ hưởng | `/independent-signing` → xác nhận đã nhận | Vòng giải ngân khép lại |
 
-Trên stack cục bộ (Anvil 31337), giao diện cố ý không giả dữ liệu Fuji: huy hiệu hiện "Chưa xác minh trạng thái ký quỹ", trang `/transparency` hiện "Chưa thể công bố dữ liệu Fuji", và link Snowtrace không mở được. Huy hiệu "Ký quỹ on-chain · Avalanche Fuji", các mục dự trữ, neo Merkle và hoạt động từ Avalanche Data API chỉ hiện khi backend chạy với gateway Fuji ([`docs/fuji-guide.md`](docs/fuji-guide.md) mục 5).
+Bước 5, 6 và 8 cần Phantom ở chế độ devnet, với ví giữ đúng vai trò. Khi chạy không có Solana, bước 4 giải ngân ngay trong sổ MySQL.
 
-Nhánh phụ:
+## Kiểm thử
 
-- **Tranh chấp chặn giải ngân:** ngay sau bước 7, trong cửa sổ phản đối (mặc định chỉ 2 phút; muốn thong thả thì đặt `RISE_AVALANCHE_RELEASE_DELAY=PT10M` trong `.env`), `donor1` mở phản ánh trên `/donor` (**"Gửi phản ánh"**); backend giữ đề nghị ở trạng thái tranh chấp và contract từ chối release (`MilestoneDisputed`). Admin vào hàng đợi **"Tranh chấp"** → **"Nhận xử lý phản ánh"** → **"Bác bỏ phản ánh"** hoặc **"Chấp nhận phản ánh"**.
-- **Hoàn tiền:** `donor1` bấm **"Yêu cầu hoàn tiền"** → **"Gửi yêu cầu hoàn tiền"**; Admin ở hàng đợi **"Hoàn tiền"**: **"Chấp thuận hoàn tiền mô phỏng"** → **"Ghi sổ hoàn tiền mô phỏng"**.
-- **Từ chối:** Admin có **"Từ chối minh chứng"**, **"Yêu cầu thêm minh chứng"**, **"Từ chối đề nghị"**.
-- **Giám sát:** `/admin/monitoring` liệt kê các phát hiện; mỗi phát hiện cần ghi chú khi xem xét.
-- **Guardian trên Fuji:** [`docs/fuji-guide.md`](docs/fuji-guide.md) mục 5.
+Kết quả chạy trên máy phát triển Windows, không dùng Docker, ngày 2027-01-01.
 
-### Kiểm thử tự động
+| Bộ kiểm thử | Lệnh | Kết quả |
+|---|---|---|
+| Chương trình Solana, chạy bản build trong LiteSVM | `cd rise-ai-solana/onchain && anchor build && cargo test` | 23/23 đạt |
+| Gateway, đối chiếu từng lệnh với IDL | `cd rise-ai-solana && mvn test` | 31/31 đạt |
+| Backend, MySQL thật | `cd rise-ai-backend && mvn test` | 221/243 đạt. 22 ca còn lại xử lý ảnh và cần thư viện `libwebp`, máy này không có |
+| Frontend | `cd rise-ai-frontend && npm test` | 201/201 đạt |
+| Giám sát | `cd rise-ai-monitoring && sh ./mvnw clean test` | 223 đạt ở lần chạy 2026-11-21, chưa chạy lại |
 
-```bash
-# luồng ký quỹ đầy đủ và engine Avalanche với MySQL thật (cần Docker)
-cd rise-ai-backend && mvn test -Dtest='EscrowLifecycleIntegrationTest,AvalancheEscrowEngineIntegrationTest,TransparencyIntegrationTest'
-# kiểm tra Nginx, API cùng origin và route SPA trên stack Docker đang chạy
-cd rise-ai-frontend && RISE_FE06_BASE_URL=http://127.0.0.1:5174 RISE_FE06_TARGET=docker npm run deploy:smoke
-```
+CI chạy các bộ này ở mỗi pull request ([`ci.yml`](.github/workflows/ci.yml), [`frontend-ci.yml`](.github/workflows/frontend-ci.yml)).
 
-Toàn bộ luồng đóng góp → giải ngân qua giao diện thật được kiểm tự động bằng [`qa/docker-e2e`](qa/docker-e2e/README.md) (61/61, engine `simulated`, không gửi giao dịch lên chain). Với engine `avalanche`, luồng này được kiểm bằng test tích hợp backend và lượt chạy thủ công trên Fuji (gần nhất 2026-11-14).
+## Kế hoạch
 
-## Lộ trình
+| Chặng | Kết quả | Cổng để đi tiếp |
+|---|---|---|
+| **G0. Nền tảng** · xong | Chiến dịch, sổ cái, giám sát, giao diện | |
+| **G1. Solana devnet** · đã chạy trọn, còn thử Phantom | Chương trình, gateway, trang ký độc lập | Một lượt giải ngân trọn vẹn có nhánh bị chặn (**đạt**) và một lượt ký bằng Phantom thật |
+| **G2. Bên độc lập thật** · đề xuất | Hai bên ngoài giữ guardian và co-signer, demo công khai | 14 ngày không có giao dịch ngoài sổ |
+| **G3. An toàn** · đề xuất | Kiểm toán, multisig, KMS, khóa quyền nâng cấp | Không còn khóa đơn lẻ nào tự duyệt được |
+| **G4. Thí điểm** · đề xuất | Một tổ chức thật, hạn mức thấp | Tất toán khớp số dư ngân hàng mọi kỳ |
+| **G5. Mở rộng** · hướng đi | Stablecoin, nhiều nền tảng dùng chung | Chưa lên lịch |
 
-- **Ví trong ứng dụng:** để người quyên góp ký trực tiếp, kèm EIP-2612/EIP-3009 và một relayer trả gas, thay cho việc backend chuyển tiếp.
-- **Khóa cấp production:** KMS/HSM và multisig cho approver, thay keystore testnet.
-- **Kiểm toán contract độc lập** và phân tích tĩnh (Slither) trước khi có người dùng thật.
-- **Neo lịch sử phát hiện giám sát trên Fuji:** chạy một lượt có dịch vụ giám sát bật để `FINDINGS` có lần neo đầu tiên; sau đó đưa cả nội dung do AI viết vào hash bằng một loại neo mới, để không làm sai các gốc đã neo.
-- **Người quyên góp tham gia duyệt cột mốc**, bên cạnh quyền mở tranh chấp hiện có (cần sửa contract và triển khai lại).
-- **Hiệu chỉnh phí gas** của gateway theo số đo trên Fuji ([`docs/fuji-guide.md`](docs/fuji-guide.md) mục 6).
-- **Bản demo công khai** trên Fuji cho ban giám khảo tự thao tác.
-- **Avalanche L1 cho mạng từ thiện**, với các tổ chức kiểm toán làm validator; ICM để nối nhiều nền tảng.
-- **Đăng nhập hai lớp cho Admin** và chính sách lưu trữ dữ liệu ([`docs/decisions-pending.md`](docs/decisions-pending.md)).
+### Tài chính, số liệu minh họa
+
+Rise AI không trích phần trăm từ tiền quyên góp và không phát hành token để gọi vốn. Kịch bản gốc giả định doanh thu bằng 0. Đơn vị triệu đồng, tiền đầu kỳ 600, sáu tháng cho G2 và G3:
+
+| Kịch bản | Chi mỗi tháng | Kiểm toán | Thu mỗi tháng | Còn lại sau 6 tháng | Dự phòng cần có |
+|---|---:|---:|---:|---:|---:|
+| Gốc, không có thu | 70 | 120 | 0 | 60 | 60 |
+| Có thu từ tháng thứ tư | 70 | 120 | 15 | 105 | 60 |
+| Chi phí vượt 20% | 84 | 144 | 0 | −48 | 72 |
+
+Chỉ ký hợp đồng kiểm toán khi đã có nguồn cho khoản đó. Kế hoạch 12 tháng, nguồn thu có thể thử, chỉ số và rủi ro: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Tài liệu
 
-- [`docs/INDEX.md`](docs/INDEX.md): mục lục toàn repo.
-- [`docs/fuji-guide.md`](docs/fuji-guide.md): Fuji, triển khai, verify, smoke test.
-- [`rise-ai-avalanche/README.md`](rise-ai-avalanche/README.md): gateway, contract, mô hình tin cậy, các lượt chạy Fuji.
-- [`docs/local-docker-stack.md`](docs/local-docker-stack.md): chạy toàn bộ ứng dụng bằng Docker.
-- [`qa/docker-e2e/README.md`](qa/docker-e2e/README.md): bộ E2E trình duyệt + API và đối chiếu MySQL, chạy lại được.
-- [`docs/handoff-2026-11-21.md`](docs/handoff-2026-11-21.md): bàn giao: đã làm gì, chạy được gì, vấn đề đã biết, việc tiếp theo.
-- [`rise-ai-backend/docs/README.md`](rise-ai-backend/docs/README.md): kiến trúc, quy tắc nghiệp vụ, máy trạng thái, API, bảo mật.
-- [`docs/ai-monitoring/README.md`](docs/ai-monitoring/README.md): giám sát AI.
-- [`docs/decisions-pending.md`](docs/decisions-pending.md): các quyết định đang chờ chủ dự án.
+| Tài liệu | Nội dung |
+|---|---|
+| [`docs/INDEX.md`](docs/INDEX.md) | Mục lục toàn repo |
+| [`docs/ROADMAP.md`](docs/ROADMAP.md) | Lộ trình, cổng, tài chính, rủi ro |
+| [`docs/solana-devnet-run.md`](docs/solana-devnet-run.md) | Giao dịch và số đo trên devnet |
+| [`rise-ai-solana/README.md`](rise-ai-solana/README.md) | Chương trình, gateway, mô hình tin cậy, triển khai |
+| [ADR-010](rise-ai-backend/docs/decisions/ADR-010-solana-escrow.md) | Vì sao chọn thiết kế Solana này |
+| [`rise-ai-backend/docs/`](rise-ai-backend/docs/README.md) | Quy tắc nghiệp vụ, máy trạng thái, API, bảo mật |
+| [`docs/ai-monitoring/`](docs/ai-monitoring/README.md) | Giám sát AI |
+| [`docs/decisions-pending.md`](docs/decisions-pending.md) | Quyết định đang chờ chủ dự án |
