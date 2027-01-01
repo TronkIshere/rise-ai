@@ -13,9 +13,8 @@ Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** 
 | `rise-ai-frontend/` | React 19 / Vite 6 / TypeScript web UI (FE-00 to FE-06 merged). Agent rules: `rise-ai-frontend/AGENTS.md`; progress: `rise-ai-frontend/docs/PROGRESS.md` |
 | `rise-ai-solana/` | Solana module: the Anchor program `campaign_escrow` (`onchain/`), its interface (`idl/`), the deployment manifest (`deployments/`) and the gateway service (Spring Boot 3.5.16, port 8082). Devnet or a local validator only. See `rise-ai-solana/README.md` |
 | `docs/design/` | Owner-approved UI design baselines and guardrails (read before any frontend redesign) |
-| `docs/frontend/` | Pointer to the frontend docs |
 | `docker-compose.yml`, `docs/local-docker-stack.md` | Whole app on one machine (MySQL, monitoring, backend, frontend, and the Solana gateway with `--profile solana`); local testing only |
-| `docs/handoff-2026-11-21.md`, `qa/docker-e2e/` | Handoff (Vietnamese): what was done and verified on 2026-11-21, known issues, next steps; rerunnable Docker E2E harness (Playwright + read-only MySQL checks) |
+| `qa/docker-e2e/` | Rerunnable Docker E2E harness (Playwright and read-only MySQL checks) |
 | `docs/ROADMAP.md` | Roadmap with gates, illustrative financial plan and risks (Vietnamese, proposed) |
 | `docs/research/` | Research proposals, not decided or implemented: reading invoices and receipts as evidence (`evidence-reading.md`, Vietnamese) |
 | `docs/architecture/` | draw.io diagrams of the subsystem architecture and the contribution-to-release flow ; `.drawio` is the source, `.png` is the export shown in the root README |
@@ -89,7 +88,6 @@ Status labels used by the backend docs: **IMPLEMENTED** (in code), **DESIGNED** 
 | Document | Purpose |
 |---|---|
 | [ai-monitoring/README.md](ai-monitoring/README.md) | Reading order, status labels, current state, decision register D1–D14 |
-| [ai-monitoring/01-module-rename-plan.md](ai-monitoring/01-module-rename-plan.md) | `local-ai-event-monitor` → `rise-ai-monitoring`: naming layers, change order, verification, rollback |
 | [ai-monitoring/02-architecture-and-integration.md](ai-monitoring/02-architecture-and-integration.md) | Verified state, target architecture, integration alternatives, envelope and finding contracts, delivery, security |
 | [ai-monitoring/03-charity-monitoring-requirements.md](ai-monitoring/03-charity-monitoring-requirements.md) | Charity domain mapping, deterministic rules, AI capabilities, human review, evaluation |
 | [ai-monitoring/04-roadmap.md](ai-monitoring/04-roadmap.md) | Sub-phases M0–M10 of backend Phase 2 |

@@ -1,6 +1,6 @@
 # UI Guardrails — 2026-11-05
 
-Read with [Design Decision Log](./DESIGN_DECISION_LOG.md), [Token Registry](./UI_TOKEN_REGISTRY.md) and [layout data](./WIREFRAME_LAYOUT_TOKENS.json). These design rules supplement existing architecture, security and business rules.
+Read with [Design Decision Log](./DESIGN_DECISION_LOG.md) and [Token Registry](./UI_TOKEN_REGISTRY.md). These design rules supplement existing architecture, security and business rules.
 
 ## RULE 01 — Scoped changes
 
@@ -42,6 +42,6 @@ Current design review targets Desktop 1440px. Do not expand into Mobile research
 
 Do not start React implementation, deployment, merge or high-fidelity conversion without separate explicit instruction.
 
-Locked sequence: Hero → 01–02–03 → 8 Categories → Campaign Discovery → Featured Story → Milestones → Transparency → Footer. Do not add/remove sections or replace approved cards. Historical Master v0.7.0 remains **ASSEMBLED — PENDING VISUAL APPROVAL**. **Homepage v0.7.1b is the owner-approved LOW-FIDELITY Desktop 1440px composition baseline**, not a production visual theme or React authorization. See [composition lock](./COMPOSITION_BASELINE_V071B.md).
+Locked sequence: Hero → 01–02–03 → 8 Categories → Campaign Discovery → Featured Story → Milestones → Transparency → Footer. Do not add/remove sections or replace approved cards. The homepage baseline is [B2 Development Master v1.3.2](./art-direction/approved/b2-development-master-v1.3.2/INTEGRATION_STATUS.md).
 
 Change record template: original version; section; requested reason/authorization; token before/after and approval; effect on approved structures; evidence; resulting review status. Preserve first, document second, implement only after explicit approval.

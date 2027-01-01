@@ -32,7 +32,6 @@ Never copy hotel-specific components, MUI, session storage or business workflows
 - Detail: slug, organization, funding summary, long-form story and public milestone timeline.
 - Pages always show explicit loading, empty and API error states; no static fake campaigns or invented transactions.
 - **No donation form in FE-01**: that requires separate FE-02 business acceptance. The current app does not transfer money.
-- See [FE-01 acceptance checklist](docs/FE01_ACCEPTANCE.md) for real browser testing.
 - When running Backend at 8082 (8080 is used by another local app), put `VITE_API_BASE_URL=http://localhost:8082` in untracked `.env.local`, then restart Vite. The normal development proxy still points to 8080.
 
 ## FE-02 — Donor Experience (simulation only)
@@ -41,14 +40,13 @@ Never copy hotel-specific components, MUI, session storage or business workflows
 - `/donor/disputes/:id`: private dispute thread and supplementary messages / withdraw while eligible.
 - Auth remains memory-only; logout and login clear the TanStack Query cache to prevent personal records leaking between accounts.
 - Backend enforces ownership and permissions on every request. The UI does **not** confirm, approve, or transfer funds.
-- [FE-02 acceptance checklist](docs/FE02_ACCEPTANCE.md) documents real backend/browser checks that must pass before merge.
 
 ## FE-03 — Creator Experience (frontend-only)
 - `/creator`: private Creator organizations (create/edit, submit verification) and owned campaign listings.
 - `/creator/campaigns/new`, `/creator/campaigns/:id/edit`: complete OpenAPI-defined campaign draft form. Existing budgets are preserved on edit; all amounts are simulated VND.
 - `/creator/campaigns/:id`: owner-only management; milestone budget and deadline editing, submit for Admin review, publish only after APPROVED. Evidence is **reference metadata** (description, real HTTPS/sim URL, optional actual SHA-256) — **no file upload**, no fabricated hash.
 - Disbursement requests are created with idempotency keys only when Backend state allows. Admin solely reviews, accepts evidence and records simulated disbursement.
-- [FE-03 acceptance](docs/FE03_ACCEPTANCE.md) explains the prerequisites and browser verification. FE-00 memory-only auth and FE-02 donor routes remain unchanged.
+- FE-00 memory-only auth and FE-02 donor routes remain unchanged.
 
 ## FE-04 — Admin Experience (simulation only)
 - `/admin`: Admin-only statistics and paginated, status-filtered review queues for organization verification, campaigns, donations, refunds, disbursements, disputes and ledger adjustment/settlement proposals.
@@ -56,21 +54,20 @@ Never copy hotel-specific components, MUI, session storage or business workflows
 - Disbursement evidence is reviewed against the related milestone; approve or reject evidence metadata. **Never treat URL/hash as independent verification**.
 - `/admin/escrow`: ledger account summary, global/per-campaign reconciliation and run history, view ledger entries and request simulated adjustment/settlement. Approving and recording stay separate Backend-controlled operations.
 - No actual money transfer, no auto-approve, no source edits to Backend/Monitoring. AI findings/audit were added in the separately accepted FE-05.
-- FE-04 was accepted and squash-merged through PR #5; see [historical FE-04 acceptance evidence](docs/FE04_ACCEPTANCE.md).
 
 ## FE-05 — AI Monitoring & Audit Experience (Admin-only)
 - `/admin/monitoring`: paginated, filterable findings, severity, category, campaign and review-status filters; rule precision from Backend. **Advisory only:** no automatic accusation, campaign block or financial action.
 - `/admin/monitoring/findings/:id`: detail, facts, occurrences, source IDs, AI notes, review history and human decisions. Backend enforces independent Admin reviewer; note and confirmation required.
 - `/admin/audit`: read-only Backend audit history with actor/entity/action filters, pagination and text-only metadata.
 - `/admin/monitoring/delivery`: outbox/alert delivery stats and statuses, with deliberate FAILED-only requeue. Requeue is **not** delivery success.
-- Browser calls the **Backend only**, never direct Monitoring endpoints. [FE-05 acceptance](docs/FE05_ACCEPTANCE.md) is the merge gate.
+- Browser calls the **Backend only**, never direct Monitoring endpoints.
 - No new SaaS dashboard design; distinct UI/UX refinement and multiple concept proposals are scheduled **after FE-06**.
 
-## FE-06 — Final E2E, staging deployment & handoff (Draft)
+## FE-06 — Final E2E and staging deployment
 
 - Release-quality SPA build: `npm run verify` (now includes `npm run release:check`), Backend OpenAPI checks and 375px regression expectations.
 - Local-only Docker/Nginx staging with **same-origin** `/api/v1` reverse proxy, health endpoint and deep-link fallback; no direct Monitoring calls or real payments.
 - Read-only deployed-instance smoke: `npm run deploy:smoke` with an explicit `RISE_FE06_BASE_URL` and (for container) `RISE_FE06_TARGET=docker`.
-- See [FE-06 acceptance](docs/FE06_ACCEPTANCE.md), [deployment and rollback](docs/DEPLOYMENT_RUNBOOK.md), [developer/operator handoff](docs/FINAL_HANDOFF.md).
+- See [deployment and rollback](docs/DEPLOYMENT_RUNBOOK.md).
 - **Production release is not automatic**: an actual approved hosting target, reachable Backend, TLS and verification are required. Do not treat a localhost container or CI build as a public deployment.
 - The user-approved non-SaaS UI/UX audit, multiple concept comparison and visual rework starts **after FE-06**, not inside it.

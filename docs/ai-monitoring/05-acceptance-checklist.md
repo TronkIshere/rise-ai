@@ -22,7 +22,7 @@ Updated 2026-10-30 (non-blockchain completion sprint); first written 2026-10-25.
 | [x] | M0.6 | AI-enabled single event result recorded, or "Ollama not available" recorded | Not run: no Ollama model exercised in this session (recorded as not available) |
 | [x] | M0.7 | Monitor `docs/TESTING.md` and backend phase-1 progress updated with these results | Monitor `docs/TESTING.md`; backend `phase-1-business-hardening.md` › Closure |
 
-## M1 — Module rename (details: [01 §6](01-module-rename-plan.md))
+## M1 — Module rename
 
 | ✓ | # | Criterion | Evidence |
 |---|---|---|---|

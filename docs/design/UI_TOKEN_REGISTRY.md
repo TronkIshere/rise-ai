@@ -30,7 +30,7 @@ This registry records provenance and approval; it does not define a second runti
 
 ## Wireframe layout registry
 
-The machine-readable authority for the documented layout values is [WIREFRAME_LAYOUT_TOKENS.json](./WIREFRAME_LAYOUT_TOKENS.json). Each entry carries value/unit, sourceVersion, approvalStatus, scope and source. Do not load it into React.
+The layout values below come from the early wireframes. The approved homepage source and `tokens.css` take precedence.
 
 | Rule | Value | Source version | Approval and scope |
 |---|---|---|---|

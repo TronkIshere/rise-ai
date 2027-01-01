@@ -8,7 +8,7 @@ Browser and API end-to-end checks against the root Docker Compose stack, with th
 | `supplement.mjs` | 3 API checks: `accountType=ADMIN` refused, injected roles ignored, refund above the donation refused (`REFUND_EXCEEDS_REFUNDABLE`) |
 | `db-verify.py` | 14 read-only MySQL checks of the entities created by `e2e.mjs`, including the escrow balance identity |
 
-Last result: 2026-11-21, commit `9dde8e1` + this harness, Windows 11, Docker 29.3: `e2e.mjs` 61/61, `supplement.mjs` 3/3, `db-verify.py` 14/14. Details in [`docs/handoff-2026-11-21.md`](../../docs/handoff-2026-11-21.md).
+Last result: 2026-11-21, commit `9dde8e1` + this harness, Windows 11, Docker 29.3: `e2e.mjs` 61/61, `supplement.mjs` 3/3, `db-verify.py` 14/14. Not covered: settlement and ledger adjustment (they need two admin accounts, the seed has one), the dispute message screens, and mobile.
 
 ## Run
 

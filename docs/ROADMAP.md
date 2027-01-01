@@ -121,6 +121,21 @@ Với 600 đầu kỳ, kế hoạch này thiếu **360**.
 
 Một chiến dịch 3 cột mốc, 100 khoản đóng góp và 3 lần giải ngân tốn khoảng **0,069 SOL**, gần như toàn bộ là tiền đặt cọc lưu trữ. [Cách tính](../rise-ai-solana/README.md#accounts). Chi phí tăng theo số khoản đóng góp, khoảng 0,00062 SOL mỗi khoản, nên một chiến dịch 10.000 người cần hơn 6 SOL. Nếu quy mô đó thành hiện thực, hướng xử lý là gộp đóng góp nhỏ theo cây Merkle thay vì mở một tài khoản cho mỗi khoản.
 
+## Việc kỹ thuật còn mở
+
+Các lỗi nhỏ đã biết, không chặn cổng nào.
+
+| Nơi | Vấn đề |
+|---|---|
+| Giao diện | Sau khi gửi minh chứng, bảng cột mốc của người tạo đôi khi tự đóng, phải mở lại mới thấy "Đề nghị giải ngân" (ghi nhận 2026-11-21, chưa kiểm lại) |
+| Giao diện | Vài trang khai phông `'Be Vietnam Pro'`, nhưng chỉ nạp phông dưới tên `'Rise AI Approved Be Vietnam Pro'`, nên các trang đó hiện bằng phông dự phòng |
+| Giao diện | Nội dung cảnh báo ở trang Admin còn bằng tiếng Anh |
+| Backend | Trình duyệt ngắt kết nối giữa chừng bị ghi log mức ERROR |
+| Backend | `EscrowSummary` luôn ghi "Phase 0 simulation", kể cả khi ký quỹ chạy trên Solana |
+| Backend | Kiểm thử `AlertDeliveryIntegrationTest` và `OutboxRelayIntegrationTest` có thể chập chờn khi đồng hồ MySQL lệch với máy chạy test |
+| Bộ mô phỏng giám sát | `SimulationRun` không gửi service key đã cấu hình |
+| Dữ liệu mẫu | Chỉ có một tài khoản Admin, nên chưa thử được tất toán và điều chỉnh sổ qua giao diện |
+
 ## Rủi ro chính
 
 | Rủi ro | Hậu quả | Cách giảm |

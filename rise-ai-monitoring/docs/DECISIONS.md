@@ -137,7 +137,7 @@ These records reflect the code and project documentation as of 2026-10-24. There
 ### D14. Rise AI integration: module rename, minimized projection store, deterministic charity findings
 
 - **Decision:**
-  - The module is renamed from `local-ai-event-monitor` (`com.aicore.eventmonitor`) to `rise-ai-monitoring` (`com.riseai.monitoring`), default port 8081. API paths, configuration keys and environment variables are unchanged. The plan and naming table are in `docs/ai-monitoring/01-module-rename-plan.md` at the repository root.
+  - The module is renamed from `local-ai-event-monitor` (`com.aicore.eventmonitor`) to `rise-ai-monitoring` (`com.riseai.monitoring`), default port 8081. API paths, configuration keys and environment variables are unchanged. The plan and naming table are in the git history.
   - Rise events are accepted on the existing endpoint. Cross-event rules use a projection in the monitor's own JDBC store (H2 by default), never the backend database.
   - Findings (`finding.v1`) are deterministic, template-explained and returned synchronously; the backend relay stores them.
 - **Status:** Implemented 2026-10-25.

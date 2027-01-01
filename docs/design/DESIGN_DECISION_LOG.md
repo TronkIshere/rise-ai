@@ -1,6 +1,6 @@
 # RISER AI — DESIGN DECISION LOG / MASTER WIREFRAME BASELINE
 
-> **CURRENT AUTHORITY (2026-11-06): Homepage v0.7.1b — APPROVED low-fidelity composition, Desktop 1440px.** Earlier v0.7.0 status tables are historical; final visual tokens and High-Fidelity remain pending. See [Owner approval](#owner-approval--homepage-composition-baseline-v071b-2026-11-06).
+> **Current authority:** the homepage baseline is [B2 Development Master v1.3.2](./art-direction/approved/b2-development-master-v1.3.2/INTEGRATION_STATUS.md). Entries below that name v0.2 to v0.8 are history; their files were removed on 2027-01-02 and stay in the git history.
 
 **Ngày chốt ghi nhận:** 05/11/2026  
 **Phạm vi:** Homepage Desktop 1440px; trạng thái được xác định riêng từng section.
@@ -78,21 +78,21 @@ Source of approval: owner's explicit v0.7.0 governance request; package contents
 
 | Section | Version | Approval | Canonical source |
 |---|---|---|---|
-| Hero + 01–02–03 | v0.2.1 | Approved baseline (wireframe scope) | [HTML](./wireframes/hero-steps-v0.2.1.html) |
-| Eight categories | v0.3.2 | Approved structure | [HTML](./wireframes/categories-8-v0.3.2.html) |
-| Primary Hybrid A+C | v0.3.4 | Approved structure | [HTML](./wireframes/campaign-card-primary-ac-v0.3.4.html) |
-| Secondary Compact A+C | v0.3.5 | Approved structure | [HTML](./wireframes/campaign-cards-compact-ac-v0.3.5.html) |
-| Discovery | v0.3.6 | Approved composition | [Spec](./DISCOVERY_COMPOSITION_V036.md) |
-| Featured Story + Milestones | v0.4.2 | Provisionally approved | [HTML](./wireframes/story-milestones-v0.4.2.html) |
-| Transparency | v0.5.0 | Provisionally approved | [HTML](./wireframes/transparency-v0.5.0.html) |
-| Footer Desktop | v0.6.3 | Provisionally approved | [HTML](./wireframes/footer-desktop-v0.6.3.html) |
-| Homepage Master | v0.7.0 | ASSEMBLED — PENDING VISUAL APPROVAL | [HTML](./wireframes/homepage-master-v0.7.0.html), [review](./MASTER_WIREFRAME_V070_REVIEW.md) |
+| Hero + 01–02–03 | v0.2.1 | Approved baseline (wireframe scope) | HTML |
+| Eight categories | v0.3.2 | Approved structure | HTML |
+| Primary Hybrid A+C | v0.3.4 | Approved structure | HTML |
+| Secondary Compact A+C | v0.3.5 | Approved structure | HTML |
+| Discovery | v0.3.6 | Approved composition | Spec |
+| Featured Story + Milestones | v0.4.2 | Provisionally approved | HTML |
+| Transparency | v0.5.0 | Provisionally approved | HTML |
+| Footer Desktop | v0.6.3 | Provisionally approved | HTML |
+| Homepage Master | v0.7.0 | ASSEMBLED — PENDING VISUAL APPROVAL | HTML, review |
 
 Sequence is locked: Hero → 01–02–03 → 8 Categories → Campaign Discovery → Featured Story → Milestones → Transparency → Footer. No extra or removed sections, card replacements, or automatic High-Fidelity conversion.
 
-The footer's 56px upper corners and full-width, non-floating placement are preserved as the **provisional desktop v0.6.3 baseline**, not approved runtime radii. The existing runtime `--radius-card` remains 1.25rem. See [UI Token Registry](./UI_TOKEN_REGISTRY.md), [layout JSON](./WIREFRAME_LAYOUT_TOKENS.json) and [UI Guardrails](./UI_GUARDRAILS.md). Pending final category line colors, typography, shadow and background have no assigned values.
+The footer's 56px upper corners and full-width, non-floating placement are preserved as the **provisional desktop v0.6.3 baseline**, not approved runtime radii. The existing runtime `--radius-card` remains 1.25rem. See [UI Token Registry](./UI_TOKEN_REGISTRY.md), layout JSON and [UI Guardrails](./UI_GUARDRAILS.md). Pending final category line colors, typography, shadow and background have no assigned values.
 
-All four newly archived HTML files are byte-identical to the supplied/found originals; [manifest](./SOURCE_MANIFEST.json) records provenance. The exact Master filename was found inside RISER_AI_HOMEPAGE_MASTER_V070_PACKAGE.zip and matches both supplied v070 artifacts. The package also contains the original v0.4.2/v0.5.0/v0.6.3 HTML, so none of those sources is missing. The older “File trong gói” list above describes historical package filenames, not repository paths; use the canonical linked table here. No v0.3.6 HTML has been invented and no historical PNG is claimed as newly verified visual evidence.
+All four newly archived HTML files are byte-identical to the supplied/found originals; manifest records provenance. The exact Master filename was found inside RISER_AI_HOMEPAGE_MASTER_V070_PACKAGE.zip and matches both supplied v070 artifacts. The package also contains the original v0.4.2/v0.5.0/v0.6.3 HTML, so none of those sources is missing. The older “File trong gói” list above describes historical package filenames, not repository paths; use the canonical linked table here. No v0.3.6 HTML has been invented and no historical PNG is claimed as newly verified visual evidence.
 
 Runtime inspection confirmed CampaignCategory's eight enum values match the frontend union. CampaignCard/FundingProgress consume campaign API fields; SiteShell retains public and role-aware routes. This records the current implementation, not approval to redesign it. Existing source styles and API contracts are unchanged.
 
@@ -102,8 +102,8 @@ Runtime inspection confirmed CampaignCategory's eight enum values match the fron
 
 **Decision:** **APPROVED — LOW-FIDELITY HOMEPAGE COMPOSITION / DESKTOP 1440px ONLY**. The owner explicitly approved locking v0.7.1b after the Chromium 148 semantic/accessibility and pixel-regression PASS. This decision **supersedes the v0.7.0 assembled-only status for current composition work**, without overwriting its historical record.
 
-**Canonical source:** [Homepage v0.7.1b HTML](./reviews/v0.7.1/homepage-visual-rhythm-v0.7.1b-semantics.html) on PR #10, tested commit `72b55fa19646af0b43913e454951cb0f01734a1e`.  
-**Gate evidence:** [Codex v0.7.1b semantic review](./reviews/v0.7.1/SEMANTICS_V071B_REVIEW.md); Chromium 148.0.7778.96 at 1440×900 DPR1, offline. Report: a11y disclosure state PASS; 1 main and 1 h1; pixel-diff v0.7.1a→v0.7.1b = 0 in closed and expanded states; 15 copy stress cases PASS. These are **recorded test results**, not a claim that this documentation commit reran Chromium.
+**Canonical source:** Homepage v0.7.1b HTML on PR #10, tested commit `72b55fa19646af0b43913e454951cb0f01734a1e`.  
+**Gate evidence:** Codex v0.7.1b semantic review; Chromium 148.0.7778.96 at 1440×900 DPR1, offline. Report: a11y disclosure state PASS; 1 main and 1 h1; pixel-diff v0.7.1a→v0.7.1b = 0 in closed and expanded states; 15 copy stress cases PASS. These are **recorded test results**, not a claim that this documentation commit reran Chromium.
 
 ### Accepted composition constraints
 
@@ -120,7 +120,7 @@ Runtime inspection confirmed CampaignCategory's eight enum values match the fron
 
 The historical v0.7.0 Master stays archived as **ASSEMBLED — PENDING VISUAL APPROVAL**. The historical v0.4.2 Story / v0.5.0 Transparency / v0.6.3 Footer standalone sources retain their provisional *individual styling* status; only their composition as incorporated into v0.7.1b is now approved.
 
-**Next stage:** research Art Direction & prepare High-Fidelity concepts per [research brief](./ART_DIRECTION_RESEARCH_BRIEF_V080.md); **no chosen visual concept and no implementation authorization yet**. Any modification to the approved composition requires a separate owner-scoped change request and a versioned decision log entry.
+**Next stage:** research Art Direction & prepare High-Fidelity concepts per research brief; **no chosen visual concept and no implementation authorization yet**. Any modification to the approved composition requires a separate owner-scoped change request and a versioned decision log entry.
 
 
 ---
@@ -131,11 +131,11 @@ The historical v0.7.0 Master stays archived as **ASSEMBLED — PENDING VISUAL AP
 
 **Decision scope:** visual identity *direction only* (community-first, distinctive, confident typography, semantic connections between real steps/milestones). This is **not** a final visual token, moodboard-asset, High-Fidelity or React approval.
 
-**Research source:** [three v0.8.0 style tiles](./art-direction/v0.8.0/STYLE_TILES_V080.html) and [owner selection log](./art-direction/v0.8.0/DECISION_SCORECARD.md). The earlier tiles proved insufficiently differentiated in final form; **do not treat their candidate palette or fallback-font rendering as approved artwork**.
+**Research source:** three v0.8.0 style tiles and owner selection log. The earlier tiles proved insufficiently differentiated in final form; **do not treat their candidate palette or fallback-font rendering as approved artwork**.
 
-**Next gate:** [B-specific Art Direction refinement brief v0.8.1](./art-direction/v0.8.0/COMMUNITY_SIGNATURE_V081_BRIEF.md). Develop B's signature motif, actual Vietnamese font tests, photo/illustration provenance, purposeful category accents and contrast, then submit desktop style studies for explicit visual approval before creating High-Fidelity.
+**Next gate:** B-specific Art Direction refinement brief v0.8.1. Develop B's signature motif, actual Vietnamese font tests, photo/illustration provenance, purposeful category accents and contrast, then submit desktop style studies for explicit visual approval before creating High-Fidelity.
 
-**Non-negotiable:** the [Homepage Composition Baseline v0.7.1b](./COMPOSITION_BASELINE_V071B.md) stays locked. Preserve 8 first-level categories, A+C card proportions, Story→Transparency transition, keyboard disclosure and page landmark semantics; do not change application runtime CSS, Backend or deployed UI.
+**Non-negotiable:** the Homepage Composition Baseline v0.7.1b stays locked. Preserve 8 first-level categories, A+C card proportions, Story→Transparency transition, keyboard disclosure and page landmark semantics; do not change application runtime CSS, Backend or deployed UI.
 
 **Still pending owner approval:** final brand palette, category HEX values, font choice and scales, images/artwork, icon design, shape, visual textures, radii, shadows, motion, High-Fidelity, React, mobile design and deployment. The token registry's pending values are unchanged.
 

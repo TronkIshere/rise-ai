@@ -13,7 +13,6 @@ The backend already numbers its delivery phases 0–4 (`rise-ai-backend/docs/imp
 1. This file: status labels, decision register, current-state summary.
 2. [04-roadmap.md](04-roadmap.md): find the phase you are implementing and its prerequisites.
 3. The document that phase points to:
-   - [01-module-rename-plan.md](01-module-rename-plan.md) for M1.
    - [02-architecture-and-integration.md](02-architecture-and-integration.md) for contracts, data flow, security (M2–M4, M6, M9).
    - [03-charity-monitoring-requirements.md](03-charity-monitoring-requirements.md) for rules, AI capabilities, review (M5, M7, M8).
 4. [05-acceptance-checklist.md](05-acceptance-checklist.md): tick items only with evidence (command + result).

@@ -142,7 +142,7 @@ Cả bốn điểm đều có việc tương ứng trong [lộ trình](docs/ROAD
 
 ## Ảnh giao diện
 
-> Hai ảnh đầu chụp ngày 2027-01-01 khi ứng dụng nối với Solana devnet, dùng chiến dịch mẫu. Ba ảnh sau chụp ngày 2026-11-21 với dữ liệu kiểm thử giả lập.
+> Hai ảnh đầu chụp ngày 2027-01-01 khi ứng dụng nối với Solana devnet, dùng chiến dịch mẫu. Ba ảnh sau chụp ngày 2027-01-02 ở chế độ mô phỏng, dùng dữ liệu mẫu.
 
 **Chi tiết chiến dịch:** cột mốc, đồng ký độc lập, trạng thái giải ngân trên chain và xác nhận của người nhận.
 
