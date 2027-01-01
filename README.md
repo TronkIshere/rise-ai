@@ -8,6 +8,10 @@ Người quyên góp thường chỉ thấy tổng số tiền và một lời h
 
 [Chương trình trên Explorer](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) · [Lượt chạy trên devnet](docs/solana-devnet-run.md) · [Module Solana](rise-ai-solana/README.md) · [Lộ trình](docs/ROADMAP.md) · [Chạy thử](#chạy-thử)
 
+## Video giới thiệu
+
+Video 1 phút 51 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng là hình 3D minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
+
 ## Xem một khoản giải ngân bị chặn rồi được trả
 
 Lượt chạy thật trên devnet ngày 2027-01-01, giờ Việt Nam. Mỗi dòng mở được trên Explorer.
