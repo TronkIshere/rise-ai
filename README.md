@@ -1,18 +1,38 @@
-![Rise AI: lòng tốt, có bằng chứng. Khóa tiền theo cột mốc, Solana giữ luật, người góp chặn được, AI soi dấu hiệu lạ](pics/banner.jpg)
+<p align="center"><img src="pics/banner.jpg" alt="Rise AI: gây quỹ từ thiện minh bạch trên Solana. Xong việc nào, mở tiền việc đó, Solana giữ luật giải ngân"></p>
+
+<p align="center">
+<img src="https://img.shields.io/badge/Blockchain-Solana%20devnet-0B3528?style=for-the-badge" alt="Blockchain: Solana devnet">
+<img src="https://img.shields.io/badge/Ch%C6%B0%C6%A1ng%20tr%C3%ACnh-Anchor-1F6B4A?style=for-the-badge" alt="Chương trình: Anchor">
+<img src="https://img.shields.io/badge/Backend-Spring%20Boot-2F8F68?style=for-the-badge" alt="Backend: Spring Boot">
+<img src="https://img.shields.io/badge/Giao%20di%E1%BB%87n-React-B34A1E?style=for-the-badge" alt="Giao diện: React">
+</p>
+
+<h3 align="center">Lòng tốt, có bằng chứng. Nền tảng đề nghị, Solana quyết định có giải ngân hay không.</h3>
+
+<p align="center">
+<a href="https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet"><b>Xem chương trình trên Explorer</b></a> ·
+<a href="#xem-một-khoản-giải-ngân-bị-chặn-rồi-được-trả">Giao dịch thật</a> ·
+<a href="#solana-được-dùng-thế-nào">Cách dùng Solana</a> ·
+<a href="#ảnh-giao-diện">Giao diện</a> ·
+<a href="#kiến-trúc">Kiến trúc</a> ·
+<a href="#chạy-thử">Chạy thử</a> ·
+<a href="docs/ROADMAP.md">Lộ trình</a> ·
+<a href="docs/INDEX.md">Tài liệu</a>
+</p>
 
 https://github.com/user-attachments/assets/e0c6260c-abf0-4e80-9fc3-eb82e1f4502e
 
-Video 1 phút 46 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng và ảnh trên banner là hình minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
+Video 1 phút 46 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng là hình minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
 
-# Rise AI
+---
+
+## Dự án làm gì
 
 **Gây quỹ từ thiện theo cột mốc, nơi luật giải ngân do một chương trình trên Solana tự thực thi, kể cả với chính nền tảng.**
 
 Người quyên góp thường chỉ thấy tổng số tiền và một lời hứa. Rise AI chia chiến dịch thành các cột mốc và khóa tiền theo từng cột mốc. Muốn giải ngân phải có minh chứng được chấp nhận, một bên độc lập đồng ký và một khoảng thời gian công khai để phản đối. Nền tảng đề nghị, nhưng không tự mình chuyển được tiền.
 
 > **Môi trường mô phỏng, không có tiền thật.** rVND là token biên nhận (1 đơn vị = 0,01 VND), chạy trên Solana devnet. Mainnet bị từ chối. Chương trình chưa được kiểm toán độc lập. Giám sát AI chỉ cảnh báo, không duyệt, chặn hay giải ngân.
-
-[Chương trình trên Explorer](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) · [Lượt chạy trên devnet](docs/solana-devnet-run.md) · [Module Solana](rise-ai-solana/README.md) · [Lộ trình](docs/ROADMAP.md) · [Chạy thử](#chạy-thử)
 
 ## Xem một khoản giải ngân bị chặn rồi được trả
 
