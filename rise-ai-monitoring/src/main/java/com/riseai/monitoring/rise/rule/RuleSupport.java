@@ -60,7 +60,7 @@ final class RuleSupport {
     }
 
     static String orUnspecified(String value) {
-        return value == null ? "unspecified" : value;
+        return value == null ? "không rõ" : value;
     }
 
     static FindingFact fact(String name, Object value, RiseEnvelope envelope) {

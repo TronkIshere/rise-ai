@@ -45,7 +45,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class RiseMonitoringIntegrationTest {
     static final String KEY = "rise-test-key";
     private static final String MONITOR = "/api/v1/events/monitor";
-    private static final List<String> FORBIDDEN_TERMS = List.of("fraud", "theft", "stole", "criminal", "misuse confirmed", "definitely", "suspicious person");
+    private static final List<String> FORBIDDEN_TERMS = List.of("fraud", "theft", "stole", "criminal", "misuse confirmed", "definitely", "suspicious person",
+            "gian lận", "lừa đảo", "trộm", "biển thủ", "chiếm đoạt", "tội phạm", "chắc chắn");
 
     @Autowired
     MockMvc mockMvc;

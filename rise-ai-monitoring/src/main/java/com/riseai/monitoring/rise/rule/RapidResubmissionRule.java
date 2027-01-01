@@ -97,7 +97,7 @@ public class RapidResubmissionRule implements RiseFindingRule {
                 List.of(RuleSupport.fact("rejectedRequestId", RuleSupport.code(rejection.requestId()), source),
                         RuleSupport.fact("minutesSinceRejection", minutes, source),
                         RuleSupport.fact("rejectionsInWindow", rejectionsInWindow, source)),
-                "A new disbursement request was made " + minutes + " minute(s) after a rejected request on the same milestone. Corrected resubmissions are common; a reviewer should check what changed since the rejection.",
+                "Có đề nghị giải ngân mới sau " + minutes + " phút kể từ khi một đề nghị ở cùng cột mốc bị từ chối. Nộp lại sau khi sửa là việc thường gặp; người kiểm tra nên xem điều gì đã thay đổi.",
                 RecommendedAction.REVIEW_EVIDENCE);
     }
 }

@@ -54,8 +54,17 @@ public class ManualAdjustmentRule implements RiseFindingRule {
                 "ESCROW_ADJUSTMENT", adjustmentId, null,
                 List.of(RuleSupport.fact("direction", RuleSupport.direction(envelope.text("direction")), envelope),
                         RuleSupport.fact("amount", amount.toPlainString(), envelope), RuleSupport.fact("currency", RuleSupport.currency(envelope.text("currency")), envelope)),
-                "A manual escrow " + RuleSupport.orUnspecified(RuleSupport.direction(envelope.text("direction"))).toLowerCase() + " adjustment of " + amount.toPlainString() + " "
-                        + RuleSupport.orUnspecified(RuleSupport.currency(envelope.text("currency"))) + " was applied under dual control. Recorded for oversight of administrative changes to ledger balances.",
+                "Sổ ký quỹ được điều chỉnh thủ công (" + directionText(envelope.text("direction")) + ") " + amount.toPlainString() + " "
+                        + RuleSupport.orUnspecified(RuleSupport.currency(envelope.text("currency"))) + ", đã qua hai người duyệt. Ghi nhận để theo dõi các thay đổi số dư do quản trị viên thực hiện.",
                 large ? RecommendedAction.REVIEW_ADMIN_ACTION : RecommendedAction.NONE_INFORMATIONAL));
+    }
+
+    private static String directionText(String direction) {
+        return switch (RuleSupport.orUnspecified(direction)) {
+            case "CREDIT" -> "ghi tăng";
+            case "DEBIT" -> "ghi giảm";
+            case "NEUTRAL" -> "không đổi số dư";
+            default -> "không rõ hướng";
+        };
     }
 }

@@ -57,7 +57,7 @@ public class RepeatedRequestsRule implements RiseFindingRule {
         return List.of(RuleSupport.finding(ID, getVersion(), envelope, FindingCategory.DISBURSEMENT_PATTERN, Severity.LOW,
                 "MILESTONE", milestoneId, null,
                 List.of(RuleSupport.fact("requestCount", count, envelope), RuleSupport.fact("reviewThreshold", limit, envelope)),
-                "This milestone has received " + count + " disbursement requests. Partial disbursements are normal; many separate requests can still be worth a look at the overall milestone spending.",
+                "Cột mốc này đã có " + count + " đề nghị giải ngân. Giải ngân từng phần là bình thường; khi có nhiều đề nghị tách rời, nên xem lại tổng chi của cột mốc.",
                 RecommendedAction.REVIEW_EVIDENCE));
     }
 }

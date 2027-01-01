@@ -11,7 +11,7 @@ import { AdminMonitoringNav } from '@/components/ui/AdminMonitoringNav';
 import { Input } from '@/components/ui/Input';
 import { RecordPagination } from '@/components/ui/RecordPagination';
 import { StatusMessage } from '@/components/ui/StatusMessage';
-import { findingStatusText, reviewStates, severityStates, severityText, countText, timeText, shortRef } from '@/lib/monitoring-display';
+import { findingStatusText, recommendedActionText, reviewStates, severityStates, severityText, countText, timeText, shortRef } from '@/lib/monitoring-display';
 import { assessRulePrecision, ruleCount } from '@/lib/rule-precision-display';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -70,7 +70,7 @@ export function AdminMonitoringPage(){
           <h3 className="monitoring-finding-title">{item.explanation??'Chưa có mô tả phát hiện'}</h3>
           {item.recommendedAction && <div className="monitoring-finding-guidance">
             <p className="monitoring-finding-guidance-label">Hướng kiểm tra đề xuất</p>
-            <p className="monitoring-finding-copy">{item.recommendedAction}</p>
+            <p className="monitoring-finding-copy">{recommendedActionText(item.recommendedAction)}</p>
           </div>}
           <div className="monitoring-finding-meta">
             <dl className="monitoring-finding-related">
