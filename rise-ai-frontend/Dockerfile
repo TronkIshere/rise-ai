@@ -8,6 +8,8 @@ COPY . .
 # Read ONLY the authoritative OpenAPI file from the isolated Backend contract build context.
 # Its sibling path matches scripts/verify-contract.mjs; no duplicated frontend snapshot.
 COPY --from=backend_contract openapi-v1.json /rise-ai-backend/docs/api/openapi-v1.json
+# The program interface, which scripts/escrow-program.test.mjs compares with the browser instructions.
+COPY --from=program_idl campaign_escrow.json /rise-ai-solana/idl/campaign_escrow.json
 # Same-origin /api proxy in the runtime container; no localhost API URL baked into assets.
 ENV VITE_API_BASE_URL=""
 RUN npm run verify

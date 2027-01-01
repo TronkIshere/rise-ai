@@ -86,6 +86,7 @@ services:
       context: ./rise-ai-frontend
       additional_contexts:
         backend_contract: ./rise-ai-backend/docs/api
+        program_idl: ./rise-ai-solana/idl
     container_name: rise-ai-frontend
     restart: unless-stopped
     security_opt: ["no-new-privileges:true"]
