@@ -1,3 +1,9 @@
+![Rise AI: lòng tốt, có bằng chứng. Khóa tiền theo cột mốc, Solana giữ luật, người góp chặn được, AI soi dấu hiệu lạ](pics/banner.jpg)
+
+https://github.com/user-attachments/assets/e0c6260c-abf0-4e80-9fc3-eb82e1f4502e
+
+Video 1 phút 46 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng và ảnh trên banner là hình minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
+
 # Rise AI
 
 **Gây quỹ từ thiện theo cột mốc, nơi luật giải ngân do một chương trình trên Solana tự thực thi, kể cả với chính nền tảng.**
@@ -7,12 +13,6 @@ Người quyên góp thường chỉ thấy tổng số tiền và một lời h
 > **Môi trường mô phỏng, không có tiền thật.** rVND là token biên nhận (1 đơn vị = 0,01 VND), chạy trên Solana devnet. Mainnet bị từ chối. Chương trình chưa được kiểm toán độc lập. Giám sát AI chỉ cảnh báo, không duyệt, chặn hay giải ngân.
 
 [Chương trình trên Explorer](https://explorer.solana.com/address/Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV?cluster=devnet) · [Lượt chạy trên devnet](docs/solana-devnet-run.md) · [Module Solana](rise-ai-solana/README.md) · [Lộ trình](docs/ROADMAP.md) · [Chạy thử](#chạy-thử)
-
-## Video giới thiệu
-
-https://github.com/user-attachments/assets/e0c6260c-abf0-4e80-9fc3-eb82e1f4502e
-
-Video 1 phút 46 giây, tiếng Việt. Có thêm [bản Full HD](https://github.com/TronkIshere/rise-ai/releases/download/video-gioi-thieu/Video_RiseAI.mp4). Giao dịch bị từ chối trong video là giao dịch thật trên Solana devnet; chiếc thùng là hình 3D minh họa, giọng đọc do máy tạo. Nhạc: "Discovery" của [Scott Buckley](https://www.scottbuckley.com.au), giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), đã cắt ghép.
 
 ## Xem một khoản giải ngân bị chặn rồi được trả
 
