@@ -59,16 +59,17 @@ rise:
     currency: VND
     dispute-auto-hold: true
     engine: ${RISE_ESCROW_ENGINE:simulated}
-  avalanche:
-    # Isolated public Fuji reader: no HTTP mutations, background jobs or chain dispatch.
-    read-only: ${RISE_AVALANCHE_READ_ONLY:false}
-    gateway-url: ${RISE_AVALANCHE_GATEWAY_URL:http://localhost:8082}
-    internal-api-key: ${RISE_AVALANCHE_INTERNAL_API_KEY:}
-    beneficiary-address: ${RISE_AVALANCHE_BENEFICIARY_ADDRESS:}
-    release-delay: ${RISE_AVALANCHE_RELEASE_DELAY:PT24H}
-    data-api-url: ${RISE_AVALANCHE_DATA_API_URL:https://data-api.avax.network/v1}
-    data-api-key: ${RISE_AVALANCHE_DATA_API_KEY:}
-    reserves-max-age: ${RISE_AVALANCHE_RESERVES_MAX_AGE:P7D}
+  solana:
+    # A public read-only instance: no HTTP mutations, background jobs or chain dispatch.
+    read-only: ${RISE_SOLANA_READ_ONLY:false}
+    gateway-url: ${RISE_SOLANA_GATEWAY_URL:http://localhost:8082}
+    internal-api-key: ${RISE_SOLANA_INTERNAL_API_KEY:}
+    beneficiary-address: ${RISE_SOLANA_BENEFICIARY_ADDRESS:}
+    release-delay: ${RISE_SOLANA_RELEASE_DELAY:PT24H}
+    # Shown to every browser, so never a URL with a private API key.
+    public-rpc-url: ${RISE_SOLANA_PUBLIC_RPC_URL:https://api.devnet.solana.com}
+    explorer-tx-url: ${RISE_SOLANA_EXPLORER_TX_URL:}
+    reserves-max-age: ${RISE_SOLANA_RESERVES_MAX_AGE:P7D}
   simulation:
     donation-confirmation-enabled: true
   seed:

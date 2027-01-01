@@ -1,9 +1,9 @@
 import { apiRequest } from './client';
 
 export interface ChainConfig {
-  onChain: boolean; available: boolean; network?: string | null; chainId?: number | null;
-  escrowContract?: string | null; tokenContract?: string | null; anchorContract?: string | null;
-  contractVersion?: string | null; paused?: boolean | null; tokenKind?: string | null;
+  onChain: boolean; available: boolean; network?: string | null;
+  programAddress?: string | null; mintAddress?: string | null; beneficiaryAddress?: string | null;
+  programVersion?: string | null; paused?: boolean | null; rpcUrl?: string | null;
   coSignerAddress?: string | null;
   guardianAddress?: string | null; guardianHoldMaxSeconds?: number | null;
   explorerTxUrl?: string | null; explorerAddressUrl?: string | null;
@@ -29,9 +29,9 @@ export interface ChainAnchor {
   kind: string; status: string; anchoredRoot?: string | null;
   anchoredRecordCount?: number | null; anchoredAt?: string | null;
   recomputedRoot?: string | null; currentRecordCount?: number | null;
-  txHash?: string | null; explorerUrl?: string | null;
+  txHash?: string | null; explorerUrl?: string | null; address?: string | null;
 }
-export interface ChainAnchors { onChain: boolean; anchorContract?: string | null; anchors: ChainAnchor[] }
+export interface ChainAnchors { onChain: boolean; anchors: ChainAnchor[] }
 export interface ChainReserves {
   onChain: boolean; available: boolean; attested: boolean;
   period?: number | null; attestedAt?: string | null; attester?: string | null;
@@ -41,11 +41,11 @@ export interface ChainReserves {
 }
 export interface ChainActivityItem {
   txHash: string; method: string; signer: string; from: string; timestamp: string;
-  blockNumber: number; success: boolean; check: string;
+  slot: number; success: boolean; check: string;
   rvndToBeneficiary?: number | null; explorerUrl?: string | null;
 }
 export interface ChainActivity {
-  onChain: boolean; available: boolean; source?: string | null; escrowContract?: string | null;
+  onChain: boolean; available: boolean; source?: string | null; programAddress?: string | null;
   items: ChainActivityItem[]; nextPageToken?: string | null; unrecordedCount: number;
 }
 export const getChainConfig=()=>apiRequest<ChainConfig>('/api/v1/transparency/chain');
@@ -56,16 +56,7 @@ export const getChainActivity=(token:string|null)=>apiRequest<ChainActivity>(
   ('/api/v1/transparency/activity'+(token?'?pageToken='+encodeURIComponent(token):'')) as `/api/v1/transparency/${string}`
 );
 
-/** Only link to the explicitly requested, trusted Fuji explorer. Never trust arbitrary API URLs. */
-export function safeSnowtrace(raw:string|null|undefined):string|null {
-  if (!raw) return null;
-  try {
-    const url = new URL(raw);
-    const host = url.hostname.toLowerCase();
-    return url.protocol==='https:' && (host==='testnet.snowtrace.io'||host==='snowtrace.io') ? url.href : null;
-  } catch { return null; }
-}
-export const isFuji=(config:ChainConfig|undefined)=>Boolean(config?.onChain && config.available && config.chainId===43113);
+export const isDevnet=(config:ChainConfig|undefined)=>Boolean(config?.onChain && config.available && config.network==='DEVNET');
 const chainStatusVi:Record<string,string>={
   AWAITING_CO_SIGN:'Chờ xác nhận đồng thuận',
   NOT_ON_CHAIN:'Chưa ghi lên blockchain', PENDING:'Đang chờ gửi lệnh',

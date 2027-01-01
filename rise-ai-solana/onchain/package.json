@@ -1,0 +1,14 @@
+{
+  "name": "rise-ai-onchain-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "initialize:devnet": "node scripts/initialize.mjs devnet",
+    "initialize:local": "node scripts/initialize.mjs local"
+  },
+  "dependencies": {
+    "@solana-program/system": "^0.16.0",
+    "@solana-program/token-2022": "^0.21.0",
+    "@solana/kit": "^8.7.0"
+  }
+}

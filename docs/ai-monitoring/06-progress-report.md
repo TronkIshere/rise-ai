@@ -151,7 +151,7 @@ Requested by the owner: organize both Spring Boot modules by technical layer. De
 
 ## 10. Remaining blockchain-independent work (2026-10-29)
 
-Scope: the unfinished MVP-adjacent items that need no Avalanche integration. No commits were made.
+Scope: the unfinished MVP-adjacent items that need no blockchain integration. No commits were made.
 
 **Backend**
 - `GET /api/v1/admin/monitoring/findings/precision` (ADMIN): per `ruleId` counts of OPEN, ACKNOWLEDGED, CONCERN_CONFIRMED and DISMISSED findings, and `precision = confirmed / (confirmed + dismissed)`, or null when nothing is decided. Read-only; findings stay advisory. Files: `RulePrecisionResponse`, `MonitoringFindingRepository`, `FindingService(Impl)`, `FindingController`; OpenAPI snapshot regenerated (67 additions, 0 deletions); asserted in `OutboxRelayIntegrationTest`.
@@ -179,9 +179,8 @@ Scope: the unfinished MVP-adjacent items that need no Avalanche integration. No 
 - M3.5 / M4.5 concurrency tests, M5.8 simulator Rise scenarios, M2.2 / M2.4 JSON Schema fixtures (no schema-validator dependency approved), M10.5 full business-table checksum, M9.3 backend-side log test.
 - M10.7: the CI workflow has not run on a CI runner. M9.5: the runbook has not been drilled.
 - D12 thresholds remain placeholders.
-- Avalanche (backend Phase 3): untouched, see `rise-ai-backend/docs/phase-3-avalanche.md` and ADR-005.
 
-**Next eligible work:** decide D5/D6/D13 and start M8; run CI once; drill the runbook; then Phase 3 (Avalanche) when an environment and contracts exist.
+**Next eligible work:** decide D5/D6/D13 and start M8; run CI once; drill the runbook; then Phase 3 (on-chain escrow).
 
 ## 11. Decisions D5, D6, D13, D12 and the second continuation session (2026-10-29)
 
@@ -220,7 +219,6 @@ M9.5 therefore stays open.
 - **JSON Schema fixtures (M2.2, M2.4):** a schema validator would be a new dependency. An equivalent contract test over generated fixtures was not built.
 - **CI (M10.7):** `.github/workflows/ci.yml` cannot run here (no GitHub runner). The same commands ran locally (backend `mvn clean test`, monitor `./mvnw clean package`, `docker compose build`) and passed. Simulator tests were not rerun this session.
 - **Evaluation gate (M8.5), D12 values, real alert target, other drill procedures:** see above.
-- **Avalanche (Phase 3):** untouched.
 
 ### 11.6 Verification (executed 2026-10-29, JDK 21)
 | Check | Result |
@@ -290,7 +288,6 @@ Business-table checksum (`monitoringAndReviewActivityNeverChangeBusinessTables`)
 ### 12.8 Blockers and next work
 - Owner: sign-off on D5/D6/D13; D12 values (proposal in `08-d12-threshold-proposal.md`); alert destination; JSON Schema dependency; model choice and whether notes are produced asynchronously.
 - Then: the 200-scenario note evaluation gate; relative thresholds (backend payload change); alert outbox if reliability matters; first CI run on GitHub; a second ADMIN account in the demo data for the review drill.
-- Avalanche (Phase 3) untouched.
 
 ## 13. Fourth continuation session (2026-10-30)
 
@@ -318,7 +315,6 @@ The 90 s margin is arithmetic from the defaults, not a measured run with a real 
 ### 13.3 Not done this session
 - The Rise rules and the 20 scenarios were not re-audited line by line; the earlier mismatch check (19/20 with a wrong DB-01 threshold) is the only sensitivity evidence.
 - No runbook, alerting, security or JSON Schema work; the blockers in 12.8 are unchanged. No D12 value, alert destination, model or dependency was chosen.
-- Avalanche untouched.
 
 ## 14. Fifth continuation session (2026-10-30, resumed after an interrupted session)
 
@@ -348,7 +344,6 @@ A monitor started in an earlier session is still running (`java -jar rise-ai-mon
 ### 14.4 Remaining
 - Owner: D12 values, alert destination, model choice, approval of the validator dependency.
 - Not done: `finding.v1.schema.json` (M2.4); the 200-scenario AI gate (M8.5) with `ai_note_eval.py`; backend log-capture test (M9.3); re-run of package, simulator and Rise suite after stopping PID 21016; first GitHub Actions run.
-- Avalanche (Phase 3) untouched.
 
 ## 15. Sixth continuation session (2026-10-30): audit, schema, evaluation, hardening
 
@@ -380,7 +375,7 @@ Remaining: DP-01 misses a release delivered after the dispute event (DB-02 has s
 | Validator dependency | `com.networknt:json-schema-validator` 1.5.6, test scope in both modules | Keep | Owner sign-off |
 
 ### 15.5 Open
-Technical: first GitHub Actions run; 200-scenario evaluation; DP-01 reverse-order projection (optional). Approval: the four decisions above. Avalanche (Phase 3) untouched; it is not the only remaining item while these stay open.
+Technical: first GitHub Actions run; 200-scenario evaluation; DP-01 reverse-order projection (optional). Approval: the four decisions above. The on-chain phase is not the only remaining item while these stay open.
 
 ### 15.6 Final pre-commit verification (2026-10-30, real tree)
 | Step | Command | Exit | Result |

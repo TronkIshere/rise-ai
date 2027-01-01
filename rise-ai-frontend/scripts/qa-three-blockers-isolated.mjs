@@ -2,7 +2,7 @@
 // Three formerly BLOCKED acceptance cases. Real Backend HTTP + disposable MySQL + Chromium 1440x900 DPR1.
 // Seeded Donor dispute and Creator draft come from the existing backend DemoDataSeeder.
 // Admin finding is EXPLICITLY a synthetic QA fixture in disposable MySQL, not Monitoring evidence.
-// No mock/intercept, no Fuji, no shared Demo mutations, no unapproved finding-review writes.
+// No mock/intercept, no devnet, no shared Demo mutations, no unapproved finding-review writes.
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';

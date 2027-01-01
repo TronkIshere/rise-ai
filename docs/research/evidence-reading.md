@@ -8,7 +8,7 @@ Minh chứng hiện chỉ là metadata. Bảng `evidence_records` lưu tiêu đ�
 
 - không phát hiện được khi tổng hóa đơn nhỏ hơn số tiền xin giải ngân;
 - luật EV-01 chỉ bắt file trùng y hệt (cùng SHA-256); in lại hay scan lại cùng một hóa đơn là ra hash khác;
-- contract chỉ chứng minh được hash không đổi sau khi neo, không chứng minh nội dung là thật (`rise-ai-avalanche/README.md`, mô hình tin cậy).
+- chương trình on-chain chỉ chứng minh được hash không đổi sau khi neo, không chứng minh nội dung là thật (`rise-ai-solana/README.md`, mô hình tin cậy).
 
 ## Điều kiện tiên quyết: lưu được file
 

@@ -5,25 +5,26 @@ import { listCampaignMilestones } from '@/api/campaigns';
 import { ApiError } from '@/api/client';
 import type { DonationResponse, DonorChainDisputeResponse } from '@/api/contracts';
 import { getDonationChainDispute, openChainDispute } from '@/api/donor';
-import { getCampaignChain, safeSnowtrace, type ChainConfig } from '@/api/transparency';
+import { getCampaignChain, type ChainConfig } from '@/api/transparency';
 import { useAuth } from '@/auth/auth-context';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
-import { disputeMilestoneIds, disputeProof, supportsDonorDisputes } from '@/lib/donor-chain-dispute';
+import { disputeMilestoneIds, disputeProof } from '@/lib/donor-chain-dispute';
+import { explorerLink } from '@/lib/solana-explorer';
 import { isCountedDonation, refundableAmount } from '@/lib/donor-display';
 
 function statusNotice(status: DonorChainDisputeResponse['status'] | undefined, relayStatus?: DonorChainDisputeResponse['relayStatus']) {
   switch (status) {
-    case 'OPEN': return { tone: 'amber', icon: Clock3, title: 'Đang tranh chấp on-chain', detail: 'Contract xác nhận tranh chấp của cột mốc này còn mở.' };
-    case 'EXPIRED_OPEN': return { tone: 'amber', icon: Clock3, title: 'Đã hết thời hạn · còn mở', detail: 'Đã đến hạn theo thời gian on-chain. Tranh chấp vẫn còn hiệu lực cho tới khi contract ghi nhận đóng.' };
-    case 'CLOSED': return { tone: 'mint', icon: ShieldCheck, title: 'Đã đóng on-chain', detail: 'Contract xác nhận tranh chấp này đã đóng. Cột mốc có thể vẫn chịu điều kiện giải ngân khác.' };
-    case 'UNVERIFIABLE': return { tone: 'cyan', icon: Info, title: 'Không thể xác minh trạng thái on-chain', detail: 'Chưa lấy được trạng thái từ contract. Hãy kiểm tra lại.' };
+    case 'OPEN': return { tone: 'amber', icon: Clock3, title: 'Đang tranh chấp on-chain', detail: 'Chương trình xác nhận tranh chấp của cột mốc này còn mở.' };
+    case 'EXPIRED_OPEN': return { tone: 'amber', icon: Clock3, title: 'Đã hết thời hạn · còn mở', detail: 'Đã đến hạn theo thời gian on-chain. Tranh chấp vẫn còn hiệu lực cho tới khi chương trình ghi nhận đóng.' };
+    case 'CLOSED': return { tone: 'mint', icon: ShieldCheck, title: 'Đã đóng on-chain', detail: 'Chương trình xác nhận tranh chấp này đã đóng. Cột mốc có thể vẫn chịu điều kiện giải ngân khác.' };
+    case 'UNVERIFIABLE': return { tone: 'cyan', icon: Info, title: 'Không thể xác minh trạng thái on-chain', detail: 'Chưa lấy được trạng thái từ chương trình. Hãy kiểm tra lại.' };
     case 'UNCONFIRMED':
       switch (relayStatus) {
         case 'PENDING': return { tone: 'cyan', icon: Info, title: 'Backend đã tiếp nhận yêu cầu', detail: 'Yêu cầu đang ở hàng đợi. Chưa có xác nhận on-chain.' };
-        case 'SUBMITTED': return { tone: 'cyan', icon: Info, title: 'Đã phát giao dịch, đang chờ xác nhận', detail: 'Chưa thấy tranh chấp ở block đã kiểm tra.' };
-        case 'FAILED': return { tone: 'coral', icon: CircleAlert, title: 'Lần gửi đến chain không thành công', detail: 'Chưa thấy tranh chấp ở block đã kiểm tra. Bạn có thể thử lại.' };
-        default: return { tone: 'cyan', icon: Info, title: 'Chưa xác nhận tranh chấp on-chain', detail: 'Chưa thấy tranh chấp của cột mốc này ở block đã kiểm tra.' };
+        case 'SUBMITTED': return { tone: 'cyan', icon: Info, title: 'Đã phát giao dịch, đang chờ xác nhận', detail: 'Chưa thấy tranh chấp ở slot đã kiểm tra.' };
+        case 'FAILED': return { tone: 'coral', icon: CircleAlert, title: 'Lần gửi đến chain không thành công', detail: 'Chưa thấy tranh chấp ở slot đã kiểm tra. Bạn có thể thử lại.' };
+        default: return { tone: 'cyan', icon: Info, title: 'Chưa xác nhận tranh chấp on-chain', detail: 'Chưa thấy tranh chấp của cột mốc này ở slot đã kiểm tra.' };
       }
     default: return null;
   }
@@ -44,7 +45,7 @@ export function DonorChainDispute({ donation, config }: { donation: DonationResp
   const inFlight = useRef(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const chainSupported = supportsDonorDisputes(config);
+  const chainSupported = config.onChain && config.available;
   const canRead = Boolean(chainSupported && donationId && campaignId && disputeRoot && isCountedDonation(donation.donationStatus));
   const canDispute = canRead && refundableAmount(donation.amount, donation.refundedAmount) > 0;
   const enabled = expanded && canRead;
@@ -73,10 +74,8 @@ export function DonorChainDispute({ donation, config }: { donation: DonationResp
   const notice = statusNotice(status, relayStatus);
   const NoticeIcon = notice?.icon;
   const chainConfirmed = status === 'OPEN' || status === 'EXPIRED_OPEN' || status === 'CLOSED';
-  const explorer = config.chainId === 43113 && /^0x[\da-f]{64}$/i.test(current?.relayTxHash ?? '')
-    ? safeSnowtrace((config.explorerTxUrl ?? '').replace(/\/?$/, '/') + current?.relayTxHash) : null;
-  const address = config.escrowContract?.match(/^0x[\da-f]{40}$/i)?.[0];
-  const escrow = config.chainId === 43113 && address ? safeSnowtrace((config.explorerAddressUrl ?? '').replace(/\/?$/, '/') + address) : null;
+  const explorer = explorerLink(config.explorerTxUrl, current?.relayTxHash);
+  const escrow = explorerLink(config.explorerAddressUrl, config.programAddress);
   const contributionVerified = !chain.isError && chain.data?.onChain === true && chain.data.campaignId === campaignId &&
     chain.data.transactions?.some(transaction => transaction.action === 'contribution' && transaction.referenceId === donationId && transaction.status === 'CONFIRMED');
   const maySend = canDispute && contributionVerified && status === 'UNCONFIRMED' &&
@@ -193,10 +192,10 @@ export function DonorChainDispute({ donation, config }: { donation: DonationResp
             onClick={() => void refresh()}>Kiểm tra trạng thái</Button>
           <details className="donor-dispute-evidence"><summary>Đối chiếu cam kết công khai</summary>
             <p>Cam kết là dữ liệu công khai, khác mã bí mật.</p><code className="donor-dispute-code">{disputeRoot}</code>
-            {escrow && <a href={escrow} target="_blank" rel="noreferrer">Xem contract trên Snowtrace <ArrowUpRight size={14} aria-hidden="true"/></a>}
+            {escrow && <a href={escrow} target="_blank" rel="noreferrer">Xem chương trình trên Solana Explorer <ArrowUpRight size={14} aria-hidden="true"/></a>}
           </details>
           {escrow && <details className="donor-dispute-evidence"><summary>Tự gửi bằng ví</summary>
-            <p>Contract hỗ trợ gửi bằng chứng của riêng cột mốc qua <code>openDonorDispute</code>. Chỉ gửi bằng chứng dẫn xuất, giữ mã gốc trên thiết bị của bạn.</p>
+            <p>Chương trình hỗ trợ gửi bằng chứng của riêng cột mốc qua <code>open_donor_dispute</code>. Chỉ gửi bằng chứng dẫn xuất, giữ mã gốc trên thiết bị của bạn.</p>
           </details>}
         </div>}
     </div>

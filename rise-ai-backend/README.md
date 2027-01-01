@@ -82,7 +82,7 @@ Existing accounts and organizations must match the expected demo identities befo
 Any existing campaign skips initialization. The six campaign scenarios and their related transactions run together
 in a single database transaction. Restarting does not restore renamed or removed demo rows in populated tables.
 Use a fresh local database for a complete demo. Set `RISE_SEED_ENABLED=false` outside the demo.
-Fuji read-only mode disables the seeder.
+Public read-only mode (`rise.solana.read-only`) disables the seeder.
 
 ## Reset demo data
 `docker compose down -v && docker compose up -d`, then restart the app.

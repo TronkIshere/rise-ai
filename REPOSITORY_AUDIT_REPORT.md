@@ -29,7 +29,7 @@
   - Five visibility tightenings.
 - **Verified with Docker:**
   - Backend: 204 tests, of which 2 are a pre-existing flaky pair that fails intermittently on unmodified HEAD too (§13).
-  - Gateway 118/0 failures, monitoring 223/223, simulator 43/43, Foundry 93/93, Fuji read-only 14/14.
+  - Monitoring 223/223, simulator 43/43.
   - After rebasing onto `origin/master`: backend 210/210, gateway 125/0 failures, monitoring 223/223, simulator 43/43, frontend 40/40, and 0 visual differences (§13).
   - Docker E2E 61/61, deploy smoke PASS.
   - Frontend `npm run verify` PASS.
@@ -41,7 +41,6 @@
 | Module | Stack | Role |
 |---|---|---|
 | `rise-ai-backend/` | Spring Boot 3.3.5, Java 21, JPA, Flyway (V1–V13), MySQL 8.4, Lombok | Business logic, ledger, outbox, REST `/api/v1` (133 operations) |
-| `rise-ai-avalanche/` | Spring Boot 3.5, web3j 6.1.0. `contracts/`: Foundry, Solidity 0.8.38, OpenZeppelin 5.7.0 | Chain gateway (signing, nonce, tx tracking, log scanning) and 3 contracts |
 | `rise-ai-monitoring/` | Spring Boot 3.5, Java 21, H2, Flyway, optional Ollama. `test-simulator/` is a separate Maven project | Deterministic rules (6 generic, 8 charity) and findings |
 | `rise-ai-frontend/` | React 19, Vite 6, TypeScript 5.8, Tailwind CSS 4.1 (`@tailwindcss/vite`), react-router 7, TanStack Query | SPA served by Nginx |
 | `contracts/` | JSON Schemas | Event envelope and finding contracts, read by backend and monitoring tests |
@@ -94,7 +93,6 @@ Environment notes:
 | R2 | `OnchainViews.tsx` | `DonationReceiptNote` and `.chain-receipt*` CSS | No callers |
 | R3 | `public/b2-home/story-human.jpg`, `story-portrait.jpg` | Unreferenced images (187,187 bytes) | 0 references. Identical originals stay in the approved design package. |
 | R4–R7 | Monitoring and simulator | `RuleSupport.ENUM_TEXT/enumText()`, `FindingNotePrompt.VERSION`, `CoreContract.SRC_CORRELATION`, `ReportWriter.getDirectory()` | 0 callers |
-| R8–R11 | Gateway | `ScanRepository.eventsForEscrow`, `ChainClient.latestBlockTimestamp/receiptLogs`, `AvalancheProperties.signersEnabled()`, test `AnvilRpc.blockTimestamp` | Declarations only |
 | R12–R13 | Backend | `OutboxEventRepository.findByEventId`; 2 unused test imports | Declarations only |
 | R14 | 6 stylesheets | 112 dead rules | Class names absent from all sources |
 
@@ -104,7 +102,6 @@ Environment notes:
 |---|---|---|
 | F1 | `rise-ai-monitoring/test-simulator/README.md` | Broken anchor fixed |
 | F2–F3 | `.gitignore` | Comment corrected; local QA, evidence and backup outputs ignored |
-| F4 | `rise-ai-avalanche/contracts/deployments/README.md` | States that `AVALANCHE_FUJI.json` is tracked on purpose |
 | F5 | `docs/design/README.md` | Points to the current approved B2 v1.3.2 baseline |
 | F6 | `src/api/transparency.ts` | `chainStatusVi` no longer exported |
 
@@ -120,13 +117,12 @@ Environment notes:
 | U6 | Backend test dependencies `spring-security-test`, `org.testcontainers:junit-jupiter` | **REVIEW_REQUIRED, retained.** No test source references them and the build compiles without them. The full suite then showed 3 failures, all clock races in `AlertDeliveryIntegrationTest`/`OutboxRelayIntegrationTest`. A/B runs showed the same classes failing on the original pom as well (§13), but a clean 204/204 without them was not achieved, so the removal was rolled back. |
 | U7 | Monitoring error code 9000 vs 9999 | **Fixed.** 9999 (`INTERNAL_ERROR`) is canonical: `MONITORING_FAILED(9000)` was never thrown since import `c48edd3`. Removed the constant. Aligned `API_CONTRACT.md`, `EVENT_LIFECYCLE.md`, the monitoring README and `rise-ai-backend/docs/event-contracts.md`. Changed the backend's `MonitoringClient.RETRYABLE_CODES` from 9000 to 9999; the backend retries any 5xx anyway. |
 | U8 | Gateway test-only seams (`SubmissionService.speedUp`, `Eip712Digest`, `Signature.toHex`, `ScanRepository.events()`) | **KEEP.** Planned milestone features or test seams. |
-| U9 | `RiseAnchor`/`RiseVND` ABIs; the two `deploy-local.sh` scripts | **KEEP.** The ABIs are published artifacts written by `export-artifacts.sh`. The scripts differ: a host CLI, and a compose container with an idempotency check and a chain-31337 guard. |
 | U10 | `rise-ai-backend/docker-compose.yml` `container_name: rise-ai-mysql` clashed with the root stack | **Fixed:** renamed to `rise-ai-mysql-dev`. Compose config validates; the named volume is unchanged, so no data moves. |
-| U11 | `.env.example` missing optional overrides | **Fixed:** a commented block documents `RISE_FRONTEND_HTTP_PORT`, `RISE_CORS_ALLOWED_ORIGINS` (change both together), `RISE_BACKEND_MONITORING_KEY`, `RISE_MONITORING_PREVIOUS_SERVICE_KEY`, `RISE_AVALANCHE_BENEFICIARY_ADDRESS` and `RISE_AVALANCHE_RELEASE_DELAY`. |
+| U11 | `.env.example` missing optional overrides | **Fixed:** a commented block documents `RISE_FRONTEND_HTTP_PORT`, `RISE_CORS_ALLOWED_ORIGINS` (change both together), `RISE_BACKEND_MONITORING_KEY`, and `RISE_MONITORING_PREVIOUS_SERVICE_KEY`. |
 | U12 | `rise-ai-frontend/.env.example` upstream `:18082` was easy to misread | **Fixed:** comment explains it targets a separately run backend; the root stack serves the backend on 8080. |
 | U13 | Interface surface | **Fixed:** `CampaignService.isVisible/isOwnerOrAdmin` and `UserService.load` were removed from the interfaces and made `private` in the implementations; `MonitoringClient.toMonitorRequest` is now `private`. `RuleEvaluation.hasFlags` is kept (used by tests). |
 | U14 | `.claude/settings.json` | **KEEP unchanged.** Valid and not machine-specific. Declaring a third-party plugin marketplace for everyone is a team trust decision. |
-| U15 | Backup scripts cover only `rise_ai` | **Documented** in `docs/ai-monitoring/07-operations-runbook.md`: use `RISE_DB_NAME=avalanche_gateway` for the gateway. The monitoring H2 and Anvil volumes are not covered. |
+| U15 | Backup scripts cover only `rise_ai` | **Documented** in `docs/ai-monitoring/07-operations-runbook.md`: the gateway database needs its own run with `RISE_DB_NAME`. The monitoring H2 volume is not covered. |
 | U16 | Duplicated identifier regex in monitoring | **Fixed:** `RiseFindingEngine.STORABLE_ID` now compiles `PlatformConstants.IDENTIFIER_REGEX`. |
 
 ### Phase 2 deep audit: additional removals
@@ -134,7 +130,6 @@ Environment notes:
 - **Gateway:**
   - The `/addresses/validate` endpoint, `Dtos.AddressValidation` and its import: no consumer, test or doc since `84b36b5`; the gateway is internal (127.0.0.1, API key).
   - `ScanCoordinator.lastResult()`.
-  - (A fold of the 3-argument `ChainClient.call` overload was dropped during the rebase: upstream PR #49 now uses it to simulate sender-dependent reverts.)
 - **Monitoring:**
   - The `ApplicationException.params` field.
   - The unread `OllamaChatResponse` fields `model`/`done`/`doneReason` and `OllamaModel` fields other than `name` (Jackson ignores unknown properties).
@@ -262,7 +257,7 @@ No token value was changed. The 13 semantic `@theme` colors, `--radius-card` and
 | Frontend | Donor labels can render `undefined`. **Fixed in Phase 4** (§16) |
 | Frontend | The countdown can show "60 phút" instead of rolling over. **Fixed in Phase 4** (§16) |
 | Frontend | The global font `'Be Vietnam Pro'` is never loaded (only the approved-pages alias is) |
-| Backend | `EscrowSummary.SIMULATION_DISCLAIMER` wording may be inaccurate when the avalanche engine is active |
+| Backend | `EscrowSummary.SIMULATION_DISCLAIMER` wording may be inaccurate when the on-chain engine is active |
 | Backend tests | `AlertDeliveryIntegrationTest` and `OutboxRelayIntegrationTest` are flaky. They set `next_attempt_at = utc_timestamp(6)` from MySQL, then claim rows against the JVM clock, and the Docker VM clock runs about 150 ms ahead of the host. Reproduced on unmodified HEAD. |
 
 ## 11. Dependencies
@@ -292,10 +287,7 @@ None removed and none added. The two backend test dependencies stay (U6). Playwr
 | Visual regression, 57 page-views (§9) | **PASS**: 0 style and 0 state differences |
 | Monitoring core `mvn -o test` | **PASS** 223/223 |
 | Monitoring simulator `mvn -o test` | **PASS** 43/43 |
-| Gateway `mvn -o test` (Testcontainers Anvil) | **PASS**: 118 run, 0 failures, 3 skipped (intentionally skipped tests, also skipped on HEAD) |
 | Backend `mvn -o test` (Testcontainers MySQL) | **202/204; 2 FAIL, pre-existing flake.** The 2 failures are `AlertDeliveryIntegrationTest` clock races (§10). The same class failed 1 of 2 runs on a clean worktree of unmodified HEAD and 1 of 2 runs on the audited tree. Before the changes, a full run was 204/204. |
-| Foundry `forge test` | **PASS**: 93 tests, 14 suites (no Solidity changed) |
-| Fuji verification `verify-fuji.sh` (read-only public RPC, no transactions) | **PASS** 14/14 |
 | Compose `config` | **PASS** for the root stack and the backend dev stack. Frontend compose passes with `RISE_FRONTEND_BACKEND_UPSTREAM` set. |
 | Full stack `docker compose up` (simulated escrow engine, isolated project `rise-ai-audit`) | **PASS**: all services healthy; the one-shot init containers exited 0 |
 | Docker E2E `qa/docker-e2e/e2e.mjs` | **PASS** 61/61; 74 API calls, 0 5xx. One console error: the expected 401 from the failed-login test. Ran against the Phase 2 tree. |
@@ -310,7 +302,6 @@ None removed and none added. The two backend test dependencies stay (U6). Playwr
 
 | Check | Result |
 |---|---|
-| Rebase conflict | `ChainClient.java`: upstream PR #49 extended the 3-argument `call` overload, so upstream's version was kept. An auto-merged line that would have dropped the `from` address was corrected, so the audit's diff of that file is now only the two dead methods. |
 | Removed symbols vs. upstream code | No new usage of any removed Java/TS symbol (counts compared at `30ea1b3` and `afddaec`) |
 | Removed CSS vs. upstream code | No class from the base stylesheets is newly used by upstream TSX. No `var()` in the new stylesheets references a removed custom property. The new stylesheets touch none of the de-`!important`-ed or migrated selectors. |
 | Frontend `npm run verify` | **PASS**: 40/40 tests (3 new upstream tests), architecture, contract, lint, typecheck, build, release |
@@ -393,7 +384,7 @@ FreelaX frontend: React 18.3.1, react-router-dom 6.30.3, Vite 6.3.5, TypeScript 
 
 Historical records in `docs/design/` keep their text; the old → new table in `DESIGN_SYSTEM.md` keeps them traceable.
 
-**Backend modules:** a name scan of `rise-ai-backend`, `rise-ai-avalanche`, `rise-ai-monitoring`, `qa`, `scripts` and `contracts` found no chronology names in class, file or identifier names. The only matches were legitimate: schema `v1`, `openapi-v1`, `backup-mysql.sh` and JUnit `@TempDir tempDir`. No backend file changed in this phase.
+**Backend modules:** a name scan of `rise-ai-backend`, `rise-ai-monitoring`, `qa`, `scripts` and `contracts` found no chronology names in class, file or identifier names. The only matches were legitimate: schema `v1`, `openapi-v1`, `backup-mysql.sh` and JUnit `@TempDir tempDir`. No backend file changed in this phase.
 
 ### 16.5 Proof that the renames changed nothing rendered
 
@@ -443,7 +434,7 @@ Historical records in `docs/design/` keep their text; the old → new table in `
 | `node --check` on every changed QA script | **PASS** |
 | QA scripts with Playwright (`qa-*.mjs`, `staging-react-real-api.qa.mjs`, `campaign-detail-onchain-visual.qa.mjs`) and Docker E2E | **NOT RUN**: they need the Docker stack and a Playwright browser, which are not installed here (as in §9) |
 | Full-app screenshot comparison | **NOT RUN**. For the renames, the bundle identity in §16.5 is a stronger guarantee. For the 4 removed attributes and the removed class, no selector references them. |
-| Backend, gateway, monitoring, simulator, Foundry, Fuji read-only | **NOT RE-RUN**: no file in these modules changed since `7ba1102`, whose results are in §13 |
+| Backend, monitoring, simulator | **NOT RE-RUN**: no file in these modules changed since `7ba1102`, whose results are in §13 |
 
 ### 16.10 Before and after (tracked files)
 

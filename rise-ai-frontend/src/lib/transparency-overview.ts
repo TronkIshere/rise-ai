@@ -8,7 +8,7 @@ type Read<T> = { status: 'pending' | 'error' | 'success'; data?: T };
 type Config = NonNullable<Parameters<typeof escrowMode>[1]> &
   Partial<
     Record<
-      'escrowContract' | 'anchorContract' | 'tokenContract' | 'guardianAddress' | 'coSignerAddress',
+      'programAddress' | 'mintAddress' | 'beneficiaryAddress' | 'guardianAddress' | 'coSignerAddress',
       string | null
     >
   >;
@@ -95,9 +95,9 @@ const guide = row(
 );
 function escrow(c: Config) {
   const count = [
-    c.escrowContract,
-    c.tokenContract,
-    c.anchorContract,
+    c.programAddress,
+    c.mintAddress,
+    c.beneficiaryAddress,
     c.guardianAddress,
     c.coSignerAddress,
   ].filter(isAddress).length;
@@ -107,16 +107,16 @@ function escrow(c: Config) {
     paused ? 'gold' : active && count === 5 ? 'mint' : 'sage',
     paused ? 'Tạm dừng' : !active ? 'Chưa rõ' : count === 5 ? 'Hoạt động' : 'Thiếu địa chỉ',
     paused
-      ? 'Hợp đồng đang tạm dừng'
+      ? 'Chương trình đang tạm dừng'
       : active
-        ? 'Hợp đồng đang hoạt động'
-        : 'Chưa rõ trạng thái hợp đồng',
+        ? 'Chương trình đang hoạt động'
+        : 'Chưa rõ trạng thái chương trình',
     !active && !paused
-      ? 'Chưa có thông tin hợp đồng có đang tạm dừng hay không.'
+      ? 'Chưa có thông tin chương trình có đang tạm dừng hay không.'
       : paused
         ? 'Chưa có thông tin về thời điểm hoạt động trở lại.'
-        : 'Hợp đồng ký quỹ đang hoạt động trên mạng thử nghiệm Avalanche Fuji.',
-    ['Mã mạng', '43113'],
+        : 'Chương trình ký quỹ đang hoạt động trên Solana Devnet.',
+    ['Mạng', 'Solana Devnet'],
     ['Địa chỉ hợp lệ', count + ' / 5'],
     count < 5
       ? 'Một số địa chỉ chưa được công bố hoặc không hợp lệ.'
@@ -289,8 +289,8 @@ export function overview(
         ? unknown(
             'Cấu hình',
             'Sai mạng',
-            'Mã mạng không phải 43113',
-            'Không thể đối chiếu dữ liệu Fuji trên mạng khác.',
+            'Không phải Solana Devnet',
+            'Không thể đối chiếu dữ liệu Devnet trên mạng khác.',
           )
         : unavailable('Cấu hình', chain.status);
   return [blocked, blocked, blocked, guide, blocked];

@@ -11,7 +11,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** One Merkle root of an append-only record set, as sent to the RiseAnchor contract. */
+/** One Merkle root of an append-only record set, as sent to the escrow program. */
 @Entity
 @Table(name = "chain_anchors")
 @Getter

@@ -41,22 +41,30 @@ jobs:
           for i in $(seq 1 45); do curl -sf localhost:8083/actuator/health > /dev/null && break; sleep 2; done
           java -jar "$GITHUB_WORKSPACE/rise-ai-monitoring/test-simulator/target/rise-ai-monitoring-simulator.jar"             --simulator.suite=rise --simulator.core-url=http://localhost:8083 --simulator.service-key=ci-suite-key-0123456789             --simulator.report-directory="$RUNNER_TEMP/suite/reports"
 
-  avalanche-contracts:
+  solana-program:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: rise-ai-avalanche/contracts
+        working-directory: rise-ai-solana/onchain
     steps:
       - uses: actions/checkout@v4
-      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/cache@v4
         with:
-          version: v1.8.7
-      - name: Pinned Solidity dependencies (OpenZeppelin 5.7.0, forge-std dc647cc)
-        run: bash scripts/install-deps.sh
-      - name: Contract tests (unit, fuzz, invariants, deploy guard)
-        run: forge test --summary
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            rise-ai-solana/onchain/target
+          key: solana-program-${{ hashFiles('rise-ai-solana/onchain/Cargo.lock', 'rise-ai-solana/onchain/rust-toolchain.toml') }}
+      - name: Solana CLI 4.1.2
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.1.2/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - name: Build the program
+        run: cargo build-sbf
+      - name: Program tests (LiteSVM runs the built program)
+        run: cargo test
 
-  avalanche-gateway:
+  solana-gateway:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,8 +73,8 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Gateway tests (Testcontainers MySQL and Anvil)
-        working-directory: rise-ai-avalanche
+      - name: Gateway tests (instructions checked against the program's IDL)
+        working-directory: rise-ai-solana
         run: mvn -B clean test
 
   images:
@@ -80,5 +88,4 @@ jobs:
           RISE_DB_ROOT_PASSWORD: ci
           RISE_JWT_SECRET: ci-only-jwt-secret-0123456789-abcdefghijkl
           RISE_MONITORING_SERVICE_KEY: ci-only-service-key
-          RISE_AVALANCHE_INTERNAL_API_KEY: ci-only-gateway-key
-        run: docker compose build
+        run: docker compose --profile solana build

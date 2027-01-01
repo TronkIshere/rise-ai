@@ -1,0 +1,21 @@
+skip_local_validator = true
+
+[toolchain]
+anchor_version = "1.2.2"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+campaign_escrow = "Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV"
+
+[programs.devnet]
+campaign_escrow = "Fa9njiz2Bu2GqVHd4DYCoTrh1dLF9mHQ1V9Ri1QWy4fV"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/rise-ai/admin.json"
+
+[scripts]
+test = "cargo test"

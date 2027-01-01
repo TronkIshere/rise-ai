@@ -38,6 +38,7 @@ import com.riseai.service.AuditService;
 import com.riseai.service.CampaignService;
 import com.riseai.service.DomainEventPublisher;
 import com.riseai.service.EscrowEngine;
+import com.riseai.util.ChainValues;
 import com.riseai.util.Codes;
 import com.riseai.util.Money;
 import com.riseai.util.Slugs;
@@ -168,6 +169,9 @@ public class CampaignServiceImpl implements CampaignService {
         List<Milestone> milestones = milestoneRepository.findByCampaignIdOrderBySequenceNumberAsc(id);
         if (milestones.isEmpty()) {
             throw new ApplicationException(ErrorCode.BUDGET_MISMATCH, "At least one milestone is required before submission");
+        }
+        if (milestones.size() > ChainValues.MAX_MILESTONES) {
+            throw new ApplicationException(ErrorCode.INVALID_REQUEST, "A campaign can have at most " + ChainValues.MAX_MILESTONES + " milestones");
         }
         if (Money.sum(milestones.stream().map(Milestone::getPlannedAmount)).compareTo(campaign.getTargetAmount()) != 0) {
             throw new ApplicationException(ErrorCode.BUDGET_MISMATCH, "Milestone planned amounts must sum to targetAmount");

@@ -36,13 +36,13 @@ public class TransparencyController {
     }
 
     @GetMapping("/chain")
-    @Operation(summary = "The chain, contract addresses and explorer the escrow mirror uses (onChain=false with the simulated engine)")
+    @Operation(summary = "The cluster, program addresses and explorer the escrow mirror uses (onChain=false with the simulated engine)")
     public ResponseAPI<ChainConfigResponse> chain() {
         return ResponseAPI.ok(transparencyService.chainConfig());
     }
 
     @GetMapping("/activity")
-    @Operation(summary = "The escrow's transactions as indexed by the Avalanche Data API, checked against the platform's own records")
+    @Operation(summary = "The escrow's transactions read from a public Solana RPC and checked against the platform's own records")
     public ResponseAPI<ChainActivityResponse> activity(@RequestParam(required = false) String pageToken) {
         return ResponseAPI.ok(chainActivityService.activity(pageToken));
     }

@@ -53,8 +53,6 @@ services:
         condition: service_healthy
       rise-ai-monitoring:
         condition: service_healthy
-      avalanche-bootstrap:
-        condition: service_completed_successfully
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/rise_ai?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC&useSSL=false&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: rise_app
@@ -62,13 +60,12 @@ services:
       SPRING_PROFILES_ACTIVE: prod
       RISE_JWT_SECRET: ${RISE_JWT_SECRET:?set RISE_JWT_SECRET}
       RISE_CORS_ALLOWED_ORIGINS: ${RISE_CORS_ALLOWED_ORIGINS:-http://localhost:5174,http://127.0.0.1:5174}
-      # avalanche: mirror escrow on the local Anvil chain through the gateway; simulated: MySQL only (the chain services still start)
-      RISE_ESCROW_ENGINE: ${RISE_ESCROW_ENGINE:-avalanche}
-      RISE_AVALANCHE_GATEWAY_URL: http://rise-ai-avalanche:8082
-      RISE_AVALANCHE_INTERNAL_API_KEY: ${RISE_AVALANCHE_INTERNAL_API_KEY:?set RISE_AVALANCHE_INTERNAL_API_KEY}
-      # Anvil's public test account 3: a fixed simulation beneficiary, no key needed by anyone
-      RISE_AVALANCHE_BENEFICIARY_ADDRESS: ${RISE_AVALANCHE_BENEFICIARY_ADDRESS:-0x90F79bf6EB2c4f870365E785982E1f101E93b906}
-      RISE_AVALANCHE_RELEASE_DELAY: ${RISE_AVALANCHE_RELEASE_DELAY:-PT2M}
+      # simulated: MySQL only. solana: also run the escrow on devnet through the gateway, which needs the solana profile below
+      RISE_ESCROW_ENGINE: ${RISE_ESCROW_ENGINE:-simulated}
+      RISE_SOLANA_GATEWAY_URL: http://rise-ai-solana:8082
+      RISE_SOLANA_INTERNAL_API_KEY: ${RISE_SOLANA_INTERNAL_API_KEY:-}
+      RISE_SOLANA_BENEFICIARY_ADDRESS: ${RISE_SOLANA_BENEFICIARY_ADDRESS:-}
+      RISE_SOLANA_RELEASE_DELAY: ${RISE_SOLANA_RELEASE_DELAY:-PT2M}
       RISE_MONITORING_ENABLED: "true"
       RISE_MONITORING_BASE_URL: http://rise-ai-monitoring:8081
       RISE_MONITORING_SERVICE_KEY: ${RISE_BACKEND_MONITORING_KEY:-${RISE_MONITORING_SERVICE_KEY:?set RISE_MONITORING_SERVICE_KEY}}
@@ -100,10 +97,11 @@ services:
     ports:
       - "127.0.0.1:${RISE_FRONTEND_HTTP_PORT:-5174}:80"
 
-  # --- Avalanche, LOCAL_SIMULATION only: Anvil chain 31337, test token, ephemeral dev signers; no real key anywhere ---
+  # --- Solana devnet, started only with "--profile solana": a deployed program and funded devnet keypairs are needed ---
 
-  avalanche-db-init:
+  solana-db-init:
     image: mysql:8.4
+    profiles: [solana]
     restart: "no"
     depends_on:
       mysql:
@@ -112,88 +110,42 @@ services:
       MYSQL_PWD: ${RISE_DB_ROOT_PASSWORD:?set RISE_DB_ROOT_PASSWORD}
     # shortcut: the gateway reuses the rise_app user on its own database; give it a separate user before any shared deployment
     command: >-
-      mysql -h mysql -uroot -e "CREATE DATABASE IF NOT EXISTS avalanche_gateway CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-      GRANT ALL PRIVILEGES ON avalanche_gateway.* TO 'rise_app'@'%';"
+      mysql -h mysql -uroot -e "CREATE DATABASE IF NOT EXISTS solana_gateway CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+      GRANT ALL PRIVILEGES ON solana_gateway.* TO 'rise_app'@'%';"
 
-  anvil:
-    image: ghcr.io/foundry-rs/foundry:v1.8.7
-    container_name: rise-ai-anvil
+  rise-ai-solana:
+    build: ./rise-ai-solana
+    container_name: rise-ai-solana
+    profiles: [solana]
     restart: unless-stopped
-    entrypoint: ["anvil", "--host", "0.0.0.0", "--chain-id", "31337", "--state", "/home/foundry/state.json", "--state-interval", "30"]
-    volumes:
-      - rise_anvil_data:/home/foundry
-    ports:
-      - "127.0.0.1:8545:8545"
-    healthcheck:
-      test: ["CMD", "cast", "chain-id", "--rpc-url", "http://127.0.0.1:8545"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-
-  avalanche-contracts:
-    build: ./rise-ai-avalanche/contracts
-    image: rise-ai-avalanche-contracts:local
-    restart: "no"
-    depends_on:
-      anvil:
-        condition: service_healthy
-    command: ["docker/deploy-local.sh"]
-    volumes:
-      - rise_avalanche_manifest:/work/deployments
-
-  rise-ai-avalanche:
-    build: ./rise-ai-avalanche
-    container_name: rise-ai-avalanche
-    # the dev signers are new random keys on every start, so a restart needs avalanche-bootstrap again (docker compose up)
-    restart: "no"
     stop_grace_period: 30s
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     depends_on:
-      avalanche-contracts:
-        condition: service_completed_successfully
-      avalanche-db-init:
+      solana-db-init:
         condition: service_completed_successfully
     environment:
-      AVALANCHE_ENVIRONMENT: LOCAL_SIMULATION
-      AVALANCHE_RPC_PRIMARY_URL: http://anvil:8545
-      AVALANCHE_SIGNERS_ENABLED: "true"
-      AVALANCHE_SIGNERS_MODE: dev
-      AVALANCHE_TX_ENABLED: "true"
-      AVALANCHE_TX_RECONCILE_INTERVAL_MS: "2000"
-      AVALANCHE_DEPLOYMENT_MANIFEST: /manifest/LOCAL_SIMULATION.json
-      AVALANCHE_DB_URL: jdbc:mysql://mysql:3306/avalanche_gateway?useSSL=false&allowPublicKeyRetrieval=true
-      AVALANCHE_DB_USERNAME: rise_app
-      AVALANCHE_DB_PASSWORD: ${RISE_DB_PASSWORD:?set RISE_DB_PASSWORD}
-      AVALANCHE_INTERNAL_API_KEY: ${RISE_AVALANCHE_INTERNAL_API_KEY:?set RISE_AVALANCHE_INTERNAL_API_KEY}
-      LOGGING_FILE_NAME: /shared/gateway.log
+      SOLANA_CLUSTER: DEVNET
+      SOLANA_RPC_URLS: ${RISE_SOLANA_RPC_URLS:-https://api.devnet.solana.com}
+      SOLANA_OPERATOR_KEYPAIR: /keys/operator.json
+      SOLANA_APPROVER_KEYPAIR: /keys/approver.json
+      SOLANA_DB_URL: jdbc:mysql://mysql:3306/solana_gateway?useSSL=false&allowPublicKeyRetrieval=true
+      SOLANA_DB_USERNAME: rise_app
+      SOLANA_DB_PASSWORD: ${RISE_DB_PASSWORD:?set RISE_DB_PASSWORD}
+      SOLANA_INTERNAL_API_KEY: ${RISE_SOLANA_INTERNAL_API_KEY:-}
     volumes:
-      - rise_avalanche_manifest:/manifest:ro
-      - rise_avalanche_shared:/shared
+      # Only these two keypairs: the admin, guardian and co-signer keys never reach the server.
+      - ${RISE_SOLANA_KEY_DIR:-./.keys}/operator.json:/keys/operator.json:ro
+      - ${RISE_SOLANA_KEY_DIR:-./.keys}/approver.json:/keys/approver.json:ro
     ports:
       - "127.0.0.1:8082:8082"
     healthcheck:
-      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8082 && printf \"GET /api/v1/avalanche/status HTTP/1.0\r\n\r\n\" >&3 && grep -q LOCAL_SIMULATION <&3'"]
-      interval: 10s
-      timeout: 5s
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8082 && printf \"GET /api/v1/solana/config HTTP/1.0\r\n\r\n\" >&3 && grep -q DEVNET <&3'"]
+      interval: 15s
+      timeout: 10s
       retries: 12
       start_period: 30s
-
-  avalanche-bootstrap:
-    image: rise-ai-avalanche-contracts:local
-    pull_policy: never  # built by avalanche-contracts
-    restart: "no"
-    depends_on:
-      rise-ai-avalanche:
-        condition: service_healthy
-    command: ["docker/bootstrap-local.sh"]
-    volumes:
-      - rise_avalanche_manifest:/work/deployments:ro
-      - rise_avalanche_shared:/shared:ro
 
 volumes:
   rise_mysql_data:
   rise_monitoring_data:
-  rise_anvil_data:
-  rise_avalanche_manifest:
-  rise_avalanche_shared:

@@ -25,7 +25,7 @@
 | 17 | Unit and integration test files | ☑ | 177 tests ran and passed |
 | 18 | docs/ directory | ☑ | Present; synchronised 2026-10-30 |
 | 19 | Local setup instructions | ☑ | Root `README.md`; the Compose path was executed on 2026-10-30 with the documented variables |
-| 20 | No AI/Avalanche integration | ☑ (superseded in part) | No blockchain code exists. The original "no AI" wording predates Phase 2: the backend now relays minimised events to a separate monitoring service and stores advisory findings (ADR-004, ADR-007). The backend contains no AI model code |
+| 20 | No AI or blockchain integration | ☑ (superseded in part) | No blockchain code exists. The original "no AI" wording predates Phase 2: the backend now relays minimised events to a separate monitoring service and stores advisory findings (ADR-004, ADR-007). The backend contains no AI model code |
 
 ## Known limitations
 - Hibernate `ddl-auto` is now `validate` (Phase 1 objective 1).

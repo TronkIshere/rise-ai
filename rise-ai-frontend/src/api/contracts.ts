@@ -125,7 +125,7 @@ export interface DonorChainDisputeResponse {
   relayStatus?: 'PENDING' | 'SUBMITTED' | 'CONFIRMED' | 'FAILED' | 'CANCELLED' | null;
   relayTxHash?: string | null;
 }
-export interface OpenChainDisputeRequest { milestoneId: string; milestoneSecret: string; leaves: string[] }
+export interface OpenChainDisputeRequest { milestoneId: string; milestoneSecret: string; leafIndex: number; proof: string[] }
 export type RefundStatus = 'REQUESTED' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'RECORDED';
 export interface CreateRefundRequest { amount: number; reason: string }
 export interface RefundResponse {

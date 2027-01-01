@@ -39,10 +39,10 @@ test('U10 requires a valid calendar date and timezone', () => {
 });
 
 test('U10 shows only shortened non-zero public addresses', () => {
-  for (const value of [undefined, null, '0x' + '0'.repeat(40), '0x123', '0x' + 'z'.repeat(40)]) {
+  for (const value of [undefined, null, '1'.repeat(32), 'abc', '0x' + 'a'.repeat(40)]) {
     assert.equal(publicSigner(value), null);
   }
-  assert.equal(publicSigner('0x' + 'A'.repeat(34) + '123456'), '0xAAAAAAAA…123456');
+  assert.equal(publicSigner('A'.repeat(38) + '123456'), 'AAAAAA…123456');
 });
 
 test('U10 separates pending consent from admin review', () => {

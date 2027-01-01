@@ -1,9 +1,9 @@
 package com.riseai.service.impl;
 
-import com.riseai.client.AvalancheGatewayClient;
-import com.riseai.client.AvalancheGatewayClient.LatestAnchor;
-import com.riseai.client.AvalancheGatewayClient.Result;
-import com.riseai.configuration.AvalancheEscrowProperties;
+import com.riseai.client.SolanaGatewayClient;
+import com.riseai.client.SolanaGatewayClient.LatestAnchor;
+import com.riseai.client.SolanaGatewayClient.Result;
+import com.riseai.configuration.SolanaEscrowProperties;
 import com.riseai.entity.ChainAnchor;
 import com.riseai.enums.ChainCommandStatus;
 import com.riseai.repository.ChainAnchorRepository;
@@ -22,27 +22,27 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Anchors each append-only history on-chain when it has grown. Each anchor names the previous on-chain root, so the contract
+ * Anchors each append-only history on-chain when it has grown. Each anchor names the previous on-chain root, so the program
  * refuses a forked history; a refused anchor is marked FAILED and the next pass starts again from the current chain state.
  */
 @Slf4j
 @Component
-@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "avalanche")
+@ConditionalOnProperty(prefix = "rise.escrow", name = "engine", havingValue = "solana")
 public class ChainAnchorRelay {
     static final String ZERO_ROOT = "0x" + "0".repeat(64);
     private static final List<ChainCommandStatus> OPEN = ChainCommandStatus.OPEN;
 
     private final ChainAnchorRepository repository;
     private final AnchorRecords records;
-    private final AvalancheGatewayClient gateway;
+    private final SolanaGatewayClient gateway;
     private final AlertNotifier alertNotifier;
-    private final AvalancheEscrowProperties properties;
+    private final SolanaEscrowProperties properties;
     private final TransactionTemplate transactions;
-    @Value("${rise.avalanche.read-only:false}")
+    @Value("${rise.solana.read-only:false}")
     private boolean readOnly;
 
-    public ChainAnchorRelay(ChainAnchorRepository repository, AnchorRecords records, AvalancheGatewayClient gateway, AlertNotifier alertNotifier,
-                            AvalancheEscrowProperties properties, PlatformTransactionManager transactionManager) {
+    public ChainAnchorRelay(ChainAnchorRepository repository, AnchorRecords records, SolanaGatewayClient gateway, AlertNotifier alertNotifier,
+                            SolanaEscrowProperties properties, PlatformTransactionManager transactionManager) {
         this.repository = repository;
         this.records = records;
         this.gateway = gateway;
@@ -104,6 +104,7 @@ public class ChainAnchorRelay {
         switch (result.outcome()) {
             case SUCCEEDED -> update(anchor.getId(), a -> {
                 a.setStatus(ChainCommandStatus.CONFIRMED);
+                a.setTxHash(result.txHash());
                 a.setLastError(null);
             });
             case REVERTED, REJECTED -> fail(anchor.getId(), result.error());

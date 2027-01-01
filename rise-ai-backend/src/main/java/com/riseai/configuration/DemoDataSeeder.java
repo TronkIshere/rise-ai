@@ -57,7 +57,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
-@ConditionalOnExpression("!${rise.avalanche.read-only:false}")
+@ConditionalOnExpression("!${rise.solana.read-only:false}")
 @Component
 @RequiredArgsConstructor
 @ConditionalOnProperty(prefix = "rise.seed", name = "enabled", havingValue = "true")

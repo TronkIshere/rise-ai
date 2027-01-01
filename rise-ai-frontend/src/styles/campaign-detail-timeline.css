@@ -2,7 +2,7 @@
    Scoped exclusively to /campaigns/:slug through .campaign-detail-flow.
    Inherits the U1 approved Campaign Detail and B2 runtime semantic tokens.
    No effect on Admin, Donor, Transparency, Contribution or shared chrome.
-   Only styling: original Backend state, timer, Snowtrace and 30s polling remain intact. */
+   Only styling: original Backend state, timer, explorer link and 30s polling remain intact. */
 
 .campaign-detail-flow .campaign-flow-onchain.chain-panel {
   margin-top: 28px;
